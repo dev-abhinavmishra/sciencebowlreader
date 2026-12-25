@@ -2,7 +2,7 @@
 // And code structure taken from https://github.com/ForEvolve/bootstrap-dark/blob/master/scss/_dark-variables.scss
 
 // $body-bg:     #21262c;
-$font-family-sans-serif: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+$font-family-sans-serif: 'Geist', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 $font-family-base: $font-family-sans-serif;
 
 $body-bg:     #101812;
@@ -149,7 +149,7 @@ $dropdown-checklist-border-color: var(--bs-gray-600);
 $user-score-background: #37211a;
 
 // Print-room dark theme: ink ground, chalk text (matches _tokens.scss).
-$font-family-sans-serif: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+$font-family-sans-serif: 'Geist', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 $font-family-base: $font-family-sans-serif;
 $body-bg: #121310;
 $body-color: #ece7d8;

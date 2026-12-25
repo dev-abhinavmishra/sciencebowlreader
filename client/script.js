@@ -3,6 +3,7 @@ import { showAnnouncementOnce } from './utilities/announcement.js';
 import { avatarHTML } from './utilities/avatar.js';
 import { watchMaintenance } from './utilities/maintenance-notice.js';
 import { escapeHTML } from './utilities/strings.js';
+import { initTooltips } from './utilities/tooltip.js';
 
 // Javascript code common to *all* pages of the site.
 
@@ -11,6 +12,8 @@ function isTouchDevice () {
   // eslint-disable-next-line no-undef
   return window.DocumentTouch && document instanceof DocumentTouch;
 }
+
+initTooltips();
 
 const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
 for (const tooltipTriggerEl of tooltipTriggerList) {

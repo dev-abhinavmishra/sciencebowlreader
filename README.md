@@ -5,9 +5,9 @@ It presents official toss-ups and bonuses in the order a moderator reads them, c
 keeps a two-team scoreboard by the 2027 official rules. There is no voice, no buzzer hardware and no
 separate quiz mode — only the reader and the scoreboard a match needs.
 
-The app has a warm-paper and pine visual language with marigold and persimmon accents, built for long
-reading sessions in light and dark mode. Headings and labels use Bricolage Grotesque, reading and
-interface text use Atkinson Hyperlegible, and timers and scores use JetBrains Mono.
+The app has a print-room visual language: warm paper and ink, sharp rules, high-contrast borders and
+one persimmon accent, built for long reading sessions in light and dark mode. Headings and question
+text use Newsreader, interface text uses Geist, and scores, timers and metadata tags use Geist Mono.
 
 ## What is in the app
 
@@ -78,6 +78,10 @@ Old split labels in stored data are mapped into the six areas (`lib/category-nam
   per theme in `scss/light.scss` and `scss/dark.scss`.
 - `scss/_design.scss` — the print-room design layer (packet landing, scoreboard reader, question bank,
   stats, settings and error pages).
+- `scss/_refine.scss` — the light refinement layer (border contrast, grid texture, tactile controls,
+  dense tables, dropdowns and tooltips) loaded after the design layer.
+- `client/utilities/tooltip.js` — keyboard-accessible custom tooltip for controls that carry a title
+  or icon-only label.
 - `client/science-bowl-mark.svg` and `client/icons.svg` — the book-and-spark mark and the interface
   icon sprite. Raster favicons and app icons are generated from the mark.
 

@@ -4,8 +4,8 @@
 // The look of an official packet and a match scoresheet: serif reading text,
 // tight sans UI labels, mono figures, hairline rules, flat panels and square
 // corners. Every colour, type size, space and rule width comes from
-// _tokens.scss. This file is imported last in custom.scss and settles the
-// components used by every page.
+// _tokens.scss. This file is imported in custom.scss before the refinement
+// layer (_refine.scss) and settles the components used by every page.
 // ============================================================================
 
 // ── 0. Hard rules of the look ───────────────────────────────────────────────
@@ -434,7 +434,7 @@ code, pre, .mono { font-family: var(--font-mono); }
 .btn-link { color: var(--ink) !important; text-decoration: underline; }
 
 // Inputs: flat paper fields with a 1px rule.
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(.btn):not(.btn-check):not(.form-check-input),
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(.btn):not(.btn-check):not(.form-check-input):not(.db-search-box__input),
 select,
 textarea,
 .form-control,

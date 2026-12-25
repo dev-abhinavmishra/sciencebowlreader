@@ -9,14 +9,15 @@
 //   dark.scss  → :root { @include tokens-dark; }
 
 @mixin tokens-base {
-  // Type — a printed-packet serif for reading, a tight sans for UI, mono for figures.
-  --font-serif: 'Source Serif 4', 'Source Serif Pro', Georgia, 'Times New Roman', serif;
-  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  // Type — Newsreader for the printed-packet voice, Geist for UI, Geist Mono
+  // for scores, metadata and tags.
+  --font-serif: 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Geist', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: var(--font-serif);
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, 'Courier New', monospace;
+  --font-mono: 'Geist Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, 'Courier New', monospace;
 
   // Type scale
-  --t-2xs: 0.65rem;    // 10.4px — smallest label size
+  --t-2xs: 0.6875rem;  // 11px — smallest label size
   --t-xs: 0.6875rem;   // 11px
   --t-sm: 0.75rem;     // 12px
   --t-base: 0.8125rem; // 13px
@@ -69,6 +70,8 @@
   --ease-out: ease-out;
   --ease-standard: ease;
   --ease-in: ease-in;
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.34, 1.32, 0.64, 1);
 
   // Layout
   --measure: 65ch;
@@ -86,10 +89,13 @@
   --z-overlay: 100;
   --z-modal: 200;
   --z-toast: 300;
+  --z-tooltip: 1200;
 
   // Subject colours for tags and thin rules (shared by both themes).
   --sb-grid: transparent;
   --sb-grid-size: 28px;
+  --grid-line: rgba(25, 24, 19, 0.055);
+  --grid-accent: rgba(184, 55, 28, 0.07);
 
   // Charts use ink and muted ink only; the accent is for the live question.
   --chart-1: var(--ink);
@@ -115,9 +121,9 @@
   --ed-bg-card: #fbf8f0;
   --ed-bg-sunken: #eae4d5;
 
-  --ed-border: #cbc2ae;
-  --ed-border-soft: #ded6c6;
-  --ed-border-strong: #918874;
+  --ed-border: #8f8571;
+  --ed-border-soft: #c9bfab;
+  --ed-border-strong: #655f51;
 
   --ed-ink: #191813;
   --ed-ink-dim: #37352d;
@@ -159,9 +165,11 @@
   --ed-bg-card: #181914;
   --ed-bg-sunken: #0c0d0b;
 
-  --ed-border: #37362e;
-  --ed-border-soft: #26261f;
-  --ed-border-strong: #5e5c4f;
+  --ed-border: #666252;
+  --ed-border-soft: #34332b;
+  --ed-border-strong: #918c7a;
+  --grid-line: rgba(236, 231, 216, 0.055);
+  --grid-accent: rgba(240, 113, 76, 0.09);
 
   --ed-ink: #ece7d8;
   --ed-ink-dim: #d4cfc0;

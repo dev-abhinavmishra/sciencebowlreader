@@ -1,3 +1,4 @@
+/* global IntersectionObserver */
 import { setReveal } from './utilities/motion.js';
 
 // Signed-out landing page: the streaming reader demo, and the stat strip.
@@ -124,3 +125,41 @@ try {
 } catch (_err) {
   document.getElementById('land-stat-sets')?.setAttribute('hidden', '');
 }
+
+// ── Landing-only editorial reveal ───────────────────────────────────────────
+// A small hand-written substitute for a scroll-linked library: sections below
+// the fold fade up once, and only on the signed-out landing page. The reader
+// never imports or runs this. Keyboard focus inside a section reveals it at
+// once; reduced motion skips the effect entirely.
+function initEditorialReveal () {
+  const sections = Array.from(document.querySelectorAll('.land-section'));
+  if (!sections.length || !('IntersectionObserver' in window)) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-revealed');
+      observer.unobserve(entry.target);
+    }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+
+  for (const section of sections) {
+    if (section.getBoundingClientRect().top < window.innerHeight * 0.92) continue;
+    section.classList.add('refine-reveal');
+    observer.observe(section);
+  }
+
+  const revealAll = () => {
+    for (const section of sections) {
+      section.classList.remove('refine-reveal');
+      section.classList.add('is-revealed');
+    }
+    observer.disconnect();
+  };
+  reduced.addEventListener?.('change', (event) => { if (event.matches) revealAll(); });
+  window.addEventListener('beforeprint', revealAll);
+}
+
+initEditorialReveal();

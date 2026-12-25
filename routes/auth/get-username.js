@@ -16,10 +16,13 @@ router.get('/', async (req, res) => {
     return;
   }
 
-  const { username, token, expires } = req.session;
+  // A missing session is the ordinary guest state, not an error. Returning a
+  // small 200 payload keeps signed-out pages free of failed-resource noise in
+  // the console while caching the guest answer on the client for 30 seconds.
+  const { username, token, expires } = req.session || {};
   if (!checkToken(username, token)) {
     delete req.session;
-    res.sendStatus(401);
+    res.json({ username: null, expires: Date.now() + 30 * 1000 });
     return;
   }
 
