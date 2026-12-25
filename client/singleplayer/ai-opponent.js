@@ -5,7 +5,7 @@
  * sentence/clause boundaries (science bowl tossups separate clues with periods,
  * semicolons, and commas followed by connectives like "who" or "after").
  * Difficulty controls which clue the AI buzzes on and how often it's right:
- * an expert buzzes after the first clue, a novice waits until the end.
+ * an expert buzzes after the first clue, a middle-school AI waits until the end.
  *
  * Everything here is pure logic — no DOM access — so it can be tuned and
  * tested independently of the reader page.
@@ -14,9 +14,9 @@
 // buzzMean/buzzSpread describe how far through the question (fraction of
 // words heard) the AI buzzes; the exact point snaps to a nearby clue boundary.
 const AI_LEVELS = {
-  novice: { label: 'Novice AI', buzzMean: 0.92, buzzSpread: 0.10, accuracy: 0.45, noBuzz: 0.30, steal: 0.35 },
-  intermediate: { label: 'Intermediate AI', buzzMean: 0.72, buzzSpread: 0.14, accuracy: 0.60, noBuzz: 0.18, steal: 0.55 },
-  advanced: { label: 'Advanced AI', buzzMean: 0.50, buzzSpread: 0.15, accuracy: 0.75, noBuzz: 0.10, steal: 0.75 },
+  novice: { label: 'Middle School AI', buzzMean: 0.92, buzzSpread: 0.10, accuracy: 0.45, noBuzz: 0.30, steal: 0.35 },
+  intermediate: { label: 'High School AI', buzzMean: 0.72, buzzSpread: 0.14, accuracy: 0.60, noBuzz: 0.18, steal: 0.55 },
+  advanced: { label: 'College AI', buzzMean: 0.50, buzzSpread: 0.15, accuracy: 0.75, noBuzz: 0.10, steal: 0.75 },
   expert: { label: 'Expert AI', buzzMean: 0.30, buzzSpread: 0.12, accuracy: 0.88, noBuzz: 0.04, steal: 0.90 }
 };
 

@@ -3,6 +3,8 @@ import { isRecentlyAdded } from '../utilities/set-series.js';
 export default class api {
   static SET_LIST = [];
   static SET_META = {};
+  static ROUNDS = [];
+  static LEVELS = [5, 1];
 
   static async readJson (response) {
     if (response.status === 401) {
@@ -161,6 +163,26 @@ export default class api {
     return api.SET_LIST;
   }
 
+  /** Round labels present in the data, in play order. */
+  static getRounds () {
+    return api.ROUNDS;
+  }
+
+  /** Canonical level values present in the data, in display order. */
+  static getLevels () {
+    return api.LEVELS;
+  }
+
+  /** @returns {number | null} level (5, 1 or 10) for a set name. */
+  static setLevel (setName) {
+    return api.SET_META?.[setName]?.level ?? null;
+  }
+
+  /** True when the data contains college packets. */
+  static hasCollege () {
+    return api.LEVELS.includes(10);
+  }
+
   static async updateTossup (_id, fields) {
     return await fetch('/api/admin/update-tossup', {
       method: 'PUT',
@@ -199,3 +221,5 @@ export default class api {
 const setListResponse = await fetch('/api/set-list').then(response => api.readJson(response));
 api.SET_LIST = setListResponse.setList || [];
 api.SET_META = setListResponse.setMeta || {};
+api.ROUNDS = setListResponse.rounds || [];
+api.LEVELS = setListResponse.levels || [5, 1];

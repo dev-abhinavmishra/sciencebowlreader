@@ -374,7 +374,7 @@ export function mountTeams (ctx) {
       submitLabel: editing ? 'Save team' : 'Add team',
       body: h('div', { class: 'tn-form' },
         textField('mt-team-name', 'Team name', editing ? team.name : '', { maxlength: 80, required: true }),
-        textField('mt-team-division', 'Division (optional)', editing ? team.division : '', { maxlength: 60, hint: 'For example Novice or Advanced' })),
+        textField('mt-team-division', 'Division (optional)', editing ? team.division : '', { maxlength: 60, hint: 'For example High School or Middle School' })),
       onSubmit: async () => {
         const name = readValue('mt-team-name');
         const division = readValue('mt-team-division');

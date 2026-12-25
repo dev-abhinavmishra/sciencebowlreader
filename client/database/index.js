@@ -6,16 +6,12 @@ import star from '../auth/star.js';
 import { getBonusPartLabel } from '../utilities/index.js';
 import { insertTokensIntoHTML } from '../utilities/insert-tokens-into-html.js';
 import { initSegmented, showToast } from '../utilities/motion.js';
-import { ROUNDS, roundLabel, roundPageUrl, sanitizeRounds } from '../utilities/rounds.js';
+import { roundLabel, roundPageUrl, sanitizeRounds } from '../utilities/rounds.js';
+import { levelLabel, levelValue, sortLevelValues } from '../utilities/levels.js';
 import { setsInSeries } from '../utilities/set-series.js';
 import { formatAnswerline } from '../utilities/strings.js';
 const paginationShiftLength = window.screen.width > 992 ? 10 : 5;
 const CATEGORIES = ['Biology', 'Chemistry', 'Physics', 'Mathematics', 'Earth and Space Science', 'Energy'];
-const LEVEL_NAMES = {
-  1: 'Novice',
-  5: 'Intermediate',
-  10: 'Advanced'
-};
 const SCOPE_OPTIONS = [{
   value: 'all',
   label: 'All text'
@@ -126,8 +122,8 @@ function parseStateFromUrl(search) {
   const hasAny = Array.from(params.keys()).length > 0;
   const queryString = params.get('queryString') ?? params.get('q') ?? '';
   const categories = parseListParam(params.get('categories')).filter(c => CATEGORIES.includes(c));
-  const difficulties = parseListParam(params.get('difficulties')).map(n => parseInt(n, 10)).filter(n => n === 1 || n === 5 || n === 10);
-  const rounds = sanitizeRounds(parseListParam(params.get('rounds')));
+  const difficulties = sortLevelValues(parseListParam(params.get('difficulties')).map(levelValue).filter(Boolean));
+  const rounds = sanitizeRounds(parseListParam(params.get('rounds'))).filter(r => api.getRounds().includes(r));
   let setNames = [];
   const series = params.get('series');
   if (series) {
@@ -357,7 +353,7 @@ function unifiedSetFilterSummary(setNames, difficulties, minYear, maxYear) {
     parts.push(selectionLabel(setNames));
   }
   if (difficulties && difficulties.length > 0) {
-    parts.push(difficulties.length === 1 ? LEVEL_NAMES[difficulties[0]] : `${difficulties.length} levels`);
+    parts.push(difficulties.length === 1 ? levelLabel(difficulties[0]) : `${difficulties.length} levels`);
   }
   if (minYear || maxYear) {
     parts.push(`${minYear || 'Any'}–${maxYear || 'Present'}`);
@@ -778,7 +774,7 @@ function TossupCard({
       setBoniLoading(false);
     }
   }
-  const diffLabel = LEVEL_NAMES[tossup.difficulty] || `L${tossup.difficulty}`;
+  const diffLabel = levelLabel(tossup.difficulty) || `L${tossup.difficulty}`;
   return /*#__PURE__*/React.createElement("article", {
     ref: cardRef,
     className: "db-card",
@@ -1090,7 +1086,7 @@ function BonusCard({
       }
     });
   }
-  const diffLabel = LEVEL_NAMES[bonus.difficulty] || `L${bonus.difficulty}`;
+  const diffLabel = levelLabel(bonus.difficulty) || `L${bonus.difficulty}`;
   return /*#__PURE__*/React.createElement("article", {
     ref: cardRef,
     className: "db-card",
@@ -1520,7 +1516,7 @@ function QueryForm() {
         if (cfg.queryString?.trim()) parts.push(`“${cfg.queryString.trim()}”`);
         if (cfg.categories?.length) parts.push(cfg.categories.join(', '));
         if (cfg.setNames?.length) parts.push(selectionLabel(cfg.setNames));
-        if (cfg.difficulties?.length) parts.push(cfg.difficulties.map(d => LEVEL_NAMES[d]).join('/'));
+        if (cfg.difficulties?.length) parts.push(cfg.difficulties.map(d => levelLabel(d)).join('/'));
         if (cfg.minYear || cfg.maxYear) parts.push(`${cfg.minYear || '…'}–${cfg.maxYear || '…'}`);
         const label = parts.join(' · ');
         if (label) {
@@ -2004,7 +2000,7 @@ function QueryForm() {
   for (const d of difficulties) {
     activeChips.push({
       key: `diff-${d}`,
-      label: LEVEL_NAMES[d] || `Level ${d}`,
+      label: levelLabel(d) || `Level ${d}`,
       onRemove: () => applyFilterPatch({
         difficulties: difficulties.filter(x => x !== d)
       })
@@ -2253,7 +2249,7 @@ function QueryForm() {
   }, rounds.length === 0 ? 'Any round' : rounds.length === 1 ? rounds[0] : `${rounds.length} rounds`), /*#__PURE__*/React.createElement("ul", {
     className: "dropdown-menu db-check-menu",
     "aria-labelledby": "round-select-button"
-  }, ROUNDS.map(round => /*#__PURE__*/React.createElement("li", {
+  }, api.getRounds().map(round => /*#__PURE__*/React.createElement("li", {
     key: round,
     className: rounds.includes(round) ? 'active' : ''
   }, /*#__PURE__*/React.createElement("label", null, /*#__PURE__*/React.createElement("input", {

@@ -3,6 +3,7 @@ import bonusRouter from './bonus.js';
 import tossupGraphRouter from './tossup-graph.js';
 import tossupRouter from './tossup.js';
 
+import { expandDifficultyFilter } from '../../../client/utilities/levels.js';
 import { checkToken } from '../../../server/authentication.js';
 
 import { Router } from 'express';
@@ -23,9 +24,9 @@ router.use((req, res, next) => {
   }
 
   if (req.query.difficulties) {
-    req.query.difficulties = req.query.difficulties
+    req.query.difficulties = expandDifficultyFilter(req.query.difficulties
       .split(',')
-      .map((difficulty) => parseInt(difficulty));
+      .map((difficulty) => parseInt(difficulty)));
   }
 
   req.query.includeMultiplayer = !(req.query.includeMultiplayer === 'false');

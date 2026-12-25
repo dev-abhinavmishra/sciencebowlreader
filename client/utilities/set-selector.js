@@ -5,15 +5,15 @@
 //   - Translucent frosted glass 3-segment Command Bubble (`Name` | `Level` | `Year` + `Done`)
 //   - Smooth sliding active-segment pill highlight + anchored morphing popovers
 //   - Multi-column Tournament & Set grids (3-col desktop, 2-col tablet, 1-col mobile)
-//   - Compact 3-option Level dropdown (`Novice`, `Intermediate`, `Advanced`)
+//   - Compact Level dropdown (High School, Middle School, and College only when present)
 //   - Pure vanilla JS + CSS dual-handle Year range slider with unbounded top (`maxYear: null`)
 //   - Instant compact Matching Sets tray + `.m-reveal` Unified Round Selection strip
 //   - Clean "Your Private Uploads" grouping & multiplayer solo-only guardrails
 //   - Keyboard ergonomics: `/` search, `Escape` closes active dropdown first then bubble, `Enter` applies
 
-import { ROUNDS, roundLabel } from './rounds.js';
+import { roundLabel, sanitizeRounds } from './rounds.js';
+import { LEVEL_ORDER, levelLabel, levelShort, levelValue } from './levels.js';
 import {
-  DIFF_LABEL,
   parseTournament,
   parseYear,
   parseDifficultyValue,
@@ -21,6 +21,7 @@ import {
   isOfficialSampleSetName,
   isStandardSetName,
   levelWord,
+  setLevel,
   toLevels
 } from './set-series.js';
 import {
@@ -31,15 +32,8 @@ import {
   showToast
 } from './motion.js';
 
-const LEVEL_ORDER = { 1: 0, 5: 1, 10: 2 };
 /** New sets shown above the tournaments before "See all". */
 const NEW_PREVIEW = 6;
-const LEVEL_SHORT = { 1: 'Nov', 5: 'Int', 10: 'Adv' };
-const LEVEL_ITEMS = [
-  { value: 1, label: 'Novice' },
-  { value: 5, label: 'Intermediate' },
-  { value: 10, label: 'Advanced' }
-];
 
 const ICON_SEARCH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>';
 const ICON_CHEVRON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -78,6 +72,9 @@ export function initSetSelector (opts = {}) {
     canUsePrivate: initialCanUsePrivate = true,
     showRoundsFilter,
     showGenericRounds,
+    rounds: availableRoundLabels = [],
+    levels: availableLevelValues = null,
+    levelOf,
     noneText,
     // Optional top-level callback aliases for createSetSelector(opts) compatibility
     onSelectionChange,
@@ -223,20 +220,7 @@ export function initSetSelector (opts = {}) {
             </div>
 
             <div class="sb-view" id="sb-view-level" data-view="level">
-              <div class="sb-level-list" id="sb-level-list" role="menu" aria-label="Filter by level">
-                ${LEVEL_ITEMS.map(item => `
-                  <button type="button" class="sb-level-opt" role="menuitemcheckbox" aria-checked="false" data-on="false" data-level="${item.value}">
-                    <span class="sb-level-opt__left">
-                      <span class="sb-level-dot" data-d="${item.value}" aria-hidden="true"></span>
-                      <span>${item.label}</span>
-                    </span>
-                    <span class="sb-level-opt__right">
-                      <span class="sb-level-opt__count" data-level-count="${item.value}">0</span>
-                      <span class="sb-pill-check" aria-hidden="true">${ICON_CHECK_SM}</span>
-                    </span>
-                  </button>
-                `).join('')}
-              </div>
+              <div class="sb-level-list" id="sb-level-list" role="menu" aria-label="Filter by level"></div>
               <div class="sb-level-footer">
                 <span>Toggle one or more levels</span>
                 <button type="button" class="sb-clear-btn" id="sb-level-reset">All levels</button>
@@ -355,7 +339,54 @@ export function initSetSelector (opts = {}) {
 
   const levelListEl = modal.querySelector('#sb-level-list');
   const levelResetBtn = modal.querySelector('#sb-level-reset');
-  const levelOptBtns = Array.from(levelListEl.querySelectorAll('.sb-level-opt'));
+  let levelOptBtns = [];
+
+  function levelOfSet (name) {
+    return (typeof levelOf === 'function' ? levelOf(name) : null) || setLevel(name);
+  }
+
+  function availableLevels () {
+    const explicit = Array.isArray(availableLevelValues)
+      ? availableLevelValues.map(levelValue).filter(Boolean)
+      : [];
+    const present = new Set(explicit.length ? explicit : allSets.map(levelOfSet).filter(Boolean));
+    if (present.size === 0) {
+      present.add(5);
+      present.add(1);
+    }
+    return [5, 1, 10].filter(value => present.has(value));
+  }
+
+  function renderLevelOptions () {
+    const avail = availableLevels();
+    state.difficulties = (state.difficulties || []).filter(value => avail.includes(value));
+    levelListEl.innerHTML = avail.map(value => `
+      <button type="button" class="sb-level-opt" role="menuitemcheckbox" aria-checked="false" data-on="false" data-level="${value}">
+        <span class="sb-level-opt__left">
+          <span class="sb-level-dot" data-d="${value}" aria-hidden="true"></span>
+          <span>${escapeHtml(levelLabel(value))}</span>
+        </span>
+        <span class="sb-level-opt__right">
+          <span class="sb-level-opt__count" data-level-count="${value}">0</span>
+          <span class="sb-pill-check" aria-hidden="true">${ICON_CHECK_SM}</span>
+        </span>
+      </button>
+    `).join('');
+    levelOptBtns = Array.from(levelListEl.querySelectorAll('.sb-level-opt'));
+    for (const btn of levelOptBtns) {
+      btn.addEventListener('click', () => {
+        const val = parseInt(btn.dataset.level, 10);
+        const next = new Set(state.difficulties || []);
+        if (next.has(val)) next.delete(val);
+        else next.add(val);
+        state.difficulties = [...next].sort((a, b) => (LEVEL_ORDER[a] ?? 9) - (LEVEL_ORDER[b] ?? 9));
+        renderAllViews();
+        refreshOpener();
+        refreshSidebar();
+        callbacks.onDifficultiesChange?.(state.difficulties);
+      });
+    }
+  }
 
   const yearReadoutEl = modal.querySelector('#sb-year-readout');
   const yearResetBtn = modal.querySelector('#sb-year-reset');
@@ -451,12 +482,13 @@ export function initSetSelector (opts = {}) {
   function hasActiveFilters () {
     const search = (searchEl?.value || '').trim();
     const diffs = state.difficulties || [];
+    const allLevelsCount = availableLevels().length;
     const yFiltered = sliderMin > minYearBound || (Number.isFinite(state.maxYear) && state.maxYear < maxYearBound);
     return Boolean(
       search ||
       activeTournament ||
       activeScope !== 'all' ||
-      (diffs.length > 0 && diffs.length < 3) ||
+      (diffs.length > 0 && diffs.length < allLevelsCount) ||
       yFiltered
     );
   }
@@ -465,6 +497,10 @@ export function initSetSelector (opts = {}) {
 
   // ── Bounds, Summary Readouts & Sliding Segment Highlight ──────────────────
   function rebuildBounds () {
+    renderLevelOptions();
+    if (availableRoundLabels.length) {
+      state.rounds = sanitizeRounds(state.rounds).filter(round => availableRoundLabels.includes(round));
+    }
     const years = allSets.map(parseYear).filter(y => y != null);
     minYearBound = years.length ? Math.min(...years) : 2010;
     maxYearBound = years.length ? Math.max(...years, new Date().getFullYear()) : new Date().getFullYear();
@@ -529,14 +565,14 @@ export function initSetSelector (opts = {}) {
 
     // Level readout
     const diffs = (state.difficulties || []).slice().sort((a, b) => (LEVEL_ORDER[a] ?? 9) - (LEVEL_ORDER[b] ?? 9));
-    if (diffs.length === 0 || diffs.length === 3) {
+    if (diffs.length === 0 || diffs.length === availableLevels().length) {
       levelValEl.textContent = 'All levels';
       levelValEl.dataset.active = 'false';
     } else if (diffs.length === 1) {
-      levelValEl.textContent = DIFF_LABEL[diffs[0]] || 'Filtered';
+      levelValEl.textContent = levelLabel(diffs[0]) || 'Filtered';
       levelValEl.dataset.active = 'true';
     } else {
-      levelValEl.textContent = diffs.map(d => LEVEL_SHORT[d] || DIFF_LABEL[d]).join(' · ');
+      levelValEl.textContent = diffs.map(d => levelShort(d) || levelLabel(d)).join(' · ');
       levelValEl.dataset.active = 'true';
     }
 
@@ -655,6 +691,7 @@ export function initSetSelector (opts = {}) {
   // ── Filtering Logic ───────────────────────────────────────────────────────
   function filterSets ({ scope = activeScope, ignoreDifficulty = false, ignoreTournament = false, ignoreSearch = false } = {}) {
     const diffs = ignoreDifficulty ? [] : (state.difficulties || []);
+    const allLevelsCount = availableLevels().length;
     const tourney = ignoreTournament ? '' : activeTournament;
     const search = ignoreSearch ? '' : (searchEl?.value || '').trim().toLowerCase();
     const yMin = sliderMin;
@@ -665,8 +702,8 @@ export function initSetSelector (opts = {}) {
       if (scope === 'private' && !isPrivate?.(s)) return false;
 
       if (tourney && parseTournament(s) !== tourney) return false;
-      if (diffs.length > 0 && diffs.length < 3) {
-        const dv = parseDifficultyValue(s);
+      if (diffs.length > 0 && diffs.length < allLevelsCount) {
+        const dv = levelOfSet(s);
         if (!diffs.includes(dv)) return false;
       }
       const y = parseYear(s);
@@ -684,7 +721,7 @@ export function initSetSelector (opts = {}) {
       day(b).localeCompare(day(a)) ||
       (parseYear(b) ?? 0) - (parseYear(a) ?? 0) ||
       parseTournament(a).localeCompare(parseTournament(b)) ||
-      (LEVEL_ORDER[parseDifficultyValue(a)] ?? 9) - (LEVEL_ORDER[parseDifficultyValue(b)] ?? 9));
+      (LEVEL_ORDER[levelOfSet(a)] ?? 9) - (LEVEL_ORDER[levelOfSet(b)] ?? 9));
   }
 
   function makeNewSection (newSets) {
@@ -712,7 +749,7 @@ export function initSetSelector (opts = {}) {
 
   // ── Set Pill Builder ──────────────────────────────────────────────────────
   function makeSetPill (name, { compactTournament = false } = {}) {
-    const dv = parseDifficultyValue(name);
+    const dv = levelOfSet(name);
     const yr = parseYear(name);
     const priv = Boolean(isPrivate?.(name));
     const soloBlocked = priv && !allowPrivate();
@@ -747,7 +784,7 @@ export function initSetSelector (opts = {}) {
     } else if (isOfficialSampleSetName(name)) {
       const official = parseOfficialSampleSet(name);
       primaryText = `${official.division} · Set ${official.setNumber}`;
-      subText = `${yr} · Intermediate`;
+      subText = `${yr} · ${levelLabel(dv) || official.division}`;
     } else if (priv) {
       subText = soloBlocked ? 'Private · Solo rooms only' : 'Private upload';
     }
@@ -925,8 +962,8 @@ export function initSetSelector (opts = {}) {
           const yb = parseYear(b) ?? -Infinity;
           const ya = parseYear(a) ?? -Infinity;
           if (yb !== ya) return yb - ya;
-          const da = LEVEL_ORDER[parseDifficultyValue(a)] ?? 9;
-          const db = LEVEL_ORDER[parseDifficultyValue(b)] ?? 9;
+          const da = LEVEL_ORDER[levelOfSet(a)] ?? 9;
+          const db = LEVEL_ORDER[levelOfSet(b)] ?? 9;
           if (da !== db) return da - db;
           return a.localeCompare(b);
         });
@@ -1053,7 +1090,7 @@ export function initSetSelector (opts = {}) {
       const isOn = active.has(val);
       btn.dataset.on = isOn ? 'true' : 'false';
       btn.setAttribute('aria-checked', isOn ? 'true' : 'false');
-      const count = baseSets.filter(s => parseDifficultyValue(s) === val).length;
+      const count = baseSets.filter(s => levelOfSet(s) === val).length;
       const countEl = btn.querySelector(`[data-level-count="${val}"]`);
       if (countEl) countEl.textContent = String(count);
     }
@@ -1297,8 +1334,8 @@ export function initSetSelector (opts = {}) {
       const yb = parseYear(b) ?? -Infinity;
       const ya = parseYear(a) ?? -Infinity;
       if (yb !== ya) return yb - ya;
-      const da = LEVEL_ORDER[parseDifficultyValue(a)] ?? 9;
-      const db = LEVEL_ORDER[parseDifficultyValue(b)] ?? 9;
+      const da = LEVEL_ORDER[levelOfSet(a)] ?? 9;
+      const db = LEVEL_ORDER[levelOfSet(b)] ?? 9;
       if (da !== db) return da - db;
       return a.localeCompare(b);
     });
@@ -1391,10 +1428,11 @@ export function initSetSelector (opts = {}) {
       return;
     }
 
-    // Case B: 0 or 2+ sets selected + caller enables generic Round 1..Finals strip
+    // Case B: 0 or 2+ sets selected + caller enables the data-driven round strip
     packetRequestId++;
     cachedPackets = [];
-    if (allowGenericRounds) {
+    if (allowGenericRounds && availableRoundLabels.length > 0) {
+      state.rounds = sanitizeRounds(state.rounds).filter(round => availableRoundLabels.includes(round));
       roundsTitleEl.textContent = 'Rounds';
       packetsAllBtn.dataset.mode = 'rounds';
       setReveal(roundsRevealEl, true);
@@ -1456,11 +1494,11 @@ export function initSetSelector (opts = {}) {
   function renderGenericRounds () {
     packetsEl.innerHTML = '';
     const active = new Set(state.rounds || []);
-    for (const round of ROUNDS) {
+    for (const round of availableRoundLabels) {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'sb-round-chip m-pressable';
-      chip.textContent = round;
+      chip.textContent = roundLabel({ name: round });
       chip.dataset.round = round;
       chip.dataset.on = active.has(round) ? 'true' : 'false';
       chip.addEventListener('click', () => {
@@ -1535,14 +1573,14 @@ export function initSetSelector (opts = {}) {
     if (sidebarDifficultyEl) {
       const diffs = state.difficulties || [];
       if (names.length === 1) {
-        const dv = parseDifficultyValue(names[0]);
-        sidebarDifficultyEl.textContent = dv ? DIFF_LABEL[dv] : 'Set selected';
+        const dv = levelOfSet(names[0]);
+        sidebarDifficultyEl.textContent = dv ? levelLabel(dv) : 'Set selected';
         sidebarDifficultyEl.classList.add('chip-active');
       } else if (names.length > 1) {
         sidebarDifficultyEl.textContent = `${names.length} sets selected`;
         sidebarDifficultyEl.classList.add('chip-active');
-      } else if (diffs.length && diffs.length < 3) {
-        sidebarDifficultyEl.textContent = `Random · ${diffs.map(d => DIFF_LABEL[d]).join('/')}`;
+      } else if (diffs.length && diffs.length < availableLevels().length) {
+        sidebarDifficultyEl.textContent = `Random · ${diffs.map(d => levelLabel(d)).join('/')}`;
         sidebarDifficultyEl.classList.remove('chip-active');
       } else {
         sidebarDifficultyEl.textContent = 'Random · all levels';
@@ -1622,20 +1660,6 @@ export function initSetSelector (opts = {}) {
     activeScope = btn.dataset.scope || 'all';
     renderAllViews();
   });
-
-  for (const btn of levelOptBtns) {
-    btn.addEventListener('click', () => {
-      const val = parseInt(btn.dataset.level, 10);
-      const next = new Set(state.difficulties || []);
-      if (next.has(val)) next.delete(val);
-      else next.add(val);
-      state.difficulties = [...next].sort((a, b) => (LEVEL_ORDER[a] ?? 9) - (LEVEL_ORDER[b] ?? 9));
-      renderAllViews();
-      refreshOpener();
-      refreshSidebar();
-      callbacks.onDifficultiesChange?.(state.difficulties);
-    });
-  }
 
   levelResetBtn.addEventListener('click', () => {
     state.difficulties = [];

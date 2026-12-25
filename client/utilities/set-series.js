@@ -1,14 +1,27 @@
-// Set names follow the convention "<Tournament> <Difficulty> <Year>", e.g.
-// "Harvard Advanced 2015". The home page groups sets into tournament series
-// and links to /db?series=<name>; the database page expands that back into the
-// individual set names. Both sides — and the unified set picker — share this
-// single parser so they can never drift apart.
+// Set names follow the convention "<Tournament> <Level> <Year>", e.g.
+// "Harvard High School 2015" or "Yale Middle School 2024". Legacy uploads
+// may still use Novice/Intermediate/Advanced; those words map onto Middle
+// School, High School, and College. The home page groups sets into tournament
+// series and links to /db?series=<name>; the database page expands that back
+// into the individual set names. Both sides — and the unified set picker —
+// share this single parser so they can never drift apart.
 
-const DIFF_LABEL = { 1: 'Novice', 5: 'Intermediate', 10: 'Advanced' };
+import {
+  LEVELS,
+  levelLabel,
+  levelValue,
+  levelValueFromName,
+  sortLevelValues
+} from './levels.js';
+
+const LEGACY_WORDS = new Set(['novice', 'intermediate', 'advanced', 'elite']);
+const SINGLE_WORD_LEVELS = new Set(['college', ...LEGACY_WORDS]);
+
+const DIFF_LABEL = Object.fromEntries(LEVELS.map(level => [level.value, level.label]));
 
 // Built-in packets from the DOE National Science Bowl sample PDFs. They are
 // labelled with their division, set number, and round in packet names.
-const OFFICIAL_SAMPLE_SET = /^DOE National Science Bowl (High School|Middle School) Sample Set (\d+)$/;
+const OFFICIAL_SAMPLE_SET = /^DOE National Science Bowl (High School|Middle School|College) Sample Set (\d+)$/;
 const OFFICIAL_SAMPLE_YEAR = 2022;
 
 function parseOfficialSampleSet (setName) {
@@ -20,16 +33,43 @@ function isOfficialSampleSetName (setName) {
   return parseOfficialSampleSet(setName) !== null;
 }
 
+/** Split a standard "<Tournament> <Level> <Year>" name into its parts. */
+function splitStandardName (setName) {
+  if (isOfficialSampleSetName(setName)) return null;
+  const parts = String(setName ?? '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length < 3 || !/^\d{4}$/.test(parts[parts.length - 1])) return null;
+  const year = parseInt(parts[parts.length - 1], 10);
+  const rest = parts.slice(0, -1);
+  if (rest.length < 2) return null;
+
+  const lastTwo = rest.slice(-2).join(' ').toLowerCase();
+  if (lastTwo === 'high school' || lastTwo === 'middle school') {
+    const tournamentParts = rest.slice(0, -2);
+    if (!tournamentParts.length) return null;
+    return { tournament: tournamentParts.join(' '), levelWord: rest.slice(-2).join(' '), level: levelValue(lastTwo), year };
+  }
+
+  const last = rest[rest.length - 1].toLowerCase();
+  if (SINGLE_WORD_LEVELS.has(last)) {
+    const tournamentParts = rest.slice(0, -1);
+    if (!tournamentParts.length) return null;
+    return { tournament: tournamentParts.join(' '), levelWord: rest[rest.length - 1], level: levelValue(last), year };
+  }
+  return null;
+}
+
 function parseTournament (setName) {
   const official = parseOfficialSampleSet(setName);
   if (official) return `DOE National Science Bowl ${official.division} Sample Packets`;
-  const parts = String(setName ?? '').trim().split(/\s+/);
-  if (parts.length < 3) return String(setName ?? '').trim();
-  return parts.slice(0, -2).join(' ');
+  const standard = splitStandardName(setName);
+  if (standard) return standard.tournament;
+  return String(setName ?? '').trim();
 }
 
 function parseYear (setName) {
   if (isOfficialSampleSetName(setName)) return OFFICIAL_SAMPLE_YEAR;
+  const standard = splitStandardName(setName);
+  if (standard) return standard.year;
   const parts = String(setName ?? '').trim().split(/\s+/);
   if (parts.length < 2) return null;
   const raw = parts[parts.length - 1];
@@ -38,36 +78,39 @@ function parseYear (setName) {
   return Number.isFinite(y) ? y : null;
 }
 
+/** Canonical level value (5 High School, 1 Middle School, 10 College) or null. */
 function parseDifficultyValue (setName) {
-  if (isOfficialSampleSetName(setName)) return 5;
-  const parts = String(setName ?? '').trim().split(/\s+/);
-  if (parts.length < 2) return null;
-  const d = parts[parts.length - 2].toLowerCase();
-  if (d === 'novice') return 1;
-  if (d === 'intermediate') return 5;
-  if (d === 'advanced' || d === 'elite') return 10;
-  return null;
+  const official = parseOfficialSampleSet(setName);
+  if (official) return levelValue(official.division);
+  return splitStandardName(setName)?.level ?? null;
+}
+
+/** Whether a set name follows "<Tournament> <Level> <YYYY>". */
+function isStandardSetName (setName) {
+  return splitStandardName(setName) !== null;
+}
+
+/** Extract the level label for standard set names, else full name. */
+function levelWord (setName) {
+  const official = parseOfficialSampleSet(setName);
+  if (official) return levelLabel(official.division);
+  const standard = splitStandardName(setName);
+  if (standard) return levelLabel(standard.level);
+  return String(setName ?? '').trim();
+}
+
+/** Level for a set name, falling back to level words found in the name. */
+function setLevel (setName) {
+  return parseDifficultyValue(setName) ?? levelValueFromName(setName);
 }
 
 /**
- * Reduce difficulties on the 1-10 scale to the three levels questions actually
- * have (1, 5, 10), in order. Multiplayer rooms describe levels as ranges, such
- * as [4, 5] for Intermediate.
+ * Reduce difficulties on the 1-10 scale to the canonical levels (High School,
+ * Middle School, College), in display order.
  */
 function toLevels (difficulties) {
-  const levels = (difficulties || []).map(d => d <= 3 ? 1 : d <= 6 ? 5 : 10);
-  return [1, 5, 10].filter(level => levels.includes(level));
-}
-
-/** Whether a set name follows "<Tournament> <Difficulty> <YYYY>". */
-function isStandardSetName (setName) {
-  return !isOfficialSampleSetName(setName) && parseYear(setName) !== null && parseDifficultyValue(setName) !== null;
-}
-
-/** Extract the difficulty display word for standard set names, else full name. */
-function levelWord (setName) {
-  const parts = String(setName ?? '').trim().split(/\s+/);
-  return parts.length >= 3 && isStandardSetName(setName) ? parts[parts.length - 2] : String(setName ?? '').trim();
+  const levels = (difficulties || []).map(d => levelValue(d)).filter(Boolean);
+  return sortLevelValues(levels);
 }
 
 /** How long after it's added a set is promoted as new. */
@@ -93,6 +136,7 @@ export {
   parseDifficultyValue,
   isStandardSetName,
   levelWord,
+  setLevel,
   setsInSeries,
   toLevels
 };

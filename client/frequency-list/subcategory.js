@@ -74,4 +74,15 @@ document.getElementById('question-type-select').addEventListener('change', event
 });
 
 document.getElementById('subcategory-name').textContent = subcategory;
-updateFrequencyListDisplay(level, limit, questionType);
+
+// College is only offered when college packets exist in the data.
+fetch('/api/levels')
+  .then(response => response.ok ? response.json() : null)
+  .then(data => {
+    const levels = data?.levels || [];
+    if (!levels.includes(10)) {
+      document.querySelector('#level-select option[value="college"]')?.remove();
+    }
+  })
+  .catch(() => {})
+  .finally(() => updateFrequencyListDisplay(level, limit, questionType));

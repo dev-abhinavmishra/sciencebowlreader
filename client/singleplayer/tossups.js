@@ -6,7 +6,8 @@ import audio from '../audio/index.js';
 import { createTossupCard } from '../utilities/index.js';
 import CategoryManager from '../utilities/category-manager.js';
 import { insertTokensIntoHTML } from '../utilities/insert-tokens-into-html.js';
-import { roundLabel, roundPageUrl } from '../utilities/rounds.js';
+import { roundLabel, roundPageUrl, sanitizeRounds } from '../utilities/rounds.js';
+import { levelLabel, levelValue } from '../utilities/levels.js';
 import { presentQuestion, stemWordCount, createChoiceList } from './question-display.js';
 import { initSetSelector } from '../utilities/set-selector.js';
 import { formatAnswerline, formatAnswerList } from '../utilities/strings.js';
@@ -325,6 +326,8 @@ if (!Array.isArray(query.setNames)) {
 }
 query.setNames = [...new Set(query.setNames.map(s => String(s || '').trim()).filter(Boolean))];
 query.setName = query.setNames.length === 1 ? query.setNames[0] : '';
+query.difficulties = [...new Set((query.difficulties || []).map(levelValue).filter(Boolean))];
+query.rounds = sanitizeRounds(query.rounds).filter(round => api.getRounds().includes(round));
 
 // Guest sample mode
 const GUEST_LIMIT = 10;
@@ -734,19 +737,6 @@ function updateCelerity () {
   value.textContent = (1 - progress).toFixed(2);
 }
 
-const DIFFICULTY_LABELS = {
-  1: 'Novice',
-  2: 'Novice',
-  3: 'Novice',
-  4: 'Intermediate',
-  5: 'Intermediate',
-  6: 'Intermediate',
-  7: 'Advanced',
-  8: 'Advanced',
-  9: 'Advanced',
-  10: 'Advanced'
-};
-
 function updateReaderHeader (tossup) {
   const setSpan = document.getElementById('set-name-info-hdr');
   const pktSpan = document.getElementById('packet-info-hdr');
@@ -806,7 +796,7 @@ function updateReaderHeader (tossup) {
 
   if (lvlBadge) {
     const diff = tossup?.set?.difficulty ?? tossup?.difficulty;
-    const label = DIFFICULTY_LABELS[diff] || (typeof diff === 'string' ? diff : null);
+    const label = levelLabel(diff) || (typeof diff === 'string' ? diff : null);
     if (label) {
       lvlBadge.textContent = label;
       lvlBadge.classList.remove('d-none');
@@ -2842,6 +2832,9 @@ initSetSelector({
   isPrivate: api.isSetPrivate,
   isLocked: () => isGuest,
   showRoundsFilter: true,
+  rounds: api.getRounds(),
+  levels: api.getLevels(),
+  levelOf: (name) => api.setLevel(name),
   state: {
     setName: query.setName || '',
     setNames: selectedSetNames(),

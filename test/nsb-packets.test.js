@@ -190,9 +190,14 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
     assert.isFalse(isStandardSetName(name));
     assert.equal(parseTournament(name), 'DOE National Science Bowl Middle School Sample Packets');
     assert.equal(parseYear(name), 2022);
-    assert.equal(parseDifficultyValue(name), 5);
+    assert.equal(parseDifficultyValue(name), 1);
     assert.equal(getBuiltInSetInfo(name).setNumber, 16);
     assert.equal(getBuiltInSetInfo(name).division, 'Middle School');
+    assert.equal(getBuiltInSetInfo(name).difficulty, 1);
+
+    const highSchoolName = 'DOE National Science Bowl High School Sample Set 1';
+    assert.equal(parseDifficultyValue(highSchoolName), 5);
+    assert.equal(getBuiltInSetInfo(highSchoolName).difficulty, 5);
   });
 
   mocha.it('filters random questions and search matches like the database', () => {
@@ -200,7 +205,9 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
     assert.lengthOf(random, 20);
     assert.isTrue(random.every(q => q.difficulty === 5));
     assert.lengthOf(getBuiltInRandomTossups({ difficulties: [4, 5], number: 5, standardOnly: true }), 0);
-    assert.lengthOf(getBuiltInRandomTossups({ difficulties: [1], number: 5 }), 0);
+    const middleSchoolRandom = getBuiltInRandomTossups({ difficulties: [1, 2, 3], number: 5 });
+    assert.lengthOf(middleSchoolRandom, 5);
+    assert.isTrue(middleSchoolRandom.every(q => q.difficulty === 1));
     // Built-ins have no alternate subcategory, so an alternate filter keeps them.
     assert.lengthOf(getBuiltInRandomTossups({ alternateSubcategories: ['Some alternate'], number: 5 }), 5);
 

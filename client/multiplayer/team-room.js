@@ -5,6 +5,7 @@ import api from '../api/index.js';
 import audio from '../audio/index.js';
 import CategoryManager from '../utilities/category-manager.js';
 import { roundLabel, roundPageUrl } from '../utilities/rounds.js';
+import { levelLabel } from '../utilities/levels.js';
 import { initSetSelector } from '../utilities/set-selector.js';
 import { escapeHTML, formatAnswerList, removeParentheses } from '../utilities/strings.js';
 import {
@@ -18,19 +19,6 @@ import {
   renderLoadError,
   showToast
 } from '../utilities/motion.js';
-
-const DIFFICULTY_LABELS = {
-  1: 'Novice',
-  2: 'Novice',
-  3: 'Novice',
-  4: 'Intermediate',
-  5: 'Intermediate',
-  6: 'Intermediate',
-  7: 'Advanced',
-  8: 'Advanced',
-  9: 'Advanced',
-  10: 'Advanced'
-};
 
 // ── Bootstrap ───────────────────────────────────────────────────────────────
 const PATH_PREFIX = '/multiplayer/team/';
@@ -335,7 +323,7 @@ function updateQuestionHeader (t) {
     questionCatEl.className = 'cat-chip question-cat-badge d-none';
   }
 
-  const lvl = DIFFICULTY_LABELS[t?.set?.difficulty ?? t?.difficulty];
+  const lvl = levelLabel(t?.set?.difficulty ?? t?.difficulty);
   if (lvl) {
     questionLvlEl.textContent = lvl;
     questionLvlEl.classList.remove('d-none');
@@ -486,7 +474,7 @@ function appendHistoryCard (t, verdict) {
   const shortAnswer = stripHtmlToText(removeParentheses(rawAnswer)) || 'Question';
   const questionPreview = stripHtmlToText(t.question);
   const diff = t.set?.difficulty ?? t.difficulty;
-  const levelLabel = DIFFICULTY_LABELS[diff] || '';
+  const levelText = levelLabel(diff) || '';
 
   const li = document.createElement('li');
   li.className = 'mp-hist-card';
@@ -571,10 +559,10 @@ function appendHistoryCard (t, verdict) {
     meta.appendChild(catPill);
   }
 
-  if (levelLabel) {
+  if (levelText) {
     const lvlPill = document.createElement('span');
     lvlPill.className = 'mp-hist-pill';
-    lvlPill.textContent = levelLabel;
+    lvlPill.textContent = levelText;
     meta.appendChild(lvlPill);
   }
 
@@ -1227,6 +1215,9 @@ setSelector = initSetSelector({
   isPrivate: api.isSetPrivate,
   canUsePrivate: () => Object.keys(state.players).length <= 1,
   showRoundsFilter: true,
+  rounds: api.getRounds(),
+  levels: api.getLevels(),
+  levelOf: (name) => api.setLevel(name),
   fetchPackets: fetchPacketsForSet,
   state: { setName: '', setNames: [], packetNumbers: [], rounds: [], difficulties: [], minYear: undefined, maxYear: null },
   on: {

@@ -2,7 +2,8 @@
 // clipping hover popovers), quick Level & Year filter pills, skeleton loading
 // with Retry fallback, and direct "Read set" + "Play in Singleplayer" actions.
 
-import { isRecentlyAdded, isOfficialSampleSetName, parseTournament, parseYear, parseDifficultyValue } from '../utilities/set-series.js';
+import { isRecentlyAdded, isOfficialSampleSetName, parseTournament, parseYear, parseDifficultyValue, setLevel } from '../utilities/set-series.js';
+import { LEVEL_ORDER, levelLabel } from '../utilities/levels.js';
 import { escapeHTML } from '../utilities/strings.js';
 import { setReveal, renderLoading, clearLoadingTimer, renderLoadError } from '../utilities/motion.js';
 
@@ -12,7 +13,6 @@ const countEl = document.getElementById('sets-count');
 const levelPillsEl = document.getElementById('sets-level-pills');
 const yearPillsEl = document.getElementById('sets-year-pills');
 
-const LEVEL_ORDER = { 1: 0, 5: 1, 10: 2 };
 const SINGLEPLAYER_QUERY_KEY = 'singleplayer-tossup-query';
 const SINGLEPLAYER_QUERY_VERSION = '04-26-2026';
 
@@ -22,13 +22,15 @@ let selectedLevel = ''; // '' | '1' | '5' | '10'
 let selectedYear = ''; // '' | '2026' | ... | 'older'
 const openTournaments = new Set();
 
+const levelForSet = name => setMeta?.[name]?.level ?? parseDifficultyValue(name) ?? setLevel(name);
+
 const levelWord = name => {
   if (isOfficialSampleSetName(name)) {
     const setNumber = String(name).trim().split(/\s+/).pop();
     return `Set ${setNumber}`;
   }
-  const parts = String(name).trim().split(/\s+/);
-  return parts.length >= 3 ? parts[parts.length - 2] : name;
+  const level = levelForSet(name);
+  return level ? levelLabel(level) : name;
 };
 
 const setUrl = name => '/db/set?' + new URLSearchParams({ set: name });
@@ -86,7 +88,7 @@ function buildYearPills () {
 function matchesFilters (name, terms, olderCutoff) {
   if (terms.length && !terms.every(term => name.toLowerCase().includes(term))) return false;
   if (selectedLevel) {
-    const dv = parseDifficultyValue(name);
+    const dv = levelForSet(name);
     if (String(dv) !== selectedLevel) return false;
   }
   if (selectedYear) {
@@ -148,9 +150,9 @@ function render () {
 
     const rows = yearKeys.map(year => {
       const items = years.get(year)
-        .sort((a, b) => (LEVEL_ORDER[parseDifficultyValue(a)] ?? 3) - (LEVEL_ORDER[parseDifficultyValue(b)] ?? 3) || a.localeCompare(b))
+        .sort((a, b) => (LEVEL_ORDER[levelForSet(a)] ?? 3) - (LEVEL_ORDER[levelForSet(b)] ?? 3) || a.localeCompare(b))
         .map(name => {
-          const d = parseDifficultyValue(name);
+          const d = levelForSet(name);
           const newBadge = isSetNew(name) ? '<span class="ed-mini-chip" data-new="true">New</span>' : '';
           const privBadge = isSetPrivate(name) ? '<span class="ed-mini-chip" data-private="true">Private</span>' : '';
           return `
@@ -189,6 +191,20 @@ function render () {
         </div>
       </section>`;
   }).join('');
+}
+
+function buildLevelPills () {
+  const present = new Set(sets.map(levelForSet).filter(Boolean));
+  for (const meta of Object.values(setMeta)) {
+    if (meta?.level) present.add(meta.level);
+  }
+  const levels = [5, 1, 10].filter(value => present.has(value));
+  if (selectedLevel && !levels.includes(Number(selectedLevel))) selectedLevel = '';
+  levelPillsEl.innerHTML = `
+    <span class="sets-pill-lbl">Level</span>
+    <button type="button" class="sets-pill m-pressable" data-level="" data-on="true" aria-pressed="true">All</button>
+    ${levels.map(value => `<button type="button" class="sets-pill m-pressable" data-level="${value}" data-on="false" aria-pressed="false">${escapeHTML(levelLabel(value))}</button>`).join('')}
+  `;
 }
 
 function syncPills () {
@@ -263,7 +279,9 @@ async function loadSets () {
     clearLoadingTimer(listEl);
     sets = Array.isArray(data.setList) ? data.setList : [];
     setMeta = data.setMeta || {};
+    buildLevelPills();
     buildYearPills();
+    syncPills();
     render();
   } catch (err) {
     console.error('Could not load sets:', err);

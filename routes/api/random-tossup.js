@@ -1,5 +1,6 @@
 import getRandomTossups from '../../database/sciencebowlreader/get-random-tossups.js';
 import { sanitizeRounds } from '../../client/utilities/rounds.js';
+import { expandDifficultyFilter } from '../../client/utilities/levels.js';
 import { getVerifiedUsername } from '../../server/authentication.js';
 
 import { Router } from 'express';
@@ -26,7 +27,7 @@ router.get('/', async (req, res) => {
       .split(',')
       .map((difficulty) => parseInt(difficulty));
 
-    req.query.difficulties = req.query.difficulties.length ? req.query.difficulties : undefined;
+    req.query.difficulties = req.query.difficulties.length ? expandDifficultyFilter(req.query.difficulties) : undefined;
   }
 
   if (req.query.alternateSubcategories) {

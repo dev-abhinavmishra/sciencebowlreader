@@ -66,7 +66,7 @@ router.delete('/api/uploads/:uploadId', async (req, res) => {
   }
 
   // Delete the uploaded set's questions by the set's id, never its name: an
-  // official set can share the name (deleting a "Princeton Advanced 2026"
+  // official set can share the name (deleting a "Princeton High School 2026"
   // upload by name wiped the official set's tossups and packets).
   if (ObjectId.isValid(uploadDoc.setId)) {
     const setId = new ObjectId(uploadDoc.setId);

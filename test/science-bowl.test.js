@@ -436,7 +436,7 @@ BONUS
 2) Life Science – Short Answer What organelle makes ATP?
 ANSWER: MITOCHONDRIA`;
 
-  const result = parseQuestionText(packet, { name: 'Sample Set', year: 2026, difficulty: 'Intermediate' });
+  const result = parseQuestionText(packet, { name: 'Sample Set', year: 2026, difficulty: 'High School' });
 
   mocha.it('reads toss-ups and bonuses in the NSB format', () => {
     assert.lengthOf(result.tossups, 2);

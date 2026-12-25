@@ -5,6 +5,7 @@
 import api from '../api/index.js';
 import { initSetSelector } from '../utilities/set-selector.js';
 import { setsInSeries, parseYear } from '../utilities/set-series.js';
+import { levelValue } from '../utilities/levels.js';
 
 function normalizeNames (names) {
   if (Array.isArray(names)) {
@@ -16,7 +17,7 @@ function normalizeNames (names) {
 
 function normalizeDiffsToNums (diffs) {
   if (!Array.isArray(diffs)) return [];
-  return [...new Set(diffs.map(d => Number(d)).filter(n => n === 1 || n === 5 || n === 10))];
+  return [...new Set(diffs.map(levelValue).filter(Boolean))];
 }
 
 function datasetMinYear (sets) {
@@ -88,6 +89,9 @@ const selector = initSetSelector({
   isNew: api.isSetNew,
   addedAt: api.setAddedAt,
   isPrivate: api.isSetPrivate,
+  rounds: api.getRounds(),
+  levels: api.getLevels(),
+  levelOf: (name) => api.setLevel(name),
   state: {
     setName: initial.setNames.length === 1 ? initial.setNames[0] : '',
     setNames: initial.setNames,

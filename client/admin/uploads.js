@@ -1,16 +1,16 @@
 import { renderLoadError, renderLoading, showToast } from '../utilities/motion.js';
 import { confirmDialog, count, esc, renderList, request, shortDate } from './ui.js';
+import { levelLabel } from '../utilities/levels.js';
 
 const list = document.getElementById('uploads-list');
 const search = document.getElementById('search-uploads');
-const LEVELS = { 1: 'Novice', 5: 'Intermediate', 10: 'Advanced' };
 let uploads = [];
 
 function row (upload) {
   const facts = [
     upload.uploaderName || upload.username,
     count(upload.questionCount || 0, 'question'),
-    LEVELS[upload.difficulty],
+    levelLabel(upload.difficulty),
     upload.year,
     upload.uploadedAt && `Uploaded ${shortDate(upload.uploadedAt)}`
   ].filter(Boolean);

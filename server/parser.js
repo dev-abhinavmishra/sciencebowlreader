@@ -1,4 +1,5 @@
 import { classifyScienceQuestion, scienceSubcategory, categoryForLabel, detectQuestionType, parseMultipleChoice, QUESTION_TYPES } from './science-categories.js';
+import { levelValue } from '../client/utilities/levels.js';
 
 // ── Regex helpers ────────────────────────────────────────────────────────────
 
@@ -86,7 +87,8 @@ function isPageHeader (line) {
   const s = line.trim();
   if (!s) return false;
   if (/^\d{4}\s+\w+.*(?:Science\s*Bowl|SCIENCE\s*BOWL|Tournament|TOURNAMENT|Regional|REGIONAL)/i.test(s)) return true;
-  if (/^(?:Advanced|Intermediate|Novice|ADVANCED|INTERMEDIATE|NOVICE|Elite|ELITE|Middle School|High School)[\s\u2014\u2013-]+(?:Division|DIVISION|Round|ROUND|Semifinals?|Finals?)/i.test(s)) return true;
+  // Legacy Novice/Intermediate/Advanced headers stay recognized so old uploads still parse.
+  if (/^(?:Advanced|Intermediate|Novice|ADVANCED|INTERMEDIATE|NOVICE|Elite|ELITE|Middle School|High School|College)[\s\u2014\u2013-]+(?:Division|DIVISION|Round|ROUND|Semifinals?|Finals?)/i.test(s)) return true;
   if (/^Round\s+[\w-]+\s*$/i.test(s)) return true;
   if (/^Page\s+\d+\s*$/i.test(s)) return true;
   return false;
@@ -352,19 +354,16 @@ function parseQuestionText (text, setInfo) {
   text = text.replace(/[\u200B-\u200F\uFEFF]/g, '');
 
   const difficultyValue = (() => {
-    const d = (setInfo.difficulty || '').toLowerCase();
-    if (d === 'advanced' || d === 'elite') return 10;
-    if (d === 'intermediate') return 5;
-    if (d === 'novice') return 1;
-    // Numeric value
-    const n = parseInt(d, 10);
+    const level = levelValue(setInfo.difficulty);
+    if (level) return level;
+    const n = parseInt(setInfo.difficulty, 10);
     if (!isNaN(n) && n >= 1 && n <= 10) return n;
-    return 5; // default
+    return 5; // default: High School
   })();
 
-  // Split into rounds/packets. Allow optional level prefix (Advanced/Novice/etc).
+  // Split into rounds/packets. Allow optional level prefix (High School/Middle School/College, plus legacy words).
   const packetSplits = text.split(
-    /(?:^|\n)((?:(?:Advanced|Intermediate|Novice|Elite|Upper|Lower)\s+)?(?:(?:Preliminary\s+)?Round\s+(?:\d+|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|I{1,3}V?|VI{0,3}|IV|Extra)(?:\s+\w+)*|Semifinal(?:s|\s+Round)?|Final(?:s|\s+Round)?|Quarterfinal(?:s|\s+Round)?|Tiebreakers)(?:\s+Extra\s+Questions|\s+Extras?)?)\s*(?:[A-Z][a-z]+\s+\d+,?\s*\d*)?\s*(?:\r?\n|$)/im
+    /(?:^|\n)((?:(?:(?:High School|Middle School|College|Advanced|Intermediate|Novice|Elite|Upper|Lower)\s+)?(?:(?:Preliminary\s+)?Round\s+(?:\d+|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|I{1,3}V?|VI{0,3}|IV|Extra)(?:\s+\w+)*|Semifinal(?:s|\s+Round)?|Final(?:s|\s+Round)?|Quarterfinal(?:s|\s+Round)?|Tiebreakers))(?:\s+Extra\s+Questions|\s+Extras?)?)\s*(?:[A-Z][a-z]+\s+\d+,?\s*\d*)?\s*(?:\r?\n|$)/im
   );
 
   // If no round markers found, treat entire text as one packet

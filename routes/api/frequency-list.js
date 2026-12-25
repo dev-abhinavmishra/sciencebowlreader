@@ -12,18 +12,16 @@ router.use('/', async (req, res) => {
   }
 
   const { level } = req.query;
+  // Science Bowl levels: Middle School = 1-3, High School = 4-6, College = 7-10.
   switch (level) {
     case 'middle-school':
-      req.query.difficulties = [1];
+      req.query.difficulties = [1, 2, 3];
       break;
     case 'high-school':
-      req.query.difficulties = [2, 3, 4, 5];
+      req.query.difficulties = [4, 5, 6];
       break;
     case 'college':
-      req.query.difficulties = [6, 7, 8, 9];
-      break;
-    case 'open':
-      req.query.difficulties = [10];
+      req.query.difficulties = [7, 8, 9, 10];
       break;
     case 'all':
     default:

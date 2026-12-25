@@ -1,4 +1,5 @@
 import { avatarHTML } from '../utilities/avatar.js';
+import { levelLabel } from '../utilities/levels.js';
 import { clearLoadingTimer, renderLoadError, renderLoading } from '../utilities/motion.js';
 
 function escapeHtml (s) {
@@ -10,9 +11,7 @@ function escapeHtml (s) {
 function difficultyLabel (d) {
   if (d == null) return '';
   if (typeof d === 'string') return d;
-  if (d <= 3) return 'Novice';
-  if (d <= 6) return 'Intermediate';
-  return 'Advanced';
+  return levelLabel(d);
 }
 
 function snippet (text, n = 220) {

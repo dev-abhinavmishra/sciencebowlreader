@@ -5,6 +5,7 @@ import { sciencebowlreader } from '../database/databases.js';
 import { tossups as tossupsCollection, bonuses as bonusesCollection, sets as setsCollection, packets as packetsCollection } from '../database/sciencebowlreader/collections.js';
 import { users } from '../database/account-info/collections.js';
 
+import { levelValue } from '../client/utilities/levels.js';
 import { Router } from 'express';
 import multer from 'multer';
 import rateLimit from 'express-rate-limit';
@@ -136,8 +137,8 @@ router.post('/api/upload', uploadLimit, upload.single('file'), async (req, res) 
     if (setName.length > MAX_SET_NAME || /[<>]/.test(setName)) {
       return res.status(400).json({ error: `Set names can be at most ${MAX_SET_NAME} characters and can't contain < or >.` });
     }
-    if (difficulty !== undefined && typeof difficulty !== 'string') {
-      return res.status(400).json({ error: 'Invalid difficulty.' });
+    if (difficulty !== undefined && (typeof difficulty !== 'string' || (difficulty.trim() && !levelValue(difficulty)))) {
+      return res.status(400).json({ error: 'Invalid level.' });
     }
     if (!year || isNaN(parseInt(year, 10))) {
       return res.status(400).json({ error: 'A valid year is required.' });
@@ -147,8 +148,8 @@ router.post('/api/upload', uploadLimit, upload.single('file'), async (req, res) 
     // selection), so an upload reusing an existing name would pollute or
     // impersonate that set. Reject up front — including the uploader's own
     // earlier sets; re-uploads need a new name.
-    // Compared without case or extra spaces, so "princeton  advanced 2026" is
-    // the same name as "Princeton Advanced 2026".
+    // Compared without case or extra spaces, so "princeton  high school 2026" is
+    // the same name as "Princeton High School 2026".
     const wanted = setName.trim().replace(/\s+/g, ' ');
     const escaped = wanted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
     const existingSet = await setsCollection.findOne(
@@ -175,7 +176,7 @@ router.post('/api/upload', uploadLimit, upload.single('file'), async (req, res) 
     const { tossups, bonuses, set } = sanitizeParsed(parseQuestionText(text, {
       name: wanted,
       year: parseInt(year, 10),
-      difficulty: difficulty || 'intermediate'
+      difficulty: levelValue(difficulty) ?? 5
     }));
 
     if (tossups.length === 0) {
@@ -341,7 +342,7 @@ router.post('/api/preview', previewLimit, upload.single('file'), async (req, res
     const { tossups, bonuses: previewBonuses } = sanitizeParsed(parseQuestionText(text, {
       name: typeof req.body.setName === 'string' ? req.body.setName : 'Preview',
       year: parseInt(req.body.year, 10) || new Date().getFullYear(),
-      difficulty: typeof req.body.difficulty === 'string' ? req.body.difficulty : 'intermediate'
+      difficulty: levelValue(req.body.difficulty) ?? 5
     }));
 
     res.json({

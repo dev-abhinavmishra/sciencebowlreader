@@ -22,8 +22,9 @@ export const NSB_SOURCE = Object.freeze({
 });
 
 const DATA_FILE = new URL('../data/nsb-sample-packets.json.gz', import.meta.url);
-// Both divisions map to the Intermediate level, the default multiplayer level.
-const DIFFICULTY_BY_DIVISION = { HS: 5, MS: 5 };
+// Science Bowl divisions map onto the canonical level slots:
+// High School = 5, Middle School = 1, College = 10.
+const DIFFICULTY_BY_DIVISION = { HS: 5, MS: 1 };
 
 let store = null;
 

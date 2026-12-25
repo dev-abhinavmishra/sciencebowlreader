@@ -1,6 +1,7 @@
 import { DEFAULT_QUERY_RETURN_LENGTH, MAX_QUERY_RETURN_LENGTH } from '../../constants.js';
 import getQuery from '../../database/sciencebowlreader/get-query.js';
 import { sanitizeRounds } from '../../client/utilities/rounds.js';
+import { expandDifficultyFilter } from '../../client/utilities/levels.js';
 import { getVerifiedUsername } from '../../server/authentication.js';
 
 import { Router } from 'express';
@@ -35,9 +36,9 @@ router.get('/', async (req, res) => {
   req.query.regex = (req.query.regex === 'true');
 
   if (req.query.difficulties) {
-    req.query.difficulties = req.query.difficulties
+    req.query.difficulties = expandDifficultyFilter(req.query.difficulties
       .split(',')
-      .map((difficulty) => parseInt(difficulty));
+      .map((difficulty) => parseInt(difficulty)));
   }
 
   if (req.query.alternateSubcategories) {

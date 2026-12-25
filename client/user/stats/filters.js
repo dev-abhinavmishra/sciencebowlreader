@@ -8,6 +8,14 @@ const setInput = document.getElementById('set-name');
 const reset = document.getElementById('stats-reset');
 const sets = api.getSetList();
 
+// College is only offered when college packets exist in the data.
+function syncLevelOptions () {
+  if (!api.hasCollege()) {
+    form.querySelectorAll('input[name="difficulty"][value="10"]').forEach(input => input.closest('label')?.remove());
+  }
+}
+syncLevelOptions();
+
 const checked = name => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(input => input.value);
 
 function readFilters () {

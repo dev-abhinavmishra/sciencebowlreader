@@ -5025,9 +5025,9 @@ a.ed-level-chip { text-decoration: none; }
     width: 8px; height: 8px; border-radius: 50%;
     display: inline-block;
 }
-.lb-formula-leg .dot-novice       { background: var(--correct); }
-.lb-formula-leg .dot-intermediate { background: var(--accent); }
-.lb-formula-leg .dot-advanced     { background: var(--incorrect); }
+.lb-formula-leg .dot-middle-school { background: var(--correct); }
+.lb-formula-leg .dot-high-school   { background: var(--accent); }
+.lb-formula-leg .dot-college       { background: var(--incorrect); }
 
 .lb-list-hdr {
     display: grid;
