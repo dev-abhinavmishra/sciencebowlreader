@@ -25,54 +25,58 @@
 :root {
     color-scheme: light;
 
-    /* Teal signal on a cool lab-paper ground, with the same deep navy chrome. */
-    --accent: #0f766e;
-    --accent-soft: #dff3f0;
-    --accent-glow: rgba(15, 118, 110, 0.16);
+    /* Warm paper, pine ink and marigold signal. */
+    --accent: #145c43;
+    --accent-soft: #dceee3;
+    --accent-glow: rgba(20, 92, 67, 0.18);
     --accent-ink: #ffffff;
-    --accent-line: #9ad4cc;
+    --accent-line: #8fc4aa;
 
-    --focus-ring: #0f766e;
+    --focus-ring: #0d6a4d;
 
-    --sb-grid: rgba(15, 118, 110, 0.06);
-    --sb-buzz: #e8552a;
-    --sb-buzz-ink: #ffffff;
+    --sb-grid: rgba(20, 92, 67, 0.045);
+    --sb-buzz: #cf532f;
+    --sb-buzz-ink: #fffaf2;
+    --sb-navy: #145c43;
+    --sb-navy-ink: #fffdf8;
+    --sb-navy-ink-dim: #d8e8dc;
 
-    --ed-bg: #f2f7f7;
-    --ed-bg-raised: #ffffff;
-    --ed-bg-card: #ffffff;
-    --ed-bg-sunken: #e6eff0;
+    --ed-bg: #f6f2e9;
+    --ed-bg-raised: #fffdf8;
+    --ed-bg-card: #fffdf8;
+    --ed-bg-sunken: #ece5d7;
 
-    --ed-border: #cfdfe2;
-    --ed-border-soft: #dfeaec;
-    --ed-border-strong: #9fb9be;
+    --ed-border: #d9d0be;
+    --ed-border-soft: #e8e0d1;
+    --ed-border-strong: #b8ab92;
 
-    --ed-ink: #0b2230;
-    --ed-ink-dim: #2c4a59;
-    --ed-ink-muted: #466372;
-    --ed-ink-faint: #4f6c7a;
+    --ed-ink: #17211b;
+    --ed-ink-dim: #33443a;
+    --ed-ink-muted: #526358;
+    --ed-ink-faint: #586b5f;
 
-    --ahead: #9db1ba;
-    --track: #7b969e;
+    /* Unread streaming text stays readable on paper. */
+    --ahead: #5d7064;
+    --track: #7f9185;
 
-    /* Subject-area hues tuned for AA contrast on the light ground. */
-    --c-life-science: #15803d;
-    --c-physical-science: #1d4ed8;
-    --c-earth-space: #a16207;
-    --c-energy: #c2410c;
-    --c-math: #7e22ce;
-    --c-mixed: #475569;
-    --c-mythology: var(--c-life-science);
-    --c-roman-history: var(--c-physical-science);
-    --c-latin-literature: var(--c-earth-space);
-    --c-language: var(--c-energy);
-    --c-culture: var(--c-math);
+    /* Six official areas tuned for AA contrast on warm paper. */
+    --c-biology: #1c7c54;
+    --c-chemistry: #9a3f6b;
+    --c-physics: #245d9e;
+    --c-math: #6f3fa0;
+    --c-earth-space: #876110;
+    --c-energy: #b55115;
 
-    --cat-chip-ink: #ffffff;
+    --cat-chip-ink: #fffdf8;
 
-    --correct: #15803d;
-    --incorrect: #b91c1c;
-    --power: #b45309;
+    --correct: #1c7c54;
+    --incorrect: #b42318;
+    --power: #a16207;
+
+    --font-serif: 'Atkinson Hyperlegible', Georgia, 'Times New Roman', serif;
+    --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-sans: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .bg-custom {

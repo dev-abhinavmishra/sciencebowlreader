@@ -72,26 +72,44 @@ function enhanceNavbar () {
     // 1. Sub-pages, shown beside their section in the collapsed menu
     const mpItem = primaryNav.querySelector('.nav-multiplayer') ||
       primaryNav.querySelector('a.nav-link[href="/multiplayer"]')?.closest('li');
-    ensureMobileSubLinks(mpItem, 'Multiplayer sections', [
+    ensureMobileSubLinks(mpItem, 'Live Rooms sections', [
       { href: '/multiplayer', label: 'Solo Rooms' },
-      { href: '/multiplayer/team', label: 'Team Mode' }
+      { href: '/multiplayer/team', label: 'Team Rooms' }
     ]);
 
     const dbItem = primaryNav.querySelector('.nav-database') ||
       primaryNav.querySelector('a.nav-link[href="/db"]')?.closest('li');
     const hasTopLevelSourceCheck = Boolean(primaryNav.querySelector(':scope > .nav-item > a.nav-link[href="/source-check"]'));
     const dbSubLinks = [
-      { href: '/db', label: 'Search' },
-      { href: '/db/sets', label: 'Browse sets' }
+      { href: '/db', label: 'Search Questions' },
+      { href: '/db/sets', label: 'Browse Sets' }
     ];
     if (!hasTopLevelSourceCheck) {
-      dbSubLinks.push({ href: '/source-check', label: 'Source check' });
+      dbSubLinks.push({ href: '/source-check', label: 'Source Finder' });
     }
-    ensureMobileSubLinks(dbItem, 'Database sections', dbSubLinks);
+    ensureMobileSubLinks(dbItem, 'Question Bank sections', dbSubLinks);
 
-    // 2. Mark the active route cleanly across all pages
-    const path = window.location.pathname;
+    // 2. Give every top-level section a small line icon from the sprite.
+    const NAV_ICONS = {
+      '/singleplayer': 'ico-read',
+      '/multiplayer': 'ico-rooms',
+      '/db': 'ico-bank',
+      '/source-check': 'ico-source',
+      '/leaderboards': 'ico-rank',
+      '/frequency-list': 'ico-list',
+      '/tournaments': 'ico-rank',
+      '/about': 'ico-about'
+    };
     const links = Array.from(primaryNav.querySelectorAll(':scope > .nav-item > .nav-link'));
+    for (const link of links) {
+      const iconId = NAV_ICONS[link.getAttribute('href')];
+      if (iconId && !link.querySelector('.nav-ico')) {
+        link.insertAdjacentHTML('afterbegin', `<svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/icons.svg#${iconId}"></use></svg>`);
+      }
+    }
+
+    // 3. Mark the active route cleanly across all pages
+    const path = window.location.pathname;
     for (const link of links) {
       const href = link.getAttribute('href');
       const isActive = routeMatches(path, href);
@@ -149,7 +167,7 @@ function showAdminOnly (admin) {
   const active = routeMatches(window.location.pathname, '/tournaments');
   multiplayer.insertAdjacentHTML('afterend', `
     <li class="nav-item nav-tournaments">
-      <a class="nav-link${active ? ' active' : ''}" href="/tournaments"${active ? ' aria-current="page"' : ''}>Tournaments</a>
+      <a class="nav-link${active ? ' active' : ''}" href="/tournaments"${active ? ' aria-current="page"' : ''}><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="/icons.svg#ico-rank"></use></svg>Tournaments</a>
     </li>`);
 }
 

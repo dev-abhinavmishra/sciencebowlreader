@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <title>Science Bowl Reader</title>
+    <title>Frequency List — Science Bowl Reader</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Frequency lists generated on sciencebowlreader.">
@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
     <!-- Load only the active theme's stylesheet. light.css and dark.css are
          ~348 KB each and near-identical, so linking both doubled the CSS
          payload to render one of them. Written with document.write so the link is
@@ -30,10 +30,12 @@
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <nav class="navbar navbar-light navbar-expand-xl bg-custom" id="navbar" style="z-index: 10">
         <div class="container-fluid">
-            <a class="navbar-brand ms-1 py-0" id="logo" href="/">
-                <span class="logo-prefix">Science Bowl</span><span class="logo-suffix">Reader</span>
+            <a class="navbar-brand brand-editorial ms-1 py-0" id="logo" href="/">
+                <span class="brand-mark"><img src="/science-bowl-mark.svg" alt="" width="30" height="30" decoding="async"></span>
+                <span class="brand-word">Science Bowl <b>Reader</b></span>
             </a>
             <button class="navbar-toggler" data-bs-target="#navbarSupportedContent" data-bs-toggle="collapse" type="button"
                 aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,27 +44,27 @@
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="/singleplayer">Singleplayer</a>
+                        <a class="nav-link" href="/singleplayer">Solo Reader</a>
                     </li>
                     <li class="nav-item dropdown nav-multiplayer">
-                        <a class="nav-link" href="/multiplayer">Multiplayer</a>
+                        <a class="nav-link" href="/multiplayer">Live Rooms</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/multiplayer">Solo</a></li>
-                            <li><a class="dropdown-item" href="/multiplayer/team">Team Mode</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer">Solo Rooms</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer/team">Team Rooms</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown nav-database">
-                        <a class="nav-link" href="/db">Database</a>
+                        <a class="nav-link" href="/db">Question Bank</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/db">Search questions</a></li>
-                            <li><a class="dropdown-item" href="/db/sets">Browse sets</a></li>
+                            <li><a class="dropdown-item" href="/db">Search Questions</a></li>
+                            <li><a class="dropdown-item" href="/db/sets">Browse Sets</a></li>
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/source-check">Source Check</a>
+                        <a class="nav-link" href="/source-check">Source Finder</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/leaderboards">Leaderboards</a>
+                        <a class="nav-link" href="/leaderboards">Rankings</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link active" href="/frequency-list" aria-current="page">Frequency List</a>
@@ -85,35 +87,21 @@
         </div>
     </nav>
 
-    <div class="container-xl mt-3 mb-5 pb-5">
-        <p class="lead" id="numbering-info">
-            Choose a link below to view frequency lists for that subcategory:
-        </p>
-        <ul>
-            <li>Life Science:</li>
-            <ul>
-                <li><a href="/frequency-list/biology">Biology</a></li>
-            </ul>
-            <li>Physical Science:</li>
-            <ul>
-                <li><a href="/frequency-list/chemistry">Chemistry</a></li>
-                <li><a href="/frequency-list/physics">Physics</a></li>
-            </ul>
-            <li>Earth and Space Science:</li>
-            <ul>
-                <li><a href="/frequency-list/earth-science">Earth Science</a></li>
-                <li><a href="/frequency-list/astronomy">Astronomy</a></li>
-            </ul>
-            <li>Energy:</li>
-            <ul>
-                <li><a href="/frequency-list/energy">Energy</a></li>
-            </ul>
-            <li>Mathematics:</li>
-            <ul>
-                <li><a href="/frequency-list/computation">Computation</a></li>
-            </ul>
+    <main class="container-xl mt-4 mb-5 pb-5 fl-page" id="main-content">
+        <header class="fl-head">
+            <span class="ed-eyebrow">Study by subcategory</span>
+            <h1>Frequency <em>list</em></h1>
+            <p class="lead">Choose a subject area to see the ideas and answers that come up most often.</p>
+        </header>
+        <ul class="fl-list">
+            <li data-cat="Biology"><a href="/frequency-list/biology"><strong>Biology</strong><span>Biology</span></a></li>
+            <li data-cat="Chemistry"><a href="/frequency-list/chemistry"><strong>Chemistry</strong><span>Chemistry</span></a></li>
+            <li data-cat="Physics"><a href="/frequency-list/physics"><strong>Physics</strong><span>Physics</span></a></li>
+            <li data-cat="Mathematics"><a href="/frequency-list/computation"><strong>Mathematics</strong><span>Computation</span></a></li>
+            <li data-cat="Earth and Space Science"><a href="/frequency-list/earth-science"><strong>Earth and Space Science</strong><span>Earth Science</span></a><a href="/frequency-list/astronomy"><strong>Earth and Space Science</strong><span>Astronomy</span></a></li>
+            <li data-cat="Energy"><a href="/frequency-list/energy"><strong>Energy</strong><span>Energy</span></a></li>
         </ul>
-    </div>
+    </main>
 
 </body>
 

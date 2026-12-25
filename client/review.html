@@ -5,7 +5,7 @@
     <title>Design notes · Science Bowl Reader</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Design notes for the Science Bowl Reader visual identity and reader experience.">
+    <meta name="description" content="Design notes for the Science Bowl Reader visual identity: warm paper, pine, marigold and persimmon.">
 
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/apple-touch-icon-precomposed.png" rel="apple-touch-icon-precomposed">
@@ -14,22 +14,24 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
-    <script>(function(){var t=localStorage.getItem('color-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.colorTheme=t;document.write('<link id="custom-css" rel="stylesheet" href="/bootstrap/'+t+'.css">')})()</script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+    <script>(function(){var t=localStorage.getItem('color-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.colorTheme=t;document.write('<link id="custom-css" rel="stylesheet" href="'+(document.documentElement.dataset.assets||'')+'/bootstrap/'+t+'.css">')})()</script>
     <noscript><link id="custom-css" rel="stylesheet" href="/bootstrap/light.css"></noscript>
     <script type="module" src="/apply-theme.js"></script>
+    <script type="module" src="/bootstrap/bootstrap.bundle.min.js" blocking="render"></script>
+    <script type="module" src="/script.js" blocking="render"></script>
     <style>
         .notes-wrap { max-width: 880px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-        .notes-wrap h1 { font-family: var(--font-display, 'Space Grotesk', sans-serif); font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 0.5rem; }
-        .notes-wrap h2 { font-family: var(--font-display, 'Space Grotesk', sans-serif); font-size: 1.35rem; margin-top: 2.25rem; }
-        .notes-wrap p, .notes-wrap li { font-family: var(--font-body, 'IBM Plex Sans', sans-serif); color: var(--ed-ink-2, var(--ink-2)); line-height: 1.65; }
-        .notes-lede { font-size: 1.1rem; color: var(--ed-ink-2, var(--ink-2)); }
+        .notes-wrap h1 { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 0.5rem; letter-spacing: -0.035em; }
+        .notes-wrap h2 { font-family: var(--font-display); font-size: 1.35rem; margin-top: 2.25rem; }
+        .notes-wrap p, .notes-wrap li { font-family: var(--font-sans); color: var(--ed-ink-dim); line-height: 1.65; }
+        .notes-lede { font-size: 1.1rem; color: var(--ed-ink-dim); }
         .notes-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin: 1.25rem 0; padding: 0; list-style: none; }
-        .notes-swatches li { border: 1px solid var(--ed-line, var(--border-soft)); border-radius: 12px; padding: 0.75rem; background: var(--ed-bg-card, var(--bg)); }
-        .notes-swatches b { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; margin-bottom: 0.35rem; }
+        .notes-swatches li { border: 1px solid var(--ed-border); border-radius: 12px; padding: 0.75rem; background: var(--ed-bg-card); }
+        .notes-swatches b { display: block; font-family: var(--font-mono); font-size: 0.78rem; margin-bottom: 0.35rem; color: var(--ed-ink); }
         .notes-swatch { height: 46px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.08); }
-        .notes-note { border-left: 4px solid var(--sb-buzz, var(--accent, #f47a5a)); padding: 0.85rem 1rem; background: var(--ed-bg-card, var(--bg-raised)); border-radius: 0 10px 10px 0; margin: 1.25rem 0; }
-        .notes-wrap a { color: var(--ed-teal, var(--accent)); }
+        .notes-note { border-left: 4px solid var(--sb-buzz); padding: 0.85rem 1rem; background: var(--ed-bg-card); border-radius: 0 10px 10px 0; margin: 1.25rem 0; }
+        .notes-wrap a { color: var(--accent); }
     </style>
 </head>
 
@@ -38,43 +40,58 @@
     <nav class="navbar navbar-dark navbar-expand-xl bg-custom" id="navbar" style="z-index: 10">
         <div class="container-fluid">
             <a class="navbar-brand brand-editorial ms-1 py-0" id="logo" href="/">
-                <span class="brand-mark"><img src="/science-bowl-mark.svg" alt="" width="26" height="26" decoding="async"></span><span class="brand-word">Science Bowl <b>Reader</b></span>
+                <span class="brand-mark"><img src="/science-bowl-mark.svg" alt="" width="30" height="30" decoding="async"></span>
+                <span class="brand-word">Science Bowl <b>Reader</b></span>
             </a>
         </div>
     </nav>
 
     <main class="notes-wrap" id="main-content">
-        <p class="eyebrow">Design notes</p>
-        <h1>A lab-notebook look for Science Bowl</h1>
-        <p class="notes-lede">Science Bowl Reader keeps the reading and buzzing flow of the original reader and gives it a new identity: deep blue and teal as the working colours, a bright coral buzz accent, and a grid-paper backdrop that feels like a lab notebook.</p>
+        <p class="ed-eyebrow">Design notes</p>
+        <h1>Warm paper, pine and marigold</h1>
+        <p class="notes-lede">Science Bowl Reader has its own visual language: a warm paper ground for long reading
+            sessions, deep pine chrome, a marigold signal for the active team and a persimmon buzz action. The mark is
+            an open book with a marigold spark; the icon set uses simple study and match symbols.</p>
 
         <h2>Palette</h2>
         <ul class="notes-swatches">
-            <li><b>Navy</b><div class="notes-swatch" style="background:#0f2a43"></div></li>
-            <li><b>Teal</b><div class="notes-swatch" style="background:#0f8b8d"></div></li>
-            <li><b>Coral buzz</b><div class="notes-swatch" style="background:#f47a5a"></div></li>
-            <li><b>Life Science</b><div class="notes-swatch" style="background:#2f9e6f"></div></li>
-            <li><b>Physical Science</b><div class="notes-swatch" style="background:#3b78c4"></div></li>
-            <li><b>Earth &amp; Space</b><div class="notes-swatch" style="background:#7a5cc4"></div></li>
-            <li><b>Energy</b><div class="notes-swatch" style="background:#d9822b"></div></li>
-            <li><b>Mathematics</b><div class="notes-swatch" style="background:#b8447a"></div></li>
+            <li><b>Paper</b><div class="notes-swatch" style="background:#f6f2e9"></div></li>
+            <li><b>Pine ink</b><div class="notes-swatch" style="background:#145c43"></div></li>
+            <li><b>Forest ink</b><div class="notes-swatch" style="background:#101812"></div></li>
+            <li><b>Marigold</b><div class="notes-swatch" style="background:#e9b44c"></div></li>
+            <li><b>Persimmon buzz</b><div class="notes-swatch" style="background:#cf532f"></div></li>
+            <li><b>Biology</b><div class="notes-swatch" style="background:#1c7c54"></div></li>
+            <li><b>Chemistry</b><div class="notes-swatch" style="background:#9a3f6b"></div></li>
+            <li><b>Physics</b><div class="notes-swatch" style="background:#245d9e"></div></li>
+            <li><b>Mathematics</b><div class="notes-swatch" style="background:#6f3fa0"></div></li>
+            <li><b>Earth &amp; Space</b><div class="notes-swatch" style="background:#876110"></div></li>
+            <li><b>Energy</b><div class="notes-swatch" style="background:#b55115"></div></li>
         </ul>
-        <p>Both light and dark themes use the same subject colours so category chips and match cards read the same way. Dark mode lifts the backgrounds to deep slate and keeps the coral buzz button bright.</p>
+        <p>Light mode reads like warm study paper; dark mode uses a forest-ink ground with cream text and lifted
+            marigold accents. Category colours work on both grounds.</p>
 
         <h2>Type</h2>
-        <p>Headings use Space Grotesk, body copy uses IBM Plex Sans, long question reading text uses Newsreader, and labels and timers use IBM Plex Mono. The timer digits use tabular figures so the countdown does not jump sideways.</p>
+        <p>Bricolage Grotesque sets headings, labels and the wordmark. Atkinson Hyperlegible carries interface text
+            and the long question prose. JetBrains Mono sets timers, scores and short technical labels with tabular
+            figures.</p>
 
         <h2>Reader timers and question types</h2>
-        <p>The singleplayer reader shows the five-second lockout clock, the two-second answer window, and the twenty-second bonus clock with a “5 SECONDS” warning. All three lengths can be changed in the reader sidebar or on the settings page. Multiple-choice questions show W/X/Y/Z buttons; computation and short-answer questions accept typed answers and check numbers and formulas.</p>
+        <p>The Solo Reader shows the five-second lockout clock, the natural-pause answer window (default 2 seconds),
+            and the twenty-second bonus clock with a “5 SECONDS” warning. All three lengths can be changed in the
+            reader sidebar or on the settings page. Multiple-choice questions show W/X/Y/Z buttons; computation and
+            short-answer questions accept typed answers and check numbers and formulas.</p>
 
         <div class="notes-note">
-            <b>Official rules.</b> Toss-ups are worth 4 points, bonuses 10. A fully read toss-up answered wrong scores 0; an interrupted toss-up answered wrong gives 4 points to the other team. A wrong bonus scores 0 and never passes. <a href="/about#rules">Read the full rules summary</a>.
+            <b>Official rules.</b> Toss-ups are worth 4 points and bonuses 10 (rule 3-1, page 3; rule 6-1, page 7).
+            After a fully read toss-up, teams have 5 seconds to buzz (rule 5-2, page 6); the recognised player must
+            begin within a natural pause of up to 2 seconds (rule 5-3, page 6). The bonus clock is 20 seconds
+            (rule 5-4, page 6). <a href="/about/faq">Read the full rules summary</a>.
         </div>
 
         <h2>Accessibility and layout</h2>
-        <p>Pages keep a skip link, a single main landmark and labelled controls. Layouts stack on small screens, and buttons and inputs have large touch targets. If something looks off on a phone or a projector, report it with the page name and a screenshot.</p>
-
-        <p><a href="/about">About</a> · <a href="/faq">FAQ</a> · <a href="/privacy">Privacy</a></p>
+        <p>Pages keep a skip link, a single main landmark and labelled controls. Layouts stack at 390 pixels wide,
+            tables scroll inside their cards, and focus rings use a high-contrast ring on both themes. The two-team
+            scoreboard stacks its teams on small screens and keeps all scores in tabular figures.</p>
     </main>
 </body>
 

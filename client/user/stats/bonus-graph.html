@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
     <!-- Load only the active theme's stylesheet. light.css and dark.css are
          ~348 KB each and near-identical, so linking both doubled the CSS
          payload to render one of them. Written with document.write so the link is
@@ -47,27 +47,27 @@
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="/singleplayer">Singleplayer</a>
+                        <a class="nav-link" href="/singleplayer">Solo Reader</a>
                     </li>
                     <li class="nav-item dropdown nav-multiplayer">
-                        <a class="nav-link" href="/multiplayer">Multiplayer</a>
+                        <a class="nav-link" href="/multiplayer">Live Rooms</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/multiplayer">Solo</a></li>
-                            <li><a class="dropdown-item" href="/multiplayer/team">Team Mode</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer">Solo Rooms</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer/team">Team Rooms</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown nav-database">
-                        <a class="nav-link" href="/db">Database</a>
+                        <a class="nav-link" href="/db">Question Bank</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/db">Search questions</a></li>
-                            <li><a class="dropdown-item" href="/db/sets">Browse sets</a></li>
+                            <li><a class="dropdown-item" href="/db">Search Questions</a></li>
+                            <li><a class="dropdown-item" href="/db/sets">Browse Sets</a></li>
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/source-check">Source Check</a>
+                        <a class="nav-link" href="/source-check">Source Finder</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/leaderboards">Leaderboards</a>
+                        <a class="nav-link" href="/leaderboards">Rankings</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/about">About</a>
@@ -91,7 +91,7 @@
                 <nav class="user-subnav" aria-label="Statistics sections">
                     <a class="user-subnav__link" href="/user/stats/tossups">Tossups</a>
                     <a class="user-subnav__link" href="/user/stats/bonuses">Bonuses</a>
-                    <a class="user-subnav__link" href="/user/stats/tossup-graph">Tossup progress</a>
+                    <a class="user-subnav__link" href="/user/stats/tossup-graph">Toss-up progress</a>
                     <a class="user-subnav__link is-active" href="/user/stats/bonus-graph" aria-current="page">Bonus progress</a>
                 </nav>
             </div>
@@ -108,8 +108,8 @@
             <fieldset>
                 <legend class="c-field__label">Played in</legend>
                 <div class="stats-toggles">
-                    <label class="stats-toggle"><input type="checkbox" name="mode" value="single"><span>Singleplayer</span></label>
-                    <label class="stats-toggle"><input type="checkbox" name="mode" value="multi"><span>Multiplayer</span></label>
+                    <label class="stats-toggle"><input type="checkbox" name="mode" value="single"><span>Solo Reader</span></label>
+                    <label class="stats-toggle"><input type="checkbox" name="mode" value="multi"><span>Live Rooms</span></label>
                 </div>
             </fieldset>
             <label class="c-field c-field--set">

@@ -332,8 +332,9 @@
   max-width: 100%;
 }
 
-.db-chip--cat[data-cat="Life Science"] { border-color: color-mix(in oklab, var(--c-life-science) 50%, transparent); }
-.db-chip--cat[data-cat="Physical Science"] { border-color: color-mix(in oklab, var(--c-physical-science) 50%, transparent); }
+.db-chip--cat[data-cat="Biology"] { border-color: color-mix(in oklab, var(--c-biology) 50%, transparent); }
+.db-chip--cat[data-cat="Chemistry"] { border-color: color-mix(in oklab, var(--c-chemistry) 50%, transparent); }
+.db-chip--cat[data-cat="Physics"] { border-color: color-mix(in oklab, var(--c-physics) 50%, transparent); }
 .db-chip--cat[data-cat="Earth and Space Science"] { border-color: color-mix(in oklab, var(--c-earth-space) 50%, transparent); }
 .db-chip--cat[data-cat="Energy"] { border-color: color-mix(in oklab, var(--c-energy) 50%, transparent); }
 .db-chip--cat[data-cat="Mathematics"] { border-color: color-mix(in oklab, var(--c-math) 50%, transparent); }

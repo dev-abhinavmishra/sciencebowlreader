@@ -1,8 +1,8 @@
 // Science Bowl Reader identity layer.
 //
-// Deep-blue lab chrome, teal signal, coral buzz button, notebook grid ground.
-// Loaded last in custom.scss so the tokens in light.scss / custom.scss drive
-// it and no older Certamen-era rule can win by source order.
+// Base reader layer: timers, bonus header, choices and landing structure.
+// It is loaded before the brand layer, which supplies the warm paper, pine,
+// marigold and persimmon identity.
 
 // ── Chrome: deep navy bar in both themes ────────────────────────────────────
 .navbar.bg-custom {
@@ -432,7 +432,7 @@ main.dash {
   gap: 14px;
 }
 .land-area-card {
-  --cat-color: var(--c-mixed);
+  --cat-color: var(--accent);
   position: relative;
   padding: 18px 18px 16px;
   border: 1px solid var(--ed-border);
@@ -441,8 +441,9 @@ main.dash {
   background: var(--ed-bg-card);
   box-shadow: 0 2px 10px rgba(5, 20, 30, 0.05);
 }
-.land-area-card[data-cat="Life Science"] { --cat-color: var(--c-life-science); }
-.land-area-card[data-cat="Physical Science"] { --cat-color: var(--c-physical-science); }
+.land-area-card[data-cat="Biology"] { --cat-color: var(--c-biology); }
+.land-area-card[data-cat="Chemistry"] { --cat-color: var(--c-chemistry); }
+.land-area-card[data-cat="Physics"] { --cat-color: var(--c-physics); }
 .land-area-card[data-cat="Earth and Space Science"] { --cat-color: var(--c-earth-space); }
 .land-area-card[data-cat="Energy"] { --cat-color: var(--c-energy); }
 .land-area-card[data-cat="Mathematics"] { --cat-color: var(--c-math); }
@@ -599,6 +600,6 @@ main.dash {
 // Landing demo buzz button: the same bright coral signal as the reader.
 .land-demo-buzz {
   background: var(--sb-buzz) !important;
-  color: #2b0d06 !important;
+  color: var(--sb-buzz-ink) !important;
 }
 .land-demo-buzz:hover { filter: brightness(1.06); }

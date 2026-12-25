@@ -659,8 +659,9 @@
   text-decoration: underline;
 }
 
-.mp-hist-pill--cat[data-cat="Life Science"] { color: var(--c-life-science); }
-.mp-hist-pill--cat[data-cat="Physical Science"] { color: var(--c-physical-science); }
+.mp-hist-pill--cat[data-cat="Biology"] { color: var(--c-biology); }
+.mp-hist-pill--cat[data-cat="Chemistry"] { color: var(--c-chemistry); }
+.mp-hist-pill--cat[data-cat="Physics"] { color: var(--c-physics); }
 .mp-hist-pill--cat[data-cat="Earth and Space Science"] { color: var(--c-earth-space); }
 .mp-hist-pill--cat[data-cat="Energy"] { color: var(--c-energy); }
 .mp-hist-pill--cat[data-cat="Mathematics"] { color: var(--c-math); }

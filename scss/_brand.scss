@@ -1,0 +1,675 @@
+// Science Bowl Reader brand layer — warm paper, pine, marigold and persimmon.
+//
+// This is the final layer in custom.scss. It sets fresh tokens and restyles
+// the shared chrome, scoreboard, landing page and category tags. Light theme
+// tokens live in light.scss and win after this file because Bootstrap imports
+// custom.scss before the light :root block.
+
+:root {
+  /* Dark theme is the base: forest-ink ground with cream text. */
+  --accent: #e9b44c;
+  --accent-soft: #2c2a17;
+  --accent-glow: rgba(233, 180, 76, 0.22);
+  --accent-ink: #1c1608;
+  --accent-line: #6e5a29;
+  --focus-ring: #f0c56a;
+
+  --sb-navy: #0d1a13;
+  --sb-navy-ink: #f3efe4;
+  --sb-navy-ink-dim: #b9c9ba;
+  --sb-buzz: #e2703f;
+  --sb-buzz-ink: #1e0d06;
+  --sb-grid: rgba(233, 180, 76, 0.055);
+  --sb-grid-size: 28px;
+
+  --ed-bg: #101812;
+  --ed-bg-raised: #16231b;
+  --ed-bg-card: #1b2b21;
+  --ed-bg-sunken: #0b120d;
+
+  --ed-border: #2d4335;
+  --ed-border-soft: #213428;
+  --ed-border-strong: #47634f;
+
+  --ed-ink: #f3efe4;
+  --ed-ink-dim: #d7dccd;
+  --ed-ink-muted: #adbcaa;
+  --ed-ink-faint: #9aae9b;
+
+  --ahead: #7d9384;
+  --track: #57735f;
+
+  /* Six official areas: Biology, Chemistry, Physics, Mathematics,
+     Earth and Space Science, Energy. */
+  --c-biology: #5ecb91;
+  --c-chemistry: #e88bb0;
+  --c-physics: #7ab6f2;
+  --c-math: #bb9bf0;
+  --c-earth-space: #e3bd62;
+  --c-energy: #f29a5c;
+
+  --cat-chip-ink: #08120c;
+  --correct: #63cf96;
+  --incorrect: #f08474;
+  --power: #e9b44c;
+
+  --font-serif: 'Atkinson Hyperlegible', Georgia, 'Times New Roman', serif;
+  --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+// ── Chrome: deep pine bar in both themes ────────────────────────────────────
+.navbar.bg-custom {
+  background-color: var(--sb-navy) !important;
+  border-bottom: 1px solid color-mix(in oklab, var(--accent) 32%, transparent) !important;
+}
+.navbar.bg-custom .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--sb-navy-ink-dim) !important;
+}
+.navbar.bg-custom .nav-link:hover,
+.navbar.bg-custom .nav-link:focus-visible {
+  color: var(--sb-navy-ink) !important;
+  background: color-mix(in oklab, var(--accent) 16%, transparent) !important;
+}
+.navbar.bg-custom .nav-link.active {
+  color: var(--sb-navy-ink) !important;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.navbar.bg-custom .navbar-toggler {
+  border-color: rgba(255, 253, 248, 0.4) !important;
+}
+.navbar.bg-custom .navbar-toggler-icon {
+  filter: none !important;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255,253,248,0.92)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+}
+.navbar-brand.brand-editorial,
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-right: 0 !important;
+  color: var(--sb-navy-ink) !important;
+  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.navbar-brand.brand-editorial .brand-mark,
+.auth-brand .brand-mark,
+.navbar-brand .brand-mark {
+  display: inline-flex;
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  flex: none;
+}
+.brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.navbar-brand.brand-editorial .brand-word,
+.auth-brand .brand-word,
+.navbar-brand .brand-word {
+  color: var(--sb-navy-ink) !important;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.auth-brand .brand-word { color: var(--ed-ink) !important; }
+.navbar-brand.brand-editorial .brand-word b,
+.auth-brand .brand-word b,
+.navbar-brand .brand-word b {
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+  margin-left: 0.22em;
+}
+.navbar-brand:not(.brand-editorial) .logo-prefix { color: var(--sb-navy-ink) !important; font-family: var(--font-display); font-weight: 700; }
+.navbar-brand:not(.brand-editorial) .logo-suffix { color: var(--accent) !important; font-family: var(--font-display); font-weight: 700; margin-left: 0.2em; }
+.nav-ico {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+  opacity: 0.85;
+}
+.nav-link.active .nav-ico { opacity: 1; color: var(--accent); }
+
+// ── Ground: warm paper with a faint ruled grid ──────────────────────────────
+.land,
+.about-page,
+.settings-page,
+main.dash {
+  background-color: var(--ed-bg);
+  background-image:
+    linear-gradient(var(--sb-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sb-grid) 1px, transparent 1px);
+  background-size: var(--sb-grid-size) var(--sb-grid-size);
+  background-position: center top;
+}
+body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0.002em;
+}
+h1, h2, h3, h4, .land-title, .dash-title, .about-hero h1, .lb-hdr h1 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+// Long reading text: Atkinson Hyperlegible is designed for legibility, so drop
+// the old 500 serif weight and keep a comfortable measure and line height.
+#question,
+.tossup-text,
+.high-contrast-question-text {
+  font-family: var(--font-sans) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0;
+  line-height: var(--lh-reading, 1.6);
+}
+// High-contrast reading option: bold text on a plain, strongly bordered card.
+#question.high-contrast-question-text,
+.tossup-text.high-contrast-question-text {
+  font-weight: 700 !important;
+  color: #0b120e !important;
+  background: #fffdf8 !important;
+  border: 2px solid #17211b !important;
+  border-radius: 12px;
+  padding: 0.95rem 1.1rem !important;
+  letter-spacing: 0.005em;
+}
+:root[data-color-theme="dark"] #question.high-contrast-question-text,
+:root[data-color-theme="dark"] .tossup-text.high-contrast-question-text {
+  color: #fffdf8 !important;
+  background: #0b120e !important;
+  border-color: #f4cf80 !important;
+}
+.serif { font-family: var(--font-display) !important; }
+code, kbd, samp, .mono { font-family: var(--font-mono); }
+
+// ── Buzz button: persimmon primary action ───────────────────────────────────
+#buzz.btn-buzz,
+.btn-buzz {
+  font-family: var(--font-display) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.03em !important;
+  border-radius: 12px !important;
+  background: var(--sb-buzz) !important;
+  border-color: var(--sb-buzz) !important;
+  color: var(--sb-buzz-ink) !important;
+}
+#buzz.btn-buzz:hover:not(:disabled),
+.btn-buzz:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--sb-buzz) 88%, #ffffff) !important;
+  border-color: color-mix(in oklab, var(--sb-buzz) 88%, #ffffff) !important;
+}
+#buzz.buzz-morph__trigger,
+.buzz-morph__trigger.btn-buzz { background: var(--sb-buzz) !important; }
+
+// Reader timers carry their own label, so hide the generic pill caption.
+#tossup-timer::before,
+#bonus-timer::before,
+.buzz-bar-fixed .timer::before {
+  content: none !important;
+  display: none !important;
+}
+
+// The fixed reader bar is solid so scrolled text never shows through it.
+.buzz-bar-fixed {
+  background: var(--ed-bg) !important;
+}
+
+// Empty state before the first toss-up is loaded.
+.reader-empty {
+  margin: 1.25rem 0;
+  padding: 1.25rem 1.4rem;
+  border: 1px dashed var(--ed-border);
+  border-radius: 12px;
+  color: var(--ed-ink-dim);
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+.reader-empty b { color: var(--ed-ink); }
+
+// ── Scoreboard: two teams with toss-up, bonus and total columns ─────────────
+.sb-scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.6rem;
+  margin: 0.55rem 0 0.35rem;
+  padding: 0.65rem;
+  border: 1px solid var(--ed-border);
+  border-radius: 14px;
+  background: var(--ed-bg-card);
+  box-shadow: 0 10px 24px color-mix(in oklab, var(--ed-ink) 8%, transparent);
+}
+.sb-team {
+  min-width: 0;
+  padding: 0.55rem 0.65rem 0.5rem;
+  border: 1px solid var(--ed-border-soft);
+  border-radius: 10px;
+  background: var(--ed-bg-raised);
+}
+.sb-team--a { border-left: 3px solid var(--accent); }
+.sb-team--b { border-left: 3px solid var(--sb-buzz); }
+.sb-team__name {
+  width: 100%;
+  min-width: 0;
+  padding: 0.18rem 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+}
+.sb-team__name:hover { border-color: var(--ed-border); }
+.sb-team__name:focus {
+  outline: none;
+  border-color: var(--focus-ring);
+  background: var(--ed-bg-card);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.sb-team__cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+.sb-team__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+  padding: 0.3rem 0.4rem;
+  border-radius: 7px;
+  background: var(--ed-bg-sunken);
+}
+.sb-team__cell span {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ed-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-team__cell strong {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ed-ink);
+  line-height: 1.15;
+}
+.sb-team__cell--total { background: var(--accent-soft); }
+.sb-team__cell--total strong { color: var(--accent); }
+.sb-scoreboard__vs {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ed-ink-muted);
+}
+@media (max-width: 520px) {
+  .sb-scoreboard { grid-template-columns: 1fr; gap: 0.4rem; padding: 0.45rem; margin: 0.4rem 0 0.25rem; }
+  .sb-scoreboard__vs { display: none; }
+  .sb-team {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.45rem;
+  }
+  .sb-team__name { flex: 0 0 32%; width: 32%; font-size: 0.9rem; padding: 0.12rem 0.2rem; }
+  .sb-team__cells { flex: 1; margin-top: 0; gap: 0.25rem; }
+  .sb-team__cell { padding: 0.22rem 0.3rem; }
+  .sb-team__cell span { font-size: 0.5rem; letter-spacing: 0.04em; }
+  .sb-team__cell strong { font-size: 0.94rem; }
+  .reader-hdr-right { flex-wrap: wrap; gap: 0.3rem; }
+}
+
+// ── Category colors for all six areas ───────────────────────────────────────
+.cat-chip[data-cat="Biology"],
+.cat-badge[data-cat="Biology"],
+.hist-row[data-cat="Biology"] .cat-dot,
+.question-cat-badge[data-cat="Biology"] { --cat-color: var(--c-biology); color: var(--c-biology); }
+.cat-chip[data-cat="Chemistry"],
+.cat-badge[data-cat="Chemistry"],
+.hist-row[data-cat="Chemistry"] .cat-dot,
+.question-cat-badge[data-cat="Chemistry"] { --cat-color: var(--c-chemistry); color: var(--c-chemistry); }
+.cat-chip[data-cat="Physics"],
+.cat-badge[data-cat="Physics"],
+.hist-row[data-cat="Physics"] .cat-dot,
+.question-cat-badge[data-cat="Physics"] { --cat-color: var(--c-physics); color: var(--c-physics); }
+.cat-chip[data-cat="Mathematics"],
+.cat-badge[data-cat="Mathematics"],
+.hist-row[data-cat="Mathematics"] .cat-dot,
+.question-cat-badge[data-cat="Mathematics"] { --cat-color: var(--c-math); color: var(--c-math); }
+.cat-chip[data-cat="Earth and Space Science"],
+.cat-badge[data-cat="Earth and Space Science"],
+.hist-row[data-cat="Earth and Space Science"] .cat-dot,
+.question-cat-badge[data-cat="Earth and Space Science"] { --cat-color: var(--c-earth-space); color: var(--c-earth-space); }
+.cat-chip[data-cat="Energy"],
+.cat-badge[data-cat="Energy"],
+.hist-row[data-cat="Energy"] .cat-dot,
+.question-cat-badge[data-cat="Energy"] { --cat-color: var(--c-energy); color: var(--c-energy); }
+.cat-chip[data-on="true"] {
+  background: color-mix(in oklab, var(--cat-color, var(--accent)) 16%, var(--ed-bg-card));
+  border-color: color-mix(in oklab, var(--cat-color, var(--accent)) 48%, transparent);
+  color: var(--cat-color, var(--accent));
+}
+.lb-tab[data-cat="Biology"][data-active="true"] { border-bottom-color: var(--c-biology); }
+.lb-tab[data-cat="Chemistry"][data-active="true"] { border-bottom-color: var(--c-chemistry); }
+.lb-tab[data-cat="Physics"][data-active="true"] { border-bottom-color: var(--c-physics); }
+.lb-tab[data-cat="Mathematics"][data-active="true"] { border-bottom-color: var(--c-math); }
+.lb-tab[data-cat="Earth and Space Science"][data-active="true"] { border-bottom-color: var(--c-earth-space); }
+.lb-tab[data-cat="Energy"][data-active="true"] { border-bottom-color: var(--c-energy); }
+.mp-room[data-theme="biology"] { --room-color: var(--c-biology); }
+.mp-room[data-theme="chemistry"] { --room-color: var(--c-chemistry); }
+.mp-room[data-theme="physics"] { --room-color: var(--c-physics); }
+.mp-room[data-theme="math"] { --room-color: var(--c-math); }
+.mp-room[data-theme="earth"] { --room-color: var(--c-earth-space); }
+.mp-room[data-theme="energy"] { --room-color: var(--c-energy); }
+
+// ── Landing page: editorial study-room feel ─────────────────────────────────
+.land { max-width: 1260px; padding: 44px 24px 64px; }
+.land-hero { gap: 40px; align-items: start; }
+.land-badge {
+  border-color: color-mix(in oklab, var(--accent) 38%, var(--ed-border));
+  background: var(--ed-bg-card);
+  color: var(--accent);
+  border-radius: 999px;
+  letter-spacing: 0.1em;
+}
+.land-badge-dot { background: var(--sb-buzz); box-shadow: 0 0 0 3px color-mix(in oklab, var(--sb-buzz) 22%, transparent); }
+.land-title {
+  margin: 20px 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  color: var(--ed-ink);
+}
+.land-title em {
+  font-style: normal;
+  color: var(--accent);
+  background: linear-gradient(transparent 68%, color-mix(in oklab, var(--accent) 28%, transparent) 68%);
+  padding: 0 0.08em;
+}
+.land-lede { color: var(--ed-ink-dim); font-size: 1.04rem; line-height: 1.6; max-width: 54ch; }
+.land-btn { border-radius: 10px; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.005em; }
+.land-btn-primary {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+.land-btn-primary:hover, .land-btn-primary:focus-visible {
+  background: color-mix(in oklab, var(--accent) 86%, #ffffff) !important;
+  border-color: color-mix(in oklab, var(--accent) 86%, #ffffff) !important;
+  color: var(--accent-ink) !important;
+}
+.land-btn-ghost { border-color: var(--ed-border-strong) !important; color: var(--ed-ink) !important; }
+.land-btn-ghost:hover, .land-btn-ghost:focus-visible { border-color: var(--accent) !important; color: var(--accent) !important; }
+.land-cta-note { color: var(--ed-ink-muted); }
+.land-stats { border-top-color: var(--ed-border-soft); }
+.land-stat-v { font-family: var(--font-display); color: var(--ed-ink); }
+.land-stat-l { color: var(--ed-ink-muted); }
+.land-demo {
+  border-radius: 18px;
+  border: 1px solid var(--ed-border-strong);
+  background: var(--ed-bg-card);
+  box-shadow: 0 22px 50px color-mix(in oklab, var(--ed-ink) 14%, transparent);
+  overflow: hidden;
+}
+.land-demo-hdr {
+  background: linear-gradient(135deg, #143b2d, #1d513e);
+  color: #f7f1e3;
+  border-bottom: 1px solid rgba(233, 180, 76, 0.35);
+}
+[data-color-theme="dark"] .land-demo-hdr { background: linear-gradient(135deg, #10241a, #193528); }
+.land-demo-cat {
+  background: rgba(233, 180, 76, 0.18) !important;
+  color: #f4cf80 !important;
+  border: 1px solid rgba(233, 180, 76, 0.42) !important;
+}
+.land-demo-meta { color: rgba(247, 241, 227, 0.78) !important; }
+.land-demo-wpm { color: #f4cf80 !important; }
+.land-demo-body { background: var(--ed-bg-card); }
+.land-demo-q { color: var(--ed-ink); font-family: var(--font-sans); }
+.land-demo-caret { background: var(--sb-buzz); }
+.land-demo-bar { background: var(--ed-bg-sunken); }
+.land-demo-bar > span { background: var(--accent); }
+.land-demo-buzz {
+  background: var(--sb-buzz) !important;
+  border: 0 !important;
+  color: var(--sb-buzz-ink) !important;
+  font-family: var(--font-display);
+  font-weight: 800;
+  border-radius: 10px;
+}
+.land-demo-buzz:hover { filter: brightness(1.06); }
+.land-demo-answer { background: var(--accent-soft); color: var(--ed-ink); border-left: 3px solid var(--accent); }
+
+.land-areas { gap: 22px; }
+.land-areas-head h2 { font-family: var(--font-display); font-weight: 800; color: var(--ed-ink); }
+.land-areas-head p { color: var(--ed-ink-muted); }
+.land-area-grid { gap: 14px; }
+.land-area-card {
+  --cat-color: var(--accent);
+  border: 1px solid var(--ed-border);
+  border-top: 3px solid var(--cat-color);
+  border-radius: 14px;
+  background: var(--ed-bg-card);
+  box-shadow: 0 4px 14px color-mix(in oklab, var(--ed-ink) 6%, transparent);
+}
+.land-area-card[data-cat="Biology"] { --cat-color: var(--c-biology); }
+.land-area-card[data-cat="Chemistry"] { --cat-color: var(--c-chemistry); }
+.land-area-card[data-cat="Physics"] { --cat-color: var(--c-physics); }
+.land-area-card[data-cat="Mathematics"] { --cat-color: var(--c-math); }
+.land-area-card[data-cat="Earth and Space Science"] { --cat-color: var(--c-earth-space); }
+.land-area-card[data-cat="Energy"] { --cat-color: var(--c-energy); }
+.land-area-card h3 { font-family: var(--font-display); font-weight: 700; color: var(--ed-ink); }
+.land-area-card p { color: var(--ed-ink-dim); }
+.land-area-tag { color: var(--cat-color); }
+.land-rules {
+  border: 1px solid var(--ed-border);
+  border-radius: 14px;
+  background: var(--ed-bg-card);
+  box-shadow: 0 4px 14px color-mix(in oklab, var(--ed-ink) 5%, transparent);
+}
+.land-rule b { font-family: var(--font-mono); color: var(--accent); }
+.land-rule span { color: var(--ed-ink-dim); }
+.land-links a { color: var(--accent); font-weight: 600; }
+.land-rules-cite { margin: -8px 0 0; font-size: 0.78rem; color: var(--ed-ink-muted); }
+.land-rules-cite a { color: var(--accent); }
+
+// Landing additions: divisions and a static two-team match card.
+.land-divisions { display: grid; gap: 18px; padding: 8px 24px 12px; }
+.land-division-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.land-division {
+  padding: 20px;
+  border: 1px solid var(--ed-border);
+  border-radius: 14px;
+  background: var(--ed-bg-card);
+}
+.land-division[data-division="hs"] { border-left: 4px solid var(--c-physics); }
+.land-division[data-division="ms"] { border-left: 4px solid var(--c-biology); }
+.land-division-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ed-ink-muted);
+}
+.land-division h3 { margin: 6px 0 6px; font-family: var(--font-display); font-weight: 800; color: var(--ed-ink); }
+.land-division p { margin: 0; color: var(--ed-ink-dim); line-height: 1.55; font-size: 0.9rem; }
+.land-division-count { display: inline-block; margin-top: 12px; font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); }
+.land-match-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 20px;
+  align-items: center;
+  padding: 22px;
+  border: 1px solid var(--ed-border);
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--accent) 4%, var(--ed-bg-card));
+}
+.land-match-copy h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 800; color: var(--ed-ink); font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
+.land-match-copy p { margin: 0 0 10px; color: var(--ed-ink-dim); line-height: 1.55; font-size: 0.92rem; }
+.land-match-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.land-match-team {
+  padding: 14px;
+  border: 1px solid var(--ed-border);
+  border-radius: 12px;
+  background: var(--ed-bg-raised);
+}
+.land-match-team[data-side="a"] { border-top: 3px solid var(--accent); }
+.land-match-team[data-side="b"] { border-top: 3px solid var(--sb-buzz); }
+.land-match-team b { display: block; font-family: var(--font-display); color: var(--ed-ink); font-size: 0.95rem; }
+.land-match-team-num { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 1.7rem; font-weight: 700; color: var(--ed-ink); line-height: 1.1; }
+.land-match-team small { display: block; margin-top: 5px; font-family: var(--font-mono); font-size: 0.64rem; color: var(--ed-ink-muted); letter-spacing: 0.02em; }
+.land-match-vs { align-self: center; font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ed-ink-muted); }
+.land-categories, .land-preview { padding: 8px 24px 12px; display: grid; gap: 20px; }
+.land-categories .land-areas-head, .land-preview .land-areas-head { padding: 0; }
+@media (max-width: 900px) {
+  .land-match-note { grid-template-columns: 1fr; }
+  .land-division-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .land { padding: 26px 16px 48px; }
+  .land-divisions, .land-categories, .land-preview { padding: 4px 16px 10px; }
+  .land-areas { padding: 4px 16px 36px; }
+  .land-match-preview { grid-template-columns: 1fr; }
+  .land-match-vs { display: none; }
+  .land-rule b { font-size: 1.15rem; }
+}
+
+// ── Light theme adjustments (selectors win over the generic rules above) ────
+:root[data-color-theme="light"] .navbar.bg-custom {
+  background-color: #145c43 !important;
+  border-bottom-color: rgba(233, 180, 76, 0.45) !important;
+}
+:root[data-color-theme="light"] .navbar.bg-custom .nav-link { color: #e3eee4 !important; }
+:root[data-color-theme="light"] .navbar.bg-custom .nav-link:hover,
+:root[data-color-theme="light"] .navbar.bg-custom .nav-link:focus-visible { color: #fffdf8 !important; background: rgba(233, 180, 76, 0.2) !important; }
+:root[data-color-theme="light"] .navbar.bg-custom .nav-link.active { color: #fffdf8 !important; box-shadow: inset 0 -2px 0 #e9b44c; }
+:root[data-color-theme="light"] .navbar-brand.brand-editorial .brand-word,
+:root[data-color-theme="light"] .navbar-brand .brand-word { color: #fffdf8 !important; }
+:root[data-color-theme="light"] .navbar-brand.brand-editorial .brand-word b,
+:root[data-color-theme="light"] .navbar-brand .brand-word b { color: #f4cf80 !important; }
+
+// Frequency list: six subject cards, colour-tagged like the rest of the app.
+.fl-head { margin: 8px 0 22px; }
+.fl-head h1 { margin: 4px 0 8px; font-family: var(--font-display); font-weight: 800; color: var(--ed-ink); }
+.fl-head h1 em { font-style: italic; font-weight: 500; color: var(--accent); }
+.fl-head .lead { margin: 0; max-width: 62ch; color: var(--ed-ink-dim); font-size: 1rem; line-height: 1.55; }
+.fl-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.fl-list li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 14px;
+  border: 1px solid var(--ed-border);
+  border-left: 4px solid var(--cat-color, var(--accent));
+  border-radius: 12px;
+  background: var(--ed-bg-card);
+}
+.fl-list li[data-cat="Biology"] { --cat-color: var(--c-biology); }
+.fl-list li[data-cat="Chemistry"] { --cat-color: var(--c-chemistry); }
+.fl-list li[data-cat="Physics"] { --cat-color: var(--c-physics); }
+.fl-list li[data-cat="Mathematics"] { --cat-color: var(--c-math); }
+.fl-list li[data-cat="Earth and Space Science"] { --cat-color: var(--c-earth-space); }
+.fl-list li[data-cat="Energy"] { --cat-color: var(--c-energy); }
+.fl-list a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--cat-color) 9%, var(--ed-bg-raised));
+  color: var(--ed-ink);
+  text-decoration: none;
+}
+.fl-list a:hover { background: color-mix(in oklab, var(--cat-color) 18%, var(--ed-bg-raised)); }
+.fl-list a strong { font-family: var(--font-display); font-size: 0.92rem; font-weight: 700; }
+.fl-list a span { font-family: var(--font-mono); font-size: 0.72rem; color: var(--cat-color); }
+@media (max-width: 767.98px) {
+  .fl-list { grid-template-columns: 1fr; }
+}
+
+// Account pill and guest buttons sit on the pine navbar in both themes.
+.navbar.bg-custom .ed-user-pill {
+  color: #fffdf8 !important;
+  background: rgba(255, 253, 248, 0.12) !important;
+  border-color: rgba(233, 180, 76, 0.55) !important;
+}
+.navbar.bg-custom .ed-user-pill:hover,
+.navbar.bg-custom .ed-user-pill:focus-visible {
+  background: rgba(255, 253, 248, 0.22) !important;
+  color: #fffdf8 !important;
+}
+.navbar.bg-custom .ed-user-pill__name { color: #fffdf8 !important; }
+.navbar.bg-custom .ed-user-pill .ed-caret { color: #f4cf80 !important; }
+.navbar.bg-custom .ed-user-pill .ed-avatar {
+  background-color: #f4cf80 !important;
+  color: #17211b !important;
+}
+.navbar.bg-custom .ed-nav-auth .btn-outline-secondary {
+  color: #fffdf8 !important;
+  background: transparent !important;
+  border-color: rgba(255, 253, 248, 0.55) !important;
+}
+.navbar.bg-custom .ed-nav-auth .btn-outline-secondary:hover,
+.navbar.bg-custom .ed-nav-auth .btn-outline-secondary:focus-visible {
+  color: #17211b !important;
+  background: #fffdf8 !important;
+}
+.navbar.bg-custom .ed-nav-auth .btn-primary {
+  color: #17211b !important;
+  background: #f4cf80 !important;
+  border-color: #f4cf80 !important;
+}
+.navbar.bg-custom .ed-nav-auth .btn-primary:hover,
+.navbar.bg-custom .ed-nav-auth .btn-primary:focus-visible {
+  background: #ffe3a6 !important;
+  border-color: #ffe3a6 !important;
+  color: #17211b !important;
+}
+
+// Leaderboard category tabs scroll sideways only; never show a vertical bar.
+.lb-segmented {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: thin;
+}
+.lb-segmented::-webkit-scrollbar { height: 6px; }
+.lb-segmented::-webkit-scrollbar-thumb { background: var(--ed-border); border-radius: 3px; }
+
+// Focus visibility everywhere: a clear two-ring outline on the warm ground.
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 2px !important;
+}
+.skip-link:focus {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 8px;
+}

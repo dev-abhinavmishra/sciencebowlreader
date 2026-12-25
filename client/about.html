@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
     <script>(function(){var t=localStorage.getItem('color-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.colorTheme=t;document.write('<link id="custom-css" rel="stylesheet" href="'+(document.documentElement.dataset.assets||'')+'/bootstrap/'+t+'.css">')})()</script>
     <noscript><link id="custom-css" rel="stylesheet" href="/bootstrap/light.css"></noscript>
     <script type="module" src="/apply-theme.js"></script>
@@ -36,23 +36,23 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item"><a class="nav-link" href="/singleplayer">Singleplayer</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/singleplayer">Solo Reader</a></li>
                     <li class="nav-item dropdown nav-multiplayer">
-                        <a class="nav-link" href="/multiplayer">Multiplayer</a>
+                        <a class="nav-link" href="/multiplayer">Live Rooms</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/multiplayer">Solo</a></li>
-                            <li><a class="dropdown-item" href="/multiplayer/team">Team Mode</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer">Solo Rooms</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer/team">Team Rooms</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown nav-database">
-                        <a class="nav-link" href="/db">Database</a>
+                        <a class="nav-link" href="/db">Question Bank</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/db">Search questions</a></li>
-                            <li><a class="dropdown-item" href="/db/sets">Browse sets</a></li>
+                            <li><a class="dropdown-item" href="/db">Search Questions</a></li>
+                            <li><a class="dropdown-item" href="/db/sets">Browse Sets</a></li>
                         </ul>
                     </li>
-                    <li class="nav-item"><a class="nav-link" href="/source-check">Source Check</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/leaderboards">Leaderboards</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/source-check">Source Finder</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/leaderboards">Rankings</a></li>
                     <li class="nav-item"><a class="nav-link active" href="/about" aria-current="page">About</a></li>
                 </ul>
                 <div class="d-flex">
@@ -68,11 +68,12 @@
             <span class="ed-eyebrow">About</span>
             <h1>About <em>Science Bowl Reader</em></h1>
             <p class="about-lede">
-                Science Bowl Reader is a free practice site for the U.S. Department of Energy National Science Bowl.
-                It presents toss-ups and bonuses the way a moderator does, and scores them by the
-                official rules: <strong>+4</strong> for a toss-up, <strong>+10</strong> for a bonus, a
-                <strong>5-second</strong> lockout, a <strong>2-second</strong> answer window and a
-                <strong>20-second</strong> bonus clock.
+                Science Bowl Reader is an independent study room for the U.S. Department of Energy National Science
+                Bowl. It presents toss-ups and bonuses in the order a moderator reads them and scores them by the
+                2027 official rules: <strong>+4</strong> for a toss-up, <strong>+10</strong> for a bonus, a
+                <strong>5-second</strong> lockout after a fully read toss-up, a natural pause of up to
+                <strong>2 seconds</strong> to begin an answer, and a <strong>20-second</strong> bonus clock.
+                It is a reading and study tool: no voice, no buzzer hardware and no separate quiz mode.
             </p>
         </header>
 
@@ -86,53 +87,59 @@
             <div class="about-card">
                 <h2>What you can do here</h2>
                 <ul>
-                    <li><strong>Singleplayer:</strong> read a whole packet, or draw random questions from any mix of
-                        Life Science, Physical Science, Earth and Space Science, Energy, Mathematics and the Mixed set.</li>
+                    <li><strong>Solo Reader:</strong> read a whole packet, or draw random questions from any mix of the
+                        six official areas: Biology, Chemistry, Physics, Mathematics, Earth and Space Science, and Energy.</li>
+                    <li><strong>Two-team scoreboard:</strong> name both teams and track toss-up points, bonus points and
+                        totals. A correct toss-up is +4, a correct bonus is +10, and a wrong interrupt gives the other
+                        team +4.</li>
                     <li><strong>Science Bowl clocks:</strong> lockout, answer-window and bonus timers are visible and
-                        adjustable for practice. The defaults are the official times.</li>
+                        adjustable for practice. The defaults match the official 2027 rules.</li>
                     <li><strong>Question types:</strong> short answer, multiple choice (W / X / Y / Z), and computation
-                        with numeric checking. Math sets that build on an earlier answer keep the previous answer in view.</li>
-                    <li><strong>Official sample packets:</strong> DOE National Science Bowl High School and Middle
-                        School sample sets are built in and ready to play.</li>
-                    <li><strong>Multiplayer, tournaments and ranked play:</strong> solo and team buzzer rooms, live
-                        tournaments, and leaderboards with performance points.</li>
-                    <li><strong>Study tools:</strong> a searchable question database, packet browser, starred questions,
-                        personal stats and Source Check.</li>
+                        with numeric and formula checking. Math sets that build on an earlier answer keep the previous
+                        answer in view.</li>
+                    <li><strong>Divisions kept apart:</strong> High School and Middle School packets are labelled by
+                        division. The built-in library includes 17 High School sample sets and 16 Middle School sample sets.</li>
+                    <li><strong>Study tools:</strong> Question Bank search, packet browser, starred questions, personal
+                        stats, Source Finder and Rankings by subject area.</li>
                 </ul>
             </div>
 
             <div class="about-card">
                 <h2>Science Bowl rules at a glance</h2>
-                <p class="c-field__hint">Summary of the official U.S. DOE National Science Bowl rules. The
-                    <a href="/about/faq">Rules &amp; FAQ</a> page explains each case.</p>
+                <p class="c-field__hint">Summary of the 2027 Official National Science Bowl Rules (U.S. DOE, dated
+                    10-04-2026). Rule and page numbers are given; the <a href="/about/faq">Rules &amp; FAQ</a> page
+                    explains each case.</p>
                 <table class="about-table">
                     <thead>
                         <tr><th scope="col">Situation</th><th scope="col">Result</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td>Correct toss-up (including an interrupted one)</td><td>+4 and the bonus</td></tr>
-                        <tr><td>Correct bonus</td><td>+10</td></tr>
-                        <tr><td>Wrong answer after the toss-up is fully read</td><td>0, no penalty</td></tr>
-                        <tr><td>Wrong interrupt, blurt or audible communication on an interrupted toss-up</td><td>+4 to the other team</td></tr>
-                        <tr><td>Wrong bonus answer</td><td>0; the bonus never passes</td></tr>
-                        <tr><td>Time to buzz after the toss-up is read</td><td>5 seconds</td></tr>
-                        <tr><td>Answer window after being recognised</td><td>natural pause up to 2 seconds</td></tr>
-                        <tr><td>Bonus clock</td><td>20 seconds; “5 SECONDS” signal after 15 seconds</td></tr>
+                        <tr><td>Correct toss-up (including an interrupted one)</td><td>+4 and the bonus · rule 3-1, page 3; rule 6-1, page 7</td></tr>
+                        <tr><td>Correct bonus</td><td>+10 · rule 3-1, page 3; rule 6-1, page 7</td></tr>
+                        <tr><td>Wrong answer after the toss-up is fully read</td><td>0, no penalty; other team gets a fresh 5 seconds · rule 3-8, page 4</td></tr>
+                        <tr><td>Wrong interrupt, blurt or audible communication on an interrupted toss-up</td><td>+4 to the other team · rule 6-2, page 7</td></tr>
+                        <tr><td>Wrong bonus answer</td><td>0; the bonus never passes · rule 6-1, page 7</td></tr>
+                        <tr><td>Time to buzz after the toss-up is fully read</td><td>5 seconds · rule 5-2, page 6</td></tr>
+                        <tr><td>Answer window after being recognised</td><td>natural pause up to 2 seconds · rule 5-3, page 6; page 7</td></tr>
+                        <tr><td>Bonus clock</td><td>20 seconds; “5 SECONDS” signal after 15 seconds · rules 5-4 and 5-5, page 6</td></tr>
                     </tbody>
                 </table>
             </div>
         </section>
 
-        <section class="about-card">
+        <section class="about-card" id="rules">
             <h2>Subject areas</h2>
             <div class="about-rules">
-                <div class="about-rule"><h3>Life Science</h3><p>Biology, genetics, anatomy, ecology, evolution and the diversity of life.</p></div>
-                <div class="about-rule"><h3>Physical Science</h3><p>Chemistry and physics: matter, reactions, forces, waves, electricity and optics.</p></div>
-                <div class="about-rule"><h3>Earth and Space Science</h3><p>Geology, weather, oceans, astronomy and the solar system.</p></div>
-                <div class="about-rule"><h3>Energy</h3><p>Energy sources and conversion, generation, efficiency, storage and the grid.</p></div>
-                <div class="about-rule"><h3>Mathematics</h3><p>Algebra, geometry, number theory and computation; numeric answers are checked by value.</p></div>
-                <div class="about-rule"><h3>Mixed set</h3><p>Cross-area and general science questions, and full packets in their original order.</p></div>
+                <div class="about-rule"><h3>Biology</h3><p>Cells, genetics, anatomy, physiology, ecology, evolution and the diversity of life.</p></div>
+                <div class="about-rule"><h3>Chemistry</h3><p>Atoms, bonding, reactions, stoichiometry, acids and bases, and organic chemistry.</p></div>
+                <div class="about-rule"><h3>Physics</h3><p>Forces, motion, waves, electricity, optics, thermodynamics and modern physics.</p></div>
+                <div class="about-rule"><h3>Mathematics</h3><p>Arithmetic, algebra, geometry, trigonometry, calculus and number theory.</p></div>
+                <div class="about-rule"><h3>Earth and Space Science</h3><p>Geology, weather, oceans, astronomy and planetary science.</p></div>
+                <div class="about-rule"><h3>Energy</h3><p>Energy sources, conversion, electricity generation, efficiency and storage.</p></div>
             </div>
+            <p>These six areas follow rule 3-1, page 3. The official rules set no fixed 10-second toss-up reading window:
+                reading is moderator-paced, the answer pause is up to 2 seconds, and the reader keeps 5 s / 2 s / 20 s
+                as practice defaults that can be changed and reset.</p>
         </section>
 
         <section class="about-grid">
@@ -142,7 +149,7 @@
                     <li>Track your personal toss-up and bonus stats by subject area.</li>
                     <li>Access the full question library and earn performance points.</li>
                     <li>Play multiplayer rooms, tournaments and ranked matches.</li>
-                    <li>Use <a href="/docs/source-check">Source Check</a>, star questions and upload packets.</li>
+                    <li>Use <a href="/docs/source-check">Source Finder</a>, star questions and upload packets.</li>
                 </ul>
                 <p class="c-field__hint">Singleplayer works without an account with 10 sample questions.</p>
             </div>
@@ -150,24 +157,19 @@
             <div class="about-card">
                 <h2>Credits and licence</h2>
                 <p>
-                    Science Bowl Reader is a Science Bowl rehaul of the original reader created by
-                    <a href="https://github.com/ribhusonthi">Ribhu Sonthi</a>, which was adapted from
-                    <a href="https://github.com/geoffrey-wu">Geoffrey Wu's</a> QB Reader. The reader was originally
-                    adapted for Science Bowl packet parsing; UI design credits go to Jeremiah Raj. This rehaul adds
-                    the full U.S. DOE Science Bowl rules, timers, scoring, question types and a new visual identity.
-                    The built-in High School and Middle School sample packets come from the U.S. Department of
-                    Energy Office of Science National Science Bowl.
+                    Science Bowl Reader is an independent open-source project with its own visual identity, reader and
+                    scoreboard. The built-in High School and Middle School sample packets come from the U.S. Department
+                    of Energy Office of Science National Science Bowl.
                 </p>
                 <p>
-                    Packets are collected from <a href="https://www.sciencebowllibrary.org/">sciencebowllibrary.org</a>
-                    (a large archive of Science Bowl packets) and parsed into JSON with a Science Bowl packet parser.
-                    Gemini is used to review parsed questions for typos and parsing mistakes.
+                    More packets are collected from <a href="https://www.sciencebowllibrary.org/">sciencebowllibrary.org</a>
+                    and parsed into JSON with a Science Bowl packet parser.
                 </p>
                 <p>
-                    The project is open source under the <strong>MIT License</strong>. Copyright © 2025 Geoffrey Wu,
-                    © 2026 Ribhu Sonthi and © 2026 Abhinav Mishra. See the <code>LICENSE</code> file in the repository
-                    for the full text and attribution notices. Science Bowl and the National Science Bowl are
-                    programs of the U.S. Department of Energy; this site is not affiliated with or endorsed by DOE.
+                    The project is open source under the <strong>MIT License</strong>. See the <code>LICENSE</code>
+                    file in the repository for the full text and attribution notices. Science Bowl and the National
+                    Science Bowl are programs of the U.S. Department of Energy; this site is not affiliated with or
+                    endorsed by DOE.
                 </p>
             </div>
         </section>
@@ -191,7 +193,7 @@
             </div>
             <div class="faq-item">
                 <div class="about-q">Found a mistake in a question?</div>
-                <p>Use the report button on the question in Singleplayer or open an issue on the project repository.</p>
+                <p>Use the report button on the question in the Solo Reader or open an issue on the project repository.</p>
             </div>
         </section>
     </main>

@@ -2,10 +2,10 @@
 <html lang="en">
 
 <head>
-    <title>Science Bowl Reader</title>
+    <title>Science Bowl Reader — Toss-up + bonus study room</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A text-based science bowl question reader — play on your own or join a multiplayer room.">
+    <meta name="description" content="Science Bowl Reader is a calm study reader for U.S. DOE National Science Bowl packets: toss-ups, bonuses, official timers, six subject areas and a two-team scoreboard.">
 
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/apple-touch-icon-precomposed.png" rel="apple-touch-icon-precomposed">
@@ -14,17 +14,12 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
-    <!-- Load only the active theme's stylesheet. light.css and dark.css are
-         ~348 KB each and near-identical, so linking both doubled the CSS
-         payload to render one of them. Written with document.write so the link is
-         parser-inserted and blocks first paint; a link added with
-         createElement does not, which flashed an unstyled page. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+    <!-- Load only the active theme's stylesheet. Written with document.write so the link is
+         parser-inserted and blocks first paint. -->
     <script>(function(){var t=localStorage.getItem('color-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.colorTheme=t;document.write('<link id="custom-css" rel="stylesheet" href="'+(document.documentElement.dataset.assets||'')+'/bootstrap/'+t+'.css">')})()</script>
     <noscript><link id="custom-css" rel="stylesheet" href="/bootstrap/light.css"></noscript>
     <script type="module" src="/apply-theme.js"></script>
-    <!-- In the head and render-blocking, so the navbar is complete the first
-         time the page is painted. -->
     <script type="module" src="/bootstrap/bootstrap.bundle.min.js" blocking="render"></script>
     <script type="module" src="/script.js" blocking="render"></script>
 </head>
@@ -34,8 +29,8 @@
     <nav class="navbar navbar-dark navbar-expand-xl bg-custom" id="navbar" style="z-index: 10">
         <div class="container-fluid">
             <a class="navbar-brand brand-editorial ms-1 py-0" id="logo" href="/">
-                <span class="brand-mark"><img src="/science-bowl-mark.svg" alt="" width="26" height="26" decoding="async"></span>
-                <span class="brand-word">Science Bowl<b>Reader</b></span>
+                <span class="brand-mark"><img src="/science-bowl-mark.svg" alt="" width="30" height="30" decoding="async"></span>
+                <span class="brand-word">Science Bowl <b>Reader</b></span>
             </a>
             <button class="navbar-toggler" data-bs-target="#navbarSupportedContent" data-bs-toggle="collapse" type="button"
                 aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,90 +38,74 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/singleplayer">Singleplayer</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/singleplayer">Solo Reader</a></li>
                     <li class="nav-item dropdown nav-multiplayer">
-                        <a class="nav-link" href="/multiplayer">Multiplayer</a>
+                        <a class="nav-link" href="/multiplayer">Live Rooms</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/multiplayer">Solo</a></li>
-                            <li><a class="dropdown-item" href="/multiplayer/team">Team Mode</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer">Solo Rooms</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer/team">Team Rooms</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown nav-database">
-                        <a class="nav-link" href="/db">Database</a>
+                        <a class="nav-link" href="/db">Question Bank</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/db">Search questions</a></li>
-                            <li><a class="dropdown-item" href="/db/sets">Browse sets</a></li>
+                            <li><a class="dropdown-item" href="/db">Search Questions</a></li>
+                            <li><a class="dropdown-item" href="/db/sets">Browse Sets</a></li>
                         </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/source-check">Source Check</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/leaderboards">Leaderboards</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/about">About</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/source-check">Source Finder</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/leaderboards">Rankings</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
                 </ul>
                 <div class="d-flex">
                     <ul class="navbar-nav mb-2 mb-lg-0">
-                        <li class="nav-item">
-                            <a class="nav-link" href="/user/login" id="login-link">Log in</a>
-                        </li>
+                        <li class="nav-item"><a class="nav-link" href="/user/login" id="login-link">Log in</a></li>
                     </ul>
                 </div>
             </div>
         </div>
     </nav>
+
     <main id="main-content" class="land">
         <section class="land-hero">
             <div class="land-copy">
-                <span class="land-badge"><span class="land-badge-dot" aria-hidden="true"></span>Built on the U.S. DOE National Science Bowl rules</span>
+                <span class="land-badge"><span class="land-badge-dot" aria-hidden="true"></span>U.S. DOE National Science Bowl · Study reader</span>
                 <h1 class="land-title">
-                    Practice Science Bowl.<br>
-                    <em>Read, buzz, score.</em>
+                    Toss-up. Buzz.<br>
+                    <em>Bonus.</em>
                 </h1>
                 <p class="land-lede">
-                    Toss-ups worth 4 points, bonuses worth 10, a 5-second lockout and a 20-second bonus clock.
-                    Science Bowl Reader streams each question at moderator pace, checks your answers,
-                    and keeps score like a real match.
+                    A quiet reading room for National Science Bowl packets. Stream each question at moderator pace,
+                    buzz when you know it, read the bonus, and keep a two-team scoreboard. Warm, legible and built
+                    for long study sessions — no buzzer hardware and no voice.
                 </p>
-
-                <!-- This page is only shown to signed-out visitors. Singleplayer is
-                     open to them with 10 sample questions (server/guest-access.js);
-                     everything else needs an account. -->
                 <div class="land-cta">
-                    <a class="land-btn land-btn-primary" href="/singleplayer/tossups">
-                        Start practicing
-                    </a>
-                    <a class="land-btn land-btn-ghost" href="/user/login">Sign up / Log in</a>
+                    <a class="land-btn land-btn-primary" href="/singleplayer/tossups">Start reading</a>
+                    <a class="land-btn land-btn-ghost" href="/user/login">Log in to save progress</a>
                 </div>
-                <p class="land-cta-note">Try 10 sample questions without an account. Sign up for the full set library, bonuses and stats.</p>
+                <p class="land-cta-note">Try 10 sample questions without an account. A free account opens the full packet library, bonuses and stats.</p>
 
                 <dl class="land-stats" id="land-stats">
                     <div class="land-stat" id="land-stat-questions">
                         <dd class="land-stat-v" id="land-questions">6 areas</dd>
-                        <dt class="land-stat-l" id="land-questions-label">Life · Physical · Earth &amp; Space · Energy · Math · Mixed</dt>
+                        <dt class="land-stat-l" id="land-questions-label">Biology · Chemistry · Physics · Math · Earth &amp; Space · Energy</dt>
                     </div>
                     <div class="land-stat" id="land-stat-players">
-                        <dd class="land-stat-v" id="land-players">Solo &amp; 4v4</dd>
-                        <dt class="land-stat-l" id="land-players-label">Live buzzer rooms</dt>
+                        <dd class="land-stat-v" id="land-players">HS · MS</dd>
+                        <dt class="land-stat-l" id="land-players-label">High School and Middle School divisions</dt>
                     </div>
                     <div class="land-stat" id="land-stat-sets">
                         <dd class="land-stat-v" id="land-tournaments"><span class="m-skeleton m-skeleton--inline-stat" aria-hidden="true"></span></dd>
-                        <dt class="land-stat-l">Sets</dt>
+                        <dt class="land-stat-l">Official packet sets</dt>
                     </div>
                 </dl>
             </div>
 
-            <!-- Live interactive preview of the streaming reader. -->
             <aside class="land-demo" aria-label="Interactive streaming question preview">
                 <div class="land-demo-hdr">
-                    <span class="land-demo-cat">Physical Science</span>
-                    <span class="land-demo-meta">Sample · Toss-up · Computation</span>
-                    <span class="land-demo-wpm">▶ 340 wpm</span>
+                    <span class="land-demo-cat">Chemistry</span>
+                    <span class="land-demo-meta">Sample toss-up</span>
+                    <span class="land-demo-wpm">340 wpm</span>
                 </div>
                 <div class="land-demo-body">
                     <p class="land-demo-q"><span id="land-demo-text"></span><span class="land-demo-caret" id="land-demo-caret"></span></p>
@@ -147,54 +126,113 @@
             </aside>
         </section>
 
-        <section class="land-areas" aria-labelledby="land-areas-title">
+        <section class="land-preview" aria-labelledby="land-preview-title">
+            <div class="land-match-note">
+                <div class="land-match-copy">
+                    <h2 id="land-preview-title">A scoreboard that speaks Science Bowl</h2>
+                    <p>Name both teams and track <strong>toss-up points</strong> and <strong>bonus points</strong> separately.
+                        A correct toss-up is +4 and earns the bonus; a correct bonus is +10. A wrong interrupt gives the
+                        other team +4. The reader shows the score after every question.</p>
+                    <a class="land-btn land-btn-ghost" href="/singleplayer/tossups">Open the reader</a>
+                </div>
+                <div class="land-match-preview" aria-label="Example two-team scoreboard">
+                    <div class="land-match-team" data-side="a">
+                        <b>Team Pine</b>
+                        <span class="land-match-team-num">14</span>
+                        <small>Toss-ups 8 · Bonuses 10</small>
+                    </div>
+                    <div class="land-match-vs" aria-hidden="true">vs</div>
+                    <div class="land-match-team" data-side="b">
+                        <b>Team Marigold</b>
+                        <span class="land-match-team-num">4</span>
+                        <small>Toss-ups 4 · Bonuses 0</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="land-divisions" aria-labelledby="land-divisions-title">
             <div class="land-areas-head">
-                <h2 id="land-areas-title">Six subject areas, one practice room</h2>
-                <p>Filter by area, or take the mixed set the way a match hands it to you.</p>
+                <h2 id="land-divisions-title">Two divisions, kept apart</h2>
+                <p>High School and Middle School packets stay separate in the set picker, filters and stats.</p>
+            </div>
+            <div class="land-division-grid">
+                <article class="land-division" data-division="hs">
+                    <span class="land-division-kicker">Division 01</span>
+                    <h3>High School</h3>
+                    <p>Faster clues, deeper calculations and full-length rounds. Built-in DOE sample sets 1–17, plus
+                        High School packets from the library.</p>
+                    <span class="land-division-count">17 official sample sets</span>
+                </article>
+                <article class="land-division" data-division="ms">
+                    <span class="land-division-kicker">Division 02</span>
+                    <h3>Middle School</h3>
+                    <p>Shorter, friendlier questions with more life and earth science. Built-in DOE sample sets 1–16,
+                        plus Middle School packets from the library.</p>
+                    <span class="land-division-count">16 official sample sets</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="land-categories" aria-labelledby="land-areas-title">
+            <div class="land-areas-head">
+                <h2 id="land-areas-title">Six official subject areas</h2>
+                <p>Each question is tagged with one area. Use the chips in the reader or the filters in the Question Bank.</p>
             </div>
             <div class="land-area-grid">
-                <article class="land-area-card" data-cat="Life Science">
-                    <span class="land-area-tag">Biology</span>
-                    <h3>Life Science</h3>
-                    <p>Cells, genetics, human anatomy, ecology, evolution and the diversity of living things.</p>
+                <article class="land-area-card" data-cat="Biology">
+                    <span class="land-area-tag">Area 01</span>
+                    <h3>Biology</h3>
+                    <p>Cells, genetics, anatomy, ecology, evolution and the diversity of life.</p>
                 </article>
-                <article class="land-area-card" data-cat="Physical Science">
-                    <span class="land-area-tag">Chemistry &amp; Physics</span>
-                    <h3>Physical Science</h3>
-                    <p>Atoms and bonding, reactions and stoichiometry, forces, waves, electricity and optics.</p>
+                <article class="land-area-card" data-cat="Chemistry">
+                    <span class="land-area-tag">Area 02</span>
+                    <h3>Chemistry</h3>
+                    <p>Atoms, bonding, reactions, stoichiometry, acids, bases and organic chemistry.</p>
                 </article>
-                <article class="land-area-card" data-cat="Earth and Space Science">
-                    <span class="land-area-tag">Earth &amp; Sky</span>
-                    <h3>Earth and Space Science</h3>
-                    <p>Plate tectonics, rocks and weather, oceans, planets, stars and the history of the universe.</p>
-                </article>
-                <article class="land-area-card" data-cat="Energy">
-                    <span class="land-area-tag">DOE focus</span>
-                    <h3>Energy</h3>
-                    <p>Energy sources and conversion, electricity generation, efficiency, storage and the grid.</p>
+                <article class="land-area-card" data-cat="Physics">
+                    <span class="land-area-tag">Area 03</span>
+                    <h3>Physics</h3>
+                    <p>Forces, motion, waves, electricity, optics, thermodynamics and modern physics.</p>
                 </article>
                 <article class="land-area-card" data-cat="Mathematics">
-                    <span class="land-area-tag">Computation</span>
+                    <span class="land-area-tag">Area 04</span>
                     <h3>Mathematics</h3>
-                    <p>Algebra, geometry, number theory and quick computation, with numeric answer checking.</p>
+                    <p>Arithmetic, algebra, geometry, trigonometry, calculus and number theory with numeric checking.</p>
                 </article>
-                <article class="land-area-card" data-cat="Mixed">
-                    <span class="land-area-tag">General</span>
-                    <h3>Mixed set</h3>
-                    <p>Cross-area questions and general science, plus full packets in the order they were written.</p>
+                <article class="land-area-card" data-cat="Earth and Space Science">
+                    <span class="land-area-tag">Area 05</span>
+                    <h3>Earth &amp; Space Science</h3>
+                    <p>Geology, weather, oceans, astronomy and planetary science.</p>
+                </article>
+                <article class="land-area-card" data-cat="Energy">
+                    <span class="land-area-tag">Area 06</span>
+                    <h3>Energy</h3>
+                    <p>Energy sources, conversion, electricity generation, efficiency and storage.</p>
                 </article>
             </div>
+        </section>
 
-            <div class="land-rules" aria-label="Science Bowl scoring and timing">
-                <div class="land-rule"><b>+4</b><span>Correct toss-up. An interrupted correct answer earns the bonus too.</span></div>
-                <div class="land-rule"><b>+10</b><span>Correct bonus. A wrong bonus scores 0 and never passes to the other team.</span></div>
-                <div class="land-rule"><b>5 s / 2 s</b><span>Lockout after the question is read, then the answer window after a buzz.</span></div>
-                <div class="land-rule"><b>20 s</b><span>Bonus clock, with the timekeeper calling “5 SECONDS” after 15 seconds.</span></div>
+        <section class="land-areas" aria-labelledby="land-rules-title">
+            <div class="land-areas-head">
+                <h2 id="land-rules-title">Match rules built into the reader</h2>
+                <p>Read a toss-up, buzz, answer; a correct buzz earns the bonus. Every timer is adjustable for practice.</p>
             </div>
+            <div class="land-rules" aria-label="Science Bowl scoring and timing">
+                <div class="land-rule"><b>+4 / +10</b><span>Correct toss-up and correct bonus. A bonus is read only by the team that won the toss-up.</span></div>
+                <div class="land-rule"><b>5 s · 2 s</b><span>5 seconds to buzz after the toss-up is fully read, then a natural pause of up to 2 seconds to begin the answer.</span></div>
+                <div class="land-rule"><b>20 s</b><span>Bonus clock: the captain has 20 seconds to begin after the bonus is read, with a “5 SECONDS” call after 15.</span></div>
+                <div class="land-rule"><b>4 pts</b><span>Wrong interrupt or blurt on an interrupted toss-up gives the other team 4 points. A wrong fully read toss-up gives a fresh 5 seconds to the other team.</span></div>
+            </div>
+            <p class="land-rules-cite">
+                Values follow the 2027 Official National Science Bowl Rules (rules 3-1, 3-8, 5-2 to 5-5, 6-2; pages 3, 4, 6–8).
+                Reading is moderator-paced; the official rules set no fixed 10-second toss-up reading clock.
+                <a href="/about/faq">Read the rules summary</a>.
+            </p>
 
             <nav class="land-links" aria-label="Learn more">
                 <a href="/about">About Science Bowl Reader</a>
-                <a href="/about/faq">Rules and FAQ</a>
+                <a href="/about/faq">Rules &amp; FAQ</a>
                 <a href="/about/privacy">Privacy policy</a>
             </nav>
         </section>

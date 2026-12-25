@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
     <script>(function(){var t=localStorage.getItem('color-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.colorTheme=t;document.write('<link id="custom-css" rel="stylesheet" href="'+(document.documentElement.dataset.assets||'')+'/bootstrap/'+t+'.css">')})()</script>
     <noscript><link id="custom-css" rel="stylesheet" href="/bootstrap/light.css"></noscript>
     <script type="module" src="/apply-theme.js"></script>
@@ -36,23 +36,23 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item"><a class="nav-link" href="/singleplayer">Singleplayer</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/singleplayer">Solo Reader</a></li>
                     <li class="nav-item dropdown nav-multiplayer">
-                        <a class="nav-link" href="/multiplayer">Multiplayer</a>
+                        <a class="nav-link" href="/multiplayer">Live Rooms</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/multiplayer">Solo</a></li>
-                            <li><a class="dropdown-item" href="/multiplayer/team">Team Mode</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer">Solo Rooms</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer/team">Team Rooms</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown nav-database">
-                        <a class="nav-link" href="/db">Database</a>
+                        <a class="nav-link" href="/db">Question Bank</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/db">Search questions</a></li>
-                            <li><a class="dropdown-item" href="/db/sets">Browse sets</a></li>
+                            <li><a class="dropdown-item" href="/db">Search Questions</a></li>
+                            <li><a class="dropdown-item" href="/db/sets">Browse Sets</a></li>
                         </ul>
                     </li>
-                    <li class="nav-item"><a class="nav-link" href="/source-check">Source Check</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/leaderboards">Leaderboards</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/source-check">Source Finder</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/leaderboards">Rankings</a></li>
                     <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
                 </ul>
                 <div class="d-flex">
@@ -68,8 +68,9 @@
             <span class="ed-eyebrow">Rules &amp; FAQ</span>
             <h1>Science Bowl <em>rules &amp; FAQ</em></h1>
             <p class="about-lede">
-                How scoring, timers and question types work in Science Bowl Reader, and the answers to the questions
-                players ask most. The rules summary follows the official U.S. DOE National Science Bowl rules.
+                How scoring, timers, divisions and question types work in Science Bowl Reader. The rules summary
+                follows the 2027 Official National Science Bowl Rules (U.S. Department of Energy, dated 10-04-2026),
+                with rule and page citations.
             </p>
         </header>
 
@@ -85,28 +86,29 @@
                 <div class="about-rule">
                     <h3>Toss-up · +4</h3>
                     <p>A correct toss-up is worth 4 points, whether it was answered after the full question was read or
-                        interrupted early. The team then earns the bonus.</p>
+                        interrupted early. The team then earns the bonus. Rule 3-1, page 3; rule 6-1, page 7.</p>
                 </div>
                 <div class="about-rule">
                     <h3>Bonus · +10</h3>
                     <p>A correct bonus is worth 10 points. A wrong bonus answer scores 0 and is never passed to the
-                        other team. Only the team that won the toss-up may answer it.</p>
+                        other team. Only the team that won the toss-up may answer it. Rule 3-1, page 3; rule 6-1, page 7.</p>
                 </div>
                 <div class="about-rule">
                     <h3>5-second lockout</h3>
-                    <p>After the moderator finishes reading the toss-up, teams have 5 seconds to buzz. If nobody buzzes,
-                        the toss-up ends with no points and no penalty.</p>
+                    <p>After the moderator finishes reading the toss-up (including all choices), teams have 5 seconds to
+                        buzz. If nobody buzzes, the toss-up ends with no points and no penalty. Rule 5-2, page 6.</p>
                 </div>
                 <div class="about-rule">
-                    <h3>2-second answer window</h3>
-                    <p>After a player is recognised, they must begin their answer after a natural pause of up to 2 seconds.
-                        A stall counts as an incorrect answer.</p>
+                    <h3>Answer window · up to 2 seconds</h3>
+                    <p>After a player is recognised, they must begin their answer after a natural pause of up to
+                        2 seconds. Rule 5-3, page 6; summary page 7. The official rules set no separate 4- or
+                        5-second answer clock.</p>
                 </div>
                 <div class="about-rule">
                     <h3>Interrupts</h3>
                     <p>Buzz before the question is fully read and answer wrong — or blurt an answer, or make audible
-                        verbal communication — and the other team gets 4 points. A correct interrupted toss-up still
-                        earns +4 and the bonus.</p>
+                        verbal communication — and the other team gets 4 points (rule 6-2, page 7; summary page 8).
+                        A correct interrupted toss-up still earns +4 and the bonus.</p>
                 </div>
                 <div class="about-rule">
                     <h3>Blurts and double interrupts</h3>
@@ -116,16 +118,18 @@
                 <div class="about-rule">
                     <h3>Fully-read misses · 0</h3>
                     <p>A wrong answer after the toss-up was completely read scores 0 and carries no penalty. The other
-                        team gets a fresh 5 seconds to buzz.</p>
+                        team gets a fresh 5 seconds to buzz (rule 3-8, page 4).</p>
                 </div>
                 <div class="about-rule">
                     <h3>Bonus clock · 20 seconds</h3>
-                    <p>The team has 20 seconds to confer and begin its answer. After 15 seconds the timekeeper calls
-                        “5 SECONDS”; at 20 seconds, “TIME”. A wrong or late bonus scores 0 and does not pass.</p>
+                    <p>After the bonus is fully read, the team has 20 seconds for its captain to begin the answer.
+                        After 15 seconds the timekeeper calls “5 SECONDS”; at 20 seconds, “TIME”. A wrong or late bonus
+                        scores 0 and does not pass. Rules 5-4 and 5-5, page 6.</p>
                 </div>
             </div>
             <p class="c-field__hint" style="margin-top: 1rem;">
-                In Singleplayer practice the clock lengths can be changed in the sidebar or on the
+                The 2027 rules do not set a fixed 10-second toss-up reading window: reading is moderator-paced.
+                In Solo Reader practice the clock lengths can be changed in the sidebar or on the
                 <a href="/settings">Settings</a> page. “Reset to official times” restores 5 / 2 / 20 seconds.
             </p>
         </section>
@@ -133,14 +137,14 @@
         <section class="about-card">
             <h2>Subject areas</h2>
             <table class="about-table">
-                <thead><tr><th scope="col">Filter</th><th scope="col">What it includes</th></tr></thead>
+                <thead><tr><th scope="col">Area</th><th scope="col">What it includes</th></tr></thead>
                 <tbody>
-                    <tr><td><strong>Life Science</strong></td><td>Biology, botany, zoology, genetics, anatomy, physiology, ecology and microbiology.</td></tr>
-                    <tr><td><strong>Physical Science</strong></td><td>Chemistry and physics: matter, reactions, forces, motion, waves, electricity, optics and modern physics.</td></tr>
+                    <tr><td><strong>Biology</strong></td><td>Cells, genetics, anatomy, physiology, ecology, evolution and the diversity of life.</td></tr>
+                    <tr><td><strong>Chemistry</strong></td><td>Atoms, bonding, reactions, stoichiometry, acids and bases, and organic chemistry.</td></tr>
+                    <tr><td><strong>Physics</strong></td><td>Forces, motion, waves, electricity, optics, thermodynamics and modern physics.</td></tr>
+                    <tr><td><strong>Mathematics</strong></td><td>Arithmetic, algebra, geometry, trigonometry, calculus and number theory.</td></tr>
                     <tr><td><strong>Earth and Space Science</strong></td><td>Geology, meteorology, oceanography, astronomy and planetary science.</td></tr>
                     <tr><td><strong>Energy</strong></td><td>Energy sources, conversion, electricity generation, efficiency, storage and the grid.</td></tr>
-                    <tr><td><strong>Mathematics</strong></td><td>Arithmetic, algebra, geometry, trigonometry, calculus, number theory and computation.</td></tr>
-                    <tr><td><strong>Mixed set</strong></td><td>Cross-area and general science questions, and full packets read in order.</td></tr>
                 </tbody>
             </table>
         </section>
@@ -181,15 +185,29 @@
                     clock.</p>
             </div>
             <div class="faq-item">
-                <div class="about-q">How is my score kept?</div>
-                <p>The scoreboard tracks <strong>You</strong> and <strong>Opponent</strong>. You get +4 for a correct
-                    toss-up and +10 for a correct bonus. An incorrect interrupt gives the Opponent +4. A wrong answer
-                    after a fully read question, a missed bonus, or a lockout gives no points to either side.</p>
+                <div class="about-q">How does the two-team scoreboard work?</div>
+                <p>The scoreboard lets you name both teams and shows toss-up points, bonus points and total for each.
+                    You get +4 for a correct toss-up and +10 for a correct bonus. An incorrect interrupt gives the
+                    opponent +4. A wrong answer after a fully read question, a missed bonus, or a lockout gives no
+                    points to either side.</p>
+            </div>
+            <div class="faq-item">
+                <div class="about-q">Does the reader use a 10-second toss-up clock or 4/5-second answer clocks?</div>
+                <p>No. The 2027 rules give 5 seconds to buzz after the toss-up is fully read (rule 5-2, page 6), a
+                    natural pause of up to 2 seconds to begin the answer (rule 5-3, page 6), and 20 seconds for the
+                    bonus captain to begin (rule 5-4, page 6). Reading is moderator-paced and has no fixed 10-second
+                    clock. The reader keeps 5 s / 2 s / 20 s as defaults and lets you adjust them for practice.</p>
+            </div>
+            <div class="faq-item">
+                <div class="about-q">How are High School and Middle School kept apart?</div>
+                <p>Official built-in sets carry a division label: High School sample sets 1–17 and Middle School sample
+                    sets 1–16. The set picker, Question Bank and stats show the division, and you can filter to one
+                    division while choosing a packet.</p>
             </div>
             <div class="faq-item">
                 <div class="about-q">What does the practice “Allow rebuzzes” setting do?</div>
-                <p>In a real match, a wrong toss-up answer gives the other team a chance. As a practice aid, Singleplayer
-                    can let you buzz again on the same toss-up. Turn it off to play strictly.</p>
+                <p>In a real match, a wrong toss-up answer gives the other team a chance. As a practice aid, Solo
+                    Reader can let you buzz again on the same toss-up. Turn it off to play strictly.</p>
             </div>
             <div class="faq-item">
                 <div class="about-q">Are official sample packets included?</div>
@@ -198,15 +216,14 @@
             </div>
             <div class="faq-item">
                 <div class="about-q">Do I need an account?</div>
-                <p>No for Singleplayer: signed-out visitors get 10 sample questions. An account unlocks the full
-                    database, packets, bonuses, stats, leaderboards, multiplayer and tournaments.</p>
+                <p>No for Solo Reader: signed-out visitors get 10 sample questions. An account unlocks the full
+                    library, bonuses, stats, rankings, Live Rooms and the Question Bank.</p>
             </div>
             <div class="faq-item">
                 <div class="about-q">Where do the questions come from?</div>
-                <p>Packets are collected from <a href="https://www.sciencebowllibrary.org/">sciencebowllibrary.org</a>,
-                    and the built-in sample sets come from the U.S. Department of Energy Office of Science National
-                    Science Bowl. Packets are parsed into JSON. Gemini helps review parsed questions for typos and
-                    parsing errors. See <a href="/about">About</a> for credits.</p>
+                <p>Built-in sample sets come from the U.S. Department of Energy Office of Science National Science
+                    Bowl. More packets are collected from <a href="https://www.sciencebowllibrary.org/">sciencebowllibrary.org</a>
+                    and parsed into JSON with a Science Bowl packet parser. See <a href="/about">About</a>.</p>
             </div>
             <div class="faq-item">
                 <div class="about-q">Is Science Bowl Reader affiliated with the U.S. Department of Energy?</div>
@@ -215,14 +232,13 @@
             </div>
             <div class="faq-item">
                 <div class="about-q">How do I report a bad question or a bug?</div>
-                <p>Use the report control on the question in Singleplayer, or open an issue on the project repository.
+                <p>Use the report control on the question in the reader, or open an issue on the project repository.
                     Reports go to the review queue and are checked for answer errors, parsing mistakes and
                     mis-categorised questions.</p>
             </div>
             <div class="faq-item">
                 <div class="about-q">What is the licence?</div>
-                <p>MIT. The project keeps attribution to Geoffrey Wu (QB Reader) and Ribhu Sonthi (the original reader).
-                    See <code>LICENSE</code> in the repository.</p>
+                <p>MIT. See <code>LICENSE</code> in the repository for the full text and attribution notices.</p>
             </div>
         </section>
     </main>

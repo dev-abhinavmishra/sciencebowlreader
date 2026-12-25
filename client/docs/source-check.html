@@ -2,10 +2,10 @@
 <html lang="en">
 
 <head>
-    <title>How Source Check works · Science Bowl Reader</title>
+    <title>How Source Finder works · Science Bowl Reader</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="How Science Bowl Reader's Source Check finds passages and cites its answers.">
+    <meta name="description" content="How Science Bowl Reader's Source Finder finds passages and cites its answers.">
 
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/apple-touch-icon-precomposed.png" rel="apple-touch-icon-precomposed">
@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
     <script>(function(){var t=localStorage.getItem('color-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.colorTheme=t;document.write('<link id="custom-css" rel="stylesheet" href="'+(document.documentElement.dataset.assets||'')+'/bootstrap/'+t+'.css">')})()</script>
     <noscript><link id="custom-css" rel="stylesheet" href="/bootstrap/light.css"></noscript>
     <script type="module" src="/apply-theme.js"></script>
@@ -38,27 +38,27 @@
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="/singleplayer">Singleplayer</a>
+                        <a class="nav-link" href="/singleplayer">Solo Reader</a>
                     </li>
                     <li class="nav-item dropdown nav-multiplayer">
-                        <a class="nav-link" href="/multiplayer">Multiplayer</a>
+                        <a class="nav-link" href="/multiplayer">Live Rooms</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/multiplayer">Solo</a></li>
-                            <li><a class="dropdown-item" href="/multiplayer/team">Team Mode</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer">Solo Rooms</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer/team">Team Rooms</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown nav-database">
-                        <a class="nav-link" href="/db">Database</a>
+                        <a class="nav-link" href="/db">Question Bank</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/db">Search questions</a></li>
-                            <li><a class="dropdown-item" href="/db/sets">Browse sets</a></li>
+                            <li><a class="dropdown-item" href="/db">Search Questions</a></li>
+                            <li><a class="dropdown-item" href="/db/sets">Browse Sets</a></li>
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="/source-check" aria-current="page">Source Check</a>
+                        <a class="nav-link active" href="/source-check" aria-current="page">Source Finder</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/leaderboards">Leaderboards</a>
+                        <a class="nav-link" href="/leaderboards">Rankings</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/about">About</a>
@@ -77,7 +77,7 @@
     <div class="docs-layout">
         <aside class="docs-side" aria-label="Documentation">
             <div class="docs-side-group">
-                <div class="docs-side-label">Source Check</div>
+                <div class="docs-side-label">Source Finder</div>
                 <nav class="docs-toc" id="docs-toc">
                     <a href="#overview">Overview</a>
                     <a href="#checking">Checking a toss-up</a>
@@ -85,19 +85,19 @@
                     <a href="#limits">Limits and privacy</a>
                 </nav>
             </div>
-            <a class="docs-side-cta" href="/source-check">Open Source Check →</a>
+            <a class="docs-side-cta" href="/source-check">Open Source Finder →</a>
         </aside>
 
         <main class="docs-main" id="main-content">
             <article class="docs-article">
-                <div class="docs-crumbs"><a href="/docs">Docs</a><span aria-hidden="true">/</span>Source Check</div>
-                <h1>How Source Check works</h1>
-                <p class="docs-lede">Source Check is a study helper for checking the facts behind a Science Bowl question. It searches a reference library for relevant passages and writes an answer that cites the passages it used.</p>
+                <div class="docs-crumbs"><a href="/docs">Docs</a><span aria-hidden="true">/</span>Source Finder</div>
+                <h1>How Source Finder works</h1>
+                <p class="docs-lede">Source Finder is a study helper for checking the facts behind a Science Bowl question. It searches a reference library for relevant passages and writes an answer that cites the passages it used.</p>
 
                 <h2 id="overview">Overview</h2>
-                <p>Ask a question, or paste a toss-up with its answer. Source Check retrieves the passages that bear on it, then a language model writes an answer that may use <em>only</em> those passages. Claims carry citation markers; opening a citation shows the quoted sentence and its source.</p>
+                <p>Ask a question, or paste a toss-up with its answer. Source Finder retrieves the passages that bear on it, then a language model writes an answer that may use <em>only</em> those passages. Claims carry citation markers; opening a citation shows the quoted sentence and its source.</p>
                 <div class="docs-callout">
-                    <b>The rule that matters most:</b> if the retrieved passages do not answer the question, Source Check should say so instead of answering from the model's own memory. Check every cited answer against the quoted passage.
+                    <b>The rule that matters most:</b> if the retrieved passages do not answer the question, Source Finder should say so instead of answering from the model's own memory. Check every cited answer against the quoted passage.
                 </div>
 
                 <h2 id="checking">Checking a toss-up</h2>
@@ -109,11 +109,11 @@
                     <li><span class="docs-step-n">2</span><b>Answer</b><span>passages → a cited answer, with quotes checked</span></li>
                     <li><span class="docs-step-n">3</span><b>Cite</b><span>each claim links to the sentence and source it came from</span></li>
                 </ol>
-                <p>The reference library and its index run in a separate service. The site's server forwards each request with a shared secret, so the index itself is never exposed to the browser. When no source service is configured for a deployment, Source Check reports that it is not available.</p>
+                <p>The reference library and its index run in a separate service. The site's server forwards each request with a shared secret, so the index itself is never exposed to the browser. When no source service is configured for a deployment, Source Finder reports that it is not available.</p>
 
                 <h2 id="limits">Limits and privacy</h2>
-                <p>Source Check is available to signed-in users and has a rate limit of 60 questions per hour per account. Questions you submit are sent to the source service and its language model provider to produce an answer; do not paste private or personal information.</p>
-                <p>Source Check keeps only the context it needs to quote and cite a passage. It is a study aid, not an official source of truth for competition rules or question decisions.</p>
+                <p>Source Finder is available to signed-in users and has a rate limit of 60 questions per hour per account. Questions you submit are sent to the source service and its language model provider to produce an answer; do not paste private or personal information.</p>
+                <p>Source Finder keeps only the context it needs to quote and cite a passage. It is a study aid, not an official source of truth for competition rules or question decisions.</p>
 
                 <p class="docs-foot">See also: <a href="/docs">Docs home</a> · <a href="/faq">FAQ</a> · <a href="/about">About</a></p>
             </article>

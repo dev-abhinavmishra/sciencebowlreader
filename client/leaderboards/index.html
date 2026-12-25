@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <title>Leaderboards — Science Bowl Reader</title>
+    <title>Rankings — Science Bowl Reader</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Top players ranked by performance points.">
@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
     <!-- Load only the active theme's stylesheet. light.css and dark.css are
          ~348 KB each and near-identical, so linking both doubled the CSS
          payload to render one of them. Written with document.write so the link is
@@ -43,25 +43,25 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item"><a class="nav-link" href="/singleplayer">Singleplayer</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/singleplayer">Solo Reader</a></li>
                     <li class="nav-item dropdown nav-multiplayer">
-                        <a class="nav-link" href="/multiplayer">Multiplayer</a>
+                        <a class="nav-link" href="/multiplayer">Live Rooms</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/multiplayer">Solo</a></li>
-                            <li><a class="dropdown-item" href="/multiplayer/team">Team Mode</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer">Solo Rooms</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer/team">Team Rooms</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown nav-database">
-                        <a class="nav-link" href="/db">Database</a>
+                        <a class="nav-link" href="/db">Question Bank</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/db">Search questions</a></li>
-                            <li><a class="dropdown-item" href="/db/sets">Browse sets</a></li>
+                            <li><a class="dropdown-item" href="/db">Search Questions</a></li>
+                            <li><a class="dropdown-item" href="/db/sets">Browse Sets</a></li>
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/source-check">Source Check</a>
+                        <a class="nav-link" href="/source-check">Source Finder</a>
                     </li>
-                    <li class="nav-item"><a class="nav-link active" href="/leaderboards" aria-current="page">Leaderboards</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/leaderboards" aria-current="page">Rankings</a></li>
                     <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
                 </ul>
                 <div class="d-flex">
@@ -80,12 +80,12 @@
         </header>
 
         <div class="m-segmented lb-segmented" id="lb-tabs" role="tablist" aria-label="Leaderboard category">
-            <button type="button" role="tab" class="m-segmented__btn is-active" data-value="Life Science" data-cat="Life Science" aria-selected="true">Life Science</button>
-            <button type="button" role="tab" class="m-segmented__btn" data-value="Physical Science" data-cat="Physical Science" aria-selected="false">Physical Science</button>
+            <button type="button" role="tab" class="m-segmented__btn is-active" data-value="Biology" data-cat="Biology" aria-selected="true">Biology</button>
+            <button type="button" role="tab" class="m-segmented__btn" data-value="Chemistry" data-cat="Chemistry" aria-selected="false">Chemistry</button>
+            <button type="button" role="tab" class="m-segmented__btn" data-value="Physics" data-cat="Physics" aria-selected="false">Physics</button>
+            <button type="button" role="tab" class="m-segmented__btn" data-value="Mathematics" data-cat="Mathematics" aria-selected="false">Mathematics</button>
             <button type="button" role="tab" class="m-segmented__btn" data-value="Earth and Space Science" data-cat="Earth and Space Science" aria-selected="false">Earth &amp; Space</button>
             <button type="button" role="tab" class="m-segmented__btn" data-value="Energy" data-cat="Energy" aria-selected="false">Energy</button>
-            <button type="button" role="tab" class="m-segmented__btn" data-value="Mathematics" data-cat="Mathematics" aria-selected="false">Mathematics</button>
-            <button type="button" role="tab" class="m-segmented__btn" data-value="Mixed" data-cat="Mixed" aria-selected="false">Mixed</button>
         </div>
 
         <div class="lb-list-hdr">

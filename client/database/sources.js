@@ -1,4 +1,4 @@
-// Source Check: a conversation with the textbook library. Answers arrive as
+// Source Finder: a conversation with the textbook library. Answers arrive as
 // Markdown with [n] markers; each marker opens the sentence it was taken from,
 // with its book and page. Features editorial skeleton loading, smooth .m-reveal
 // answer & citation reveals, and non-destructive Retry fallback.
@@ -162,10 +162,10 @@ async function ask (question, { retryTurn = null } = {}) {
     });
     const data = await res.json().catch(() => ({}));
     if (res.status === 401) {
-      answerEl.innerHTML = '<p class="src-error">Source Check is for signed-in users. <a href="/user/login">Log in</a> to ask a question.</p>';
+      answerEl.innerHTML = '<p class="src-error">Source Finder is for signed-in users. <a href="/user/login">Log in</a> to ask a question.</p>';
       return;
     }
-    if (!res.ok) throw new Error(data.error || 'Could not reach Source Check right now.');
+    if (!res.ok) throw new Error(data.error || 'Could not reach Source Finder right now.');
 
     turn.cites = Object.fromEntries((data.citations || []).map(c => [String(c.n), c]));
     const html = withMarkers(markdown(data.answer), turn.cites) + references(data.citations || []);

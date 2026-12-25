@@ -949,31 +949,6 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
     white-space: nowrap;
     border: 1px solid transparent;
 }
-.cat-language {
-    background-color: rgba(0, 65, 106, 0.12);
-    color: #00416a;
-    border-color: rgba(0, 65, 106, 0.3);
-}
-.cat-mythology {
-    background-color: rgba(102, 2, 60, 0.12);
-    color: #66023C;
-    border-color: rgba(102, 2, 60, 0.3);
-}
-.cat-history, .cat-roman-history {
-    background-color: rgba(46, 139, 87, 0.12);
-    color: #2E8B57;
-    border-color: rgba(46, 139, 87, 0.3);
-}
-.cat-literature, .cat-latin-literature {
-    background-color: rgba(212, 175, 55, 0.12);
-    color: #8a6d10;
-    border-color: rgba(212, 175, 55, 0.4);
-}
-.cat-culture {
-    background-color: rgba(183, 65, 14, 0.12);
-    color: #b7410e;
-    border-color: rgba(183, 65, 14, 0.3);
-}
 
 /* --- Statline --- */
 #statline {
@@ -1055,73 +1030,66 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
 :root {
     /* ── Science Bowl Reader identity: deep blue ground, teal signal, coral
        buzz accent. Light.scss overrides these for the light theme. */
-    --accent: #2dd4bf;
-    --accent-soft: #0e2e33;
-    --accent-glow: rgba(45, 212, 191, 0.22);
-    --accent-ink: #04211e;
-    --accent-line: #1a5c58;
+    --accent: #e9b44c;
+    --accent-soft: #2c2a17;
+    --accent-glow: rgba(233, 180, 76, 0.22);
+    --accent-ink: #1c1608;
+    --accent-line: #6e5a29;
 
-    --focus-ring: #5eead4;
+    --focus-ring: #f0c56a;
 
-    /* Shared navy chrome for the navbar in both themes. */
-    --sb-navy: #0a2233;
-    --sb-navy-ink: #e8f1f5;
-    --sb-navy-ink-dim: #b9ceda;
-    --sb-buzz: #ff6b3d;
-    --sb-buzz-ink: #1f0a03;
-    --sb-grid: rgba(45, 212, 191, 0.055);
+    /* Shared pine chrome for the navbar in both themes. */
+    --sb-navy: #0d1a13;
+    --sb-navy-ink: #f3efe4;
+    --sb-navy-ink-dim: #b9c9ba;
+    --sb-buzz: #e2703f;
+    --sb-buzz-ink: #1e0d06;
+    --sb-grid: rgba(233, 180, 76, 0.055);
     --sb-grid-size: 28px;
 
-    /* ── Dark surfaces: deep ocean blues. */
-    --ed-bg: #071420;
-    --ed-bg-raised: #0c1e2e;
-    --ed-bg-card: #0f2435;
-    --ed-bg-sunken: #050f18;
+    /* ── Dark surfaces: forest ink and raised green-black cards. */
+    --ed-bg: #101812;
+    --ed-bg-raised: #16231b;
+    --ed-bg-card: #1b2b21;
+    --ed-bg-sunken: #0b120d;
 
-    --ed-border: #1b3449;
-    --ed-border-soft: #142b3e;
-    --ed-border-strong: #2a4a63;
+    --ed-border: #2d4335;
+    --ed-border-soft: #213428;
+    --ed-border-strong: #47634f;
 
-    --ed-ink: #e8f1f5;
-    --ed-ink-dim: #c2d5df;
-    --ed-ink-muted: #96b0bf;
-    --ed-ink-faint: #86a1b1;
+    --ed-ink: #f3efe4;
+    --ed-ink-dim: #d7dccd;
+    --ed-ink-muted: #adbcaa;
+    --ed-ink-faint: #9aae9b;
 
     /* Unread question text — recessive against body ink but still legible. */
-    --ahead: #64808f;
+    --ahead: #8fa394;
     /* Range-slider track. 3:1 is the WCAG minimum for a meaningful non-text
        UI element; it must stay visible against --ed-bg-sunken. */
-    --track: #46637a;
+    --track: #57735f;
 
-    /* Subject-area hues: Life (green), Physical (sky), Earth & Space (amber),
-       Energy (coral), Math (violet), Mixed (slate). */
-    --c-life-science: #4ade80;
-    --c-physical-science: #60a5fa;
-    --c-earth-space: #fbbf24;
-    --c-energy: #fb923c;
-    --c-math: #c084fc;
-    --c-mixed: #94a3b8;
-    /* Aliases kept so older selectors keep resolving. */
-    --c-life-science: var(--c-life-science);
-    --c-physical-science: var(--c-physical-science);
-    --c-earth-space: var(--c-earth-space);
-    --c-energy: var(--c-energy);
-    --c-math: var(--c-math);
+    /* Six official areas: biology, chemistry, physics, mathematics,
+       earth and space science, energy. */
+    --c-biology: #5ecb91;
+    --c-chemistry: #e88bb0;
+    --c-physics: #7ab6f2;
+    --c-math: #bb9bf0;
+    --c-earth-space: #e3bd62;
+    --c-energy: #f29a5c;
 
-    /* Ink for text sitting ON a filled category chip. The dark-theme hues are
-       light, so chip text is dark. */
-    --cat-chip-ink: #04121a;
+    /* Ink for text sitting ON a filled category chip. */
+    --cat-chip-ink: #08120c;
 
-    --correct: #34d399;
-    --incorrect: #f87171;
-    --power: #fbbf24;
+    --correct: #63cf96;
+    --incorrect: #f08474;
+    --power: #e9b44c;
 
-    /* ── Type: Space Grotesk for display, IBM Plex Sans for chrome, Newsreader
-       for question prose, IBM Plex Mono for numbers and metadata. */
-    --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-    --font-display: 'Space Grotesk', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
-    --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
-    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* ── Type: Bricolage Grotesque for display, Atkinson Hyperlegible for
+       reading and interface text, JetBrains Mono for numbers and labels. */
+    --font-serif: 'Atkinson Hyperlegible', Georgia, 'Times New Roman', serif;
+    --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-sans: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
     /* Mobile-first scale; the desktop media query below steps it up. */
     --t-xs: 0.6875rem;  /* 11px */
@@ -1550,8 +1518,9 @@ body {
     background: currentColor;
     box-shadow: 0 0 8px currentColor;
 }
-.cat-badge[data-cat="Life Science"]        { color: var(--c-life-science); }
-.cat-badge[data-cat="Physical Science"]    { color: var(--c-physical-science); }
+.cat-badge[data-cat="Biology"]        { color: var(--c-biology); }
+.cat-badge[data-cat="Chemistry"]      { color: var(--c-chemistry); }
+.cat-badge[data-cat="Physics"]        { color: var(--c-physics); }
 .cat-badge[data-cat="Earth and Space Science"] { color: var(--c-earth-space); }
 .cat-badge[data-cat="Energy"]         { color: var(--c-energy); }
 .cat-badge[data-cat="Mathematics"]          { color: var(--c-math); }
@@ -2284,8 +2253,9 @@ body:not(.account-nav-ready) #login-link {
 .hist-row .cat-dot::before {
     content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
 }
-.hist-row[data-cat="Life Science"] .cat-dot { color: var(--c-life-science); }
-.hist-row[data-cat="Physical Science"] .cat-dot { color: var(--c-physical-science); }
+.hist-row[data-cat="Biology"] .cat-dot { color: var(--c-biology); }
+.hist-row[data-cat="Chemistry"] .cat-dot { color: var(--c-chemistry); }
+.hist-row[data-cat="Physics"] .cat-dot { color: var(--c-physics); }
 .hist-row[data-cat="Earth and Space Science"] .cat-dot { color: var(--c-earth-space); }
 .hist-row[data-cat="Energy"] .cat-dot { color: var(--c-energy); }
 .hist-row[data-cat="Mathematics"] .cat-dot { color: var(--c-math); }
@@ -2427,11 +2397,12 @@ body:not(.account-nav-ready) #login-link {
         linear-gradient(135deg, color-mix(in oklab, var(--room-color) 12%, transparent), transparent 58%),
         var(--bg-card);
 }
-.mp-room[data-theme="mythology"] { --room-color: var(--c-life-science); }
-.mp-room[data-theme="history"] { --room-color: var(--c-physical-science); }
-.mp-room[data-theme="literature"] { --room-color: var(--c-earth-space); }
-.mp-room[data-theme="language"] { --room-color: var(--c-energy); }
-.mp-room[data-theme="culture"] { --room-color: var(--c-math); }
+.mp-room[data-theme="biology"] { --room-color: var(--c-biology); }
+.mp-room[data-theme="chemistry"] { --room-color: var(--c-chemistry); }
+.mp-room[data-theme="physics"] { --room-color: var(--c-physics); }
+.mp-room[data-theme="math"] { --room-color: var(--c-math); }
+.mp-room[data-theme="earth"] { --room-color: var(--c-earth-space); }
+.mp-room[data-theme="energy"] { --room-color: var(--c-energy); }
 .mp-room:hover {
     border-color: var(--room-color);
     color: inherit;
@@ -2563,9 +2534,9 @@ body:not(.account-nav-ready) #login-link {
     font-weight: 600;
 }
 .team-tile[data-locked="true"] .team-locked-label { display: inline; }
-.team-colors-0 { --team-color: var(--c-life-science); }
+.team-colors-0 { --team-color: var(--c-biology); }
 .team-colors-1 { --team-color: var(--c-energy); }
-.team-colors-2 { --team-color: var(--c-physical-science); }
+.team-colors-2 { --team-color: var(--c-physics); }
 .team-colors-3 { --team-color: var(--c-math); }
 
 .team-switch { display: flex; flex-direction: column; gap: 0.35rem; }
@@ -3175,8 +3146,9 @@ body:not(.account-nav-ready) #login-link {
     border-color: color-mix(in oklab, currentColor 40%, transparent);
     color: var(--cat-color, var(--ink));
 }
-.cat-chip[data-cat="Life Science"] { --cat-color: var(--c-life-science); color: var(--c-life-science); }
-.cat-chip[data-cat="Physical Science"] { --cat-color: var(--c-physical-science); color: var(--c-physical-science); }
+.cat-chip[data-cat="Biology"] { --cat-color: var(--c-biology); color: var(--c-biology); }
+.cat-chip[data-cat="Chemistry"] { --cat-color: var(--c-chemistry); color: var(--c-chemistry); }
+.cat-chip[data-cat="Physics"] { --cat-color: var(--c-physics); color: var(--c-physics); }
 .cat-chip[data-cat="Earth and Space Science"] { --cat-color: var(--c-earth-space); color: var(--c-earth-space); }
 .cat-chip[data-cat="Energy"] { --cat-color: var(--c-energy); color: var(--c-energy); }
 .cat-chip[data-cat="Mathematics"] { --cat-color: var(--c-math); color: var(--c-math); }
@@ -3230,15 +3202,13 @@ body:not(.account-nav-ready) #login-link {
     cursor: default;
 }
 
-.admin-category-select[data-cat="Life Science"],
-.question-cat-badge[data-cat="Life Science"] { --cat-color: var(--c-life-science); color: var(--c-life-science); }
-.admin-category-select[data-cat="History"],
-.admin-category-select[data-cat="Physical Science"],
-.question-cat-badge[data-cat="History"],
-.question-cat-badge[data-cat="Physical Science"] { --cat-color: var(--c-physical-science); color: var(--c-physical-science); }
-.admin-category-select[data-cat="Literature"],
+.admin-category-select[data-cat="Biology"],
+.question-cat-badge[data-cat="Biology"] { --cat-color: var(--c-biology); color: var(--c-biology); }
+.admin-category-select[data-cat="Chemistry"],
+.question-cat-badge[data-cat="Chemistry"] { --cat-color: var(--c-chemistry); color: var(--c-chemistry); }
+.admin-category-select[data-cat="Physics"],
+.question-cat-badge[data-cat="Physics"] { --cat-color: var(--c-physics); color: var(--c-physics); }
 .admin-category-select[data-cat="Earth and Space Science"],
-.question-cat-badge[data-cat="Literature"],
 .question-cat-badge[data-cat="Earth and Space Science"] { --cat-color: var(--c-earth-space); color: var(--c-earth-space); }
 .admin-category-select[data-cat="Energy"],
 .question-cat-badge[data-cat="Energy"] { --cat-color: var(--c-energy); color: var(--c-energy); }
@@ -5048,8 +5018,9 @@ a.ed-level-chip { text-decoration: none; }
     border-bottom-color: var(--accent);
 }
 /* Each category tab inherits its tone from the editorial palette */
-.lb-tab[data-cat="Life Science"][data-active="true"]        { border-bottom-color: var(--c-life-science); }
-.lb-tab[data-cat="Physical Science"][data-active="true"]    { border-bottom-color: var(--c-physical-science); }
+.lb-tab[data-cat="Biology"][data-active="true"]        { border-bottom-color: var(--c-biology); }
+.lb-tab[data-cat="Chemistry"][data-active="true"]      { border-bottom-color: var(--c-chemistry); }
+.lb-tab[data-cat="Physics"][data-active="true"]        { border-bottom-color: var(--c-physics); }
 .lb-tab[data-cat="Earth and Space Science"][data-active="true"] { border-bottom-color: var(--c-earth-space); }
 .lb-tab[data-cat="Energy"][data-active="true"]         { border-bottom-color: var(--c-energy); }
 .lb-tab[data-cat="Mathematics"][data-active="true"]          { border-bottom-color: var(--c-math); }
@@ -7097,3 +7068,4 @@ a.ed-level-chip { text-decoration: none; }
 
 /* Science Bowl identity layer: loaded last so its navy chrome and tokens win. */
 @import "./science-bowl";
+@import "./brand";
