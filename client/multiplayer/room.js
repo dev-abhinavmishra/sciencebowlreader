@@ -922,7 +922,7 @@ socket.onmessage = function (event) {
       renderLoadError(questionStageEl, {
         title: 'Cannot join room',
         message: data.error || 'The room returned an error.',
-        retryLabel: 'Back to Multiplayer',
+        retryLabel: 'Back to Live Rooms',
         onRetry: () => { window.location.href = '/multiplayer'; }
       });
       break;

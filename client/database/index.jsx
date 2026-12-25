@@ -743,7 +743,7 @@ function TossupCard ({
             type='button'
             className='db-act-btn db-act-btn--accent m-pressable'
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); practiceSetInSingleplayer(tossup.set?.name); }}
-            title={`Practice ${tossup.set?.name} in Singleplayer`}
+            title={`Practice ${tossup.set?.name} in the Solo Reader`}
           >
             Practice ↗
           </button>
@@ -1026,7 +1026,7 @@ function BonusCard ({
             type='button'
             className='db-act-btn db-act-btn--accent m-pressable'
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); practiceSetInSingleplayer(bonus.set?.name); }}
-            title={`Practice ${bonus.set?.name} in Singleplayer`}
+            title={`Practice ${bonus.set?.name} in the Solo Reader`}
           >
             Practice ↗
           </button>

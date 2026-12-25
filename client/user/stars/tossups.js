@@ -52,7 +52,7 @@ async function loadStarredTossups () {
         <div class="c-empty">
           <div>
             <p class="mb-2">You haven't starred any tossups yet.</p>
-            <p class="mb-3" style="font-size:0.85rem">Press <kbd>T</kbd> while reading in Singleplayer or Multiplayer to save questions for review.</p>
+            <p class="mb-3" style="font-size:0.85rem">Press <kbd>T</kbd> while reading in the Solo Reader or a Live Room to save questions for review.</p>
             <a class="btn btn-sm btn-primary" href="/singleplayer/tossups">Start reading</a>
           </div>
         </div>`;

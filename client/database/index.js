@@ -845,7 +845,7 @@ function TossupCard({
       e.stopPropagation();
       practiceSetInSingleplayer(tossup.set?.name);
     },
-    title: `Practice ${tossup.set?.name} in Singleplayer`
+    title: `Practice ${tossup.set?.name} in the Solo Reader`
   }, "Practice \u2197"))), /*#__PURE__*/React.createElement("div", {
     className: "db-card__body",
     style: {
@@ -1157,7 +1157,7 @@ function BonusCard({
       e.stopPropagation();
       practiceSetInSingleplayer(bonus.set?.name);
     },
-    title: `Practice ${bonus.set?.name} in Singleplayer`
+    title: `Practice ${bonus.set?.name} in the Solo Reader`
   }, "Practice \u2197"))), /*#__PURE__*/React.createElement("div", {
     className: "db-card__body",
     style: {

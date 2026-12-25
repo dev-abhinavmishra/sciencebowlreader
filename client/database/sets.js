@@ -158,7 +158,7 @@ function render () {
               <a class="ed-level-chip sets-item-read" href="${setUrl(name)}" title="Read ${escapeHTML(name)}"${d ? ` data-d="${d}"` : ''}>
                 ${escapeHTML(levelWord(name))}${privBadge}${newBadge}
               </a>
-              <button type="button" class="sets-item-play m-pressable" data-play-set="${escapeHTML(name)}" title="Play ${escapeHTML(name)} in Singleplayer" aria-label="Play ${escapeHTML(name)} in Singleplayer">
+              <button type="button" class="sets-item-play m-pressable" data-play-set="${escapeHTML(name)}" title="Play ${escapeHTML(name)} in the Solo Reader" aria-label="Play ${escapeHTML(name)} in the Solo Reader">
                 Play ↗
               </button>
             </div>`;

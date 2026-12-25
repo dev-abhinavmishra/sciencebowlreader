@@ -16,15 +16,17 @@ interface text use Atkinson Hyperlegible, and timers and scores use JetBrains Mo
   questions that build on an earlier answer keep the previous answer in view.
 - **Two-team scoreboard.** Name both teams and track **toss-up points**, **bonus points** and **total**
   for each team. A correct toss-up is +4, a correct bonus is +10, and a wrong interrupt gives the other
-  team +4. Names are remembered between sessions.
+  team +4. Award buttons under the scoreboard give either team a toss-up or bonus by hand, with Undo for
+  the last award. Names are remembered between sessions.
 - **Science Bowl clocks.** A 5-second lockout after the toss-up is fully read, a natural pause of up to
   2 seconds to begin an answer, and a 20-second bonus clock with a “5 SECONDS” warning after 15 seconds.
   Practice settings can change the timed values; “Reset to official times” restores 5 / 2 / 20 seconds.
 - **Six official subject areas.** Biology, Chemistry, Physics, Mathematics, Earth and Space Science,
-  and Energy. They appear as reader chips, color tags, Question Bank filters, Ranking tabs and live room
+  and Energy. They appear as reader chips, color tags, Question Bank filters, Rankings tabs and live room
   themes.
 - **High School and Middle School kept apart.** Official sample sets carry a division label (High School
-  sets 1–17, Middle School sets 1–16) and stay separate in the set picker, filters and stats.
+  sets 1–17, Middle School sets 1–16) and stay separate in the set picker and Question Bank filters; the
+  reader header also shows each packet’s division.
 - **The rest of the study room.** Question Bank search, packet browser, starred questions, personal
   stats, Source Finder, Rankings, optional solo and team Live Rooms, and an admin area.
 
