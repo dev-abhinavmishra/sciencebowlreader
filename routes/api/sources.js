@@ -13,19 +13,26 @@ import rateLimit from 'express-rate-limit';
 //
 // On Cloud Run the service is also private (no unauthenticated access): this
 // server proves who it is with an identity token from the metadata server.
-const SOURCES_API_URL = process.env.SOURCES_API_URL ||
-  (process.env.NODE_ENV === 'production' ? '' : 'http://127.0.0.1:8771');
+const LOCAL_SOURCE_URL = 'http://127.0.0.1:8771';
+function sourcesApiUrl () {
+  return (process.env.SOURCES_API_URL ||
+    (process.env.NODE_ENV === 'production' ? '' : LOCAL_SOURCE_URL)).replace(/\/+$/, '');
+}
+function isSourceFinderConfigured () {
+  return Boolean(sourcesApiUrl());
+}
+const NOT_CONFIGURED_ERROR = 'Source Finder is not set up on this deployment.';
 const TIMEOUT_MS = 90_000;
 const MAX_MESSAGE = 2000;
 const TOKEN_TTL_MS = 50 * 60 * 1000; // Google identity tokens last an hour
 
 let cachedToken = { value: null, at: 0 };
 
-async function identityToken () {
-  if (!SOURCES_API_URL.startsWith('https://')) return null; // local dev
+async function identityToken (apiUrl) {
+  if (!apiUrl.startsWith('https://')) return null; // local dev
   if (cachedToken.value && Date.now() - cachedToken.at < TOKEN_TTL_MS) return cachedToken.value;
   const url = 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=' +
-    encodeURIComponent(SOURCES_API_URL);
+    encodeURIComponent(apiUrl);
   const res = await fetch(url, { headers: { 'Metadata-Flavor': 'Google' }, signal: AbortSignal.timeout(5000) });
   if (!res.ok) throw new Error(`identity token ${res.status}`);
   cachedToken = { value: await res.text(), at: Date.now() };
@@ -34,12 +41,28 @@ async function identityToken () {
 
 const router = Router();
 
+// The page checks this first so an unconfigured deployment shows a neutral
+// notice instead of an error after the user asks a question.
+router.get('/status', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ configured: isSourceFinderConfigured() });
+});
+
+// Report the missing setup before asking a signed-in user to log in or consume
+// the rate limit; the Ask box is hidden in this state anyway.
+router.use((req, res, next) => {
+  if (req.path === '/ask' && !isSourceFinderConfigured()) {
+    return res.status(503).json({ error: NOT_CONFIGURED_ERROR, code: 'not-configured' });
+  }
+  next();
+});
+
 // Signed-in only: each question costs a model call, and quoted passages come
 // from copyrighted reference works, so anonymous bulk querying isn't allowed.
 router.use((req, res, next) => {
   req.username = getVerifiedUsername(req.session);
   if (!req.username) {
-    return res.status(401).json({ error: 'Log in to use Source Check.' });
+    return res.status(401).json({ error: 'Log in to use Source Finder.' });
   }
   next();
 });
@@ -54,8 +77,9 @@ router.use(rateLimit({
 }));
 
 router.post('/ask', async (req, res) => {
-  if (!SOURCES_API_URL) {
-    return res.status(503).json({ error: 'Source Check is not available right now.' });
+  const apiUrl = sourcesApiUrl();
+  if (!apiUrl) {
+    return res.status(503).json({ error: NOT_CONFIGURED_ERROR, code: 'not-configured' });
   }
   const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, MAX_MESSAGE) : '';
   if (!message) {
@@ -67,8 +91,8 @@ router.post('/ask', async (req, res) => {
     .map(([q, a]) => [String(q).slice(0, MAX_MESSAGE), String(a).slice(0, 8000)]);
 
   try {
-    const token = await identityToken();
-    const upstream = await fetch(`${SOURCES_API_URL}/ask`, {
+    const token = await identityToken(apiUrl);
+    const upstream = await fetch(`${apiUrl}/ask`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -90,4 +114,5 @@ router.post('/ask', async (req, res) => {
   }
 });
 
+export { isSourceFinderConfigured };
 export default router;

@@ -13,9 +13,12 @@ const form = document.getElementById('src-form');
 const input = document.getElementById('src-input');
 const send = document.getElementById('src-send');
 const pop = document.getElementById('src-pop');
+const resetBtn = document.getElementById('src-reset');
+const disclaimerEl = document.querySelector('.src-disclaimer');
 
 let history = []; // [question, answer] pairs, sent back so follow-ups have context
 let busy = false;
+let available = false;
 let popAnchor = null; // the citation the open card belongs to
 
 // The page arrives with the introduction in place.
@@ -125,7 +128,7 @@ function addTurn (question) {
 
 async function ask (question, { retryTurn = null } = {}) {
   question = question.trim();
-  if (!question || busy) return;
+  if (!question || busy || !available) return;
   busy = true;
   send.disabled = true;
   if (!retryTurn) {
@@ -287,11 +290,48 @@ form.addEventListener('submit', ev => {
   ev.preventDefault();
   ask(input.value);
 });
-document.getElementById('src-reset').onclick = () => {
+resetBtn.onclick = () => {
   history = [];
   closePop();
   showEmpty();
   input.focus();
 };
 
+function showUnavailable ({ notConfigured = false } = {}) {
+  available = false;
+  form.hidden = true;
+  resetBtn.hidden = true;
+  if (disclaimerEl) disclaimerEl.hidden = true;
+  thread.innerHTML = `
+    <p class="src-empty" id="src-unavailable">
+      ${notConfigured ? 'Source Finder is not set up on this deployment.' : 'Source Finder is not available right now.'}
+      It needs a connection to the reference library service before it can answer questions.
+      You can still use the <a href="/db">Question Bank</a> and <a href="/singleplayer">Solo Reader</a>.
+      <a href="/docs/source-check">How it works</a>.
+    </p>`;
+}
+
+async function checkAvailability () {
+  try {
+    const res = await fetch('/api/sources/status');
+    if (!res.ok) {
+      showUnavailable();
+      return;
+    }
+    const data = await res.json();
+    if (data.configured === true) {
+      available = true;
+      form.hidden = false;
+      resetBtn.hidden = false;
+      if (disclaimerEl) disclaimerEl.hidden = false;
+      input.focus();
+    } else {
+      showUnavailable({ notConfigured: true });
+    }
+  } catch {
+    showUnavailable();
+  }
+}
+
 showEmpty();
+checkAvailability();

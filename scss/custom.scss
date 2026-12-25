@@ -6474,6 +6474,7 @@ a.ed-level-chip { text-decoration: none; }
 .src-empty { margin: 0; color: var(--ink-muted); font-size: var(--t-md); line-height: var(--lh-body); }
 .src-empty a { color: var(--accent); }
 .src-reset { align-self: center; background: none; border: 0; padding: 0; }
+.src-reset[hidden], .src-composer[hidden], .src-disclaimer[hidden] { display: none !important; }
 
 .src-turn + .src-turn { margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--border-soft); }
 .src-q {
@@ -6524,6 +6525,7 @@ a.ed-level-chip { text-decoration: none; }
     color: var(--ink-muted);
     margin-left: 1px;
     white-space: nowrap;
+    line-height: 1.3;
 }
 .src-cite {
     padding: 0 2px;

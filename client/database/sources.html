@@ -85,7 +85,7 @@
                 <span class="ed-eyebrow">Source Finder</span>
                 <h1>Check the <em>sources</em></h1>
             </div>
-            <button class="c-head__action src-reset m-pressable" id="src-reset" type="button">New conversation</button>
+            <button class="c-head__action src-reset m-pressable" id="src-reset" type="button" hidden>New conversation</button>
         </header>
 
         <section class="src-chat c-card c-card--flush" aria-label="Source check conversation">
@@ -93,7 +93,7 @@
                 <p class="src-empty">Source Finder searches a reference library for passages that bear on a question and cites what it finds.
                     <a href="/docs/source-check">How it works</a>.</p>
             </div>
-            <form class="src-composer" id="src-form">
+            <form class="src-composer" id="src-form" hidden>
                 <label class="visually-hidden" for="src-input">Question</label>
                 <textarea class="form-control" id="src-input" rows="1" maxlength="2000"
                     placeholder="Ask a question or paste a tossup to find sources"></textarea>
