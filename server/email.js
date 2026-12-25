@@ -1,9 +1,9 @@
 /**
  * Sends the site's emails (account verification, password resets) through
- * Resend's SMTP relay, from noreply@certamenreader.org. Needs RESEND_API_KEY.
+ * Resend's SMTP relay, from noreply@sciencebowlreader.org. Needs RESEND_API_KEY.
  */
 
-import { CERTAMENREADER_EMAIL_ADDRESS } from '../constants.js';
+import { SCIENCEBOWLREADER_EMAIL_ADDRESS } from '../constants.js';
 
 import { createTransport } from 'nodemailer';
 
@@ -42,7 +42,7 @@ async function sendEmail ({ to, subject = '', text, html }) {
   }
 
   return await transporter.sendMail({
-    from: `Certamen Reader <${CERTAMENREADER_EMAIL_ADDRESS}>`,
+    from: `Science Bowl Reader <${SCIENCEBOWLREADER_EMAIL_ADDRESS}>`,
     to,
     subject,
     text,

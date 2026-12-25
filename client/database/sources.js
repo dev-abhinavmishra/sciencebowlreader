@@ -149,7 +149,7 @@ async function ask (question, { retryTurn = null } = {}) {
   const slowTimer = setTimeout(() => {
     const note = answerEl.querySelector('[data-skeleton-slow]');
     if (note) {
-      note.textContent = 'Checking passages across the NJCL textbooks — almost ready…';
+      note.textContent = 'Checking reference passages — almost ready…';
       note.classList.add('is-visible');
     }
   }, 9000);

@@ -7,7 +7,7 @@
  * Before writing, the old values of every row it changes are saved to
  * tools/out/recompute-pp-undo-<time>.json, and --undo <file> puts them back.
  *
- * Joins each row to certamenreader.sets to recover set.difficulty, since that
+ * Joins each row to sciencebowlreader.sets to recover set.difficulty, since that
  * isn't stored on the tossup-data row. Falls back to the row's own
  * `difficulty` if the set lookup fails.
  *
@@ -73,7 +73,7 @@ async function main () {
     return;
   }
 
-  const sets = client.db('certamenreader').collection('sets');
+  const sets = client.db('sciencebowlreader').collection('sets');
   const users = client.db('account-info').collection('users');
   const setRows = await sets.find({}, { projection: { _id: 1, difficulty: 1 } }).toArray();
   const setDifficulty = new Map(setRows.map(s => [String(s._id), s.difficulty]));

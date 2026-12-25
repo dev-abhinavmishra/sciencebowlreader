@@ -91,7 +91,7 @@ function statePill (state) {
 
 function render () {
   const t = data.tournament;
-  document.title = `${t.name || 'Tournament'} - Tournaments - Certamen Reader`;
+  document.title = `${t.name || 'Tournament'} - Tournaments - Science Bowl Reader`;
   const now = serverNow();
   rendered = { key: stateKey(now), countdowns: [] };
 
@@ -1001,7 +1001,7 @@ async function renderNotOnRoster (err) {
     window.location.href = '/user/login?redirect=' + encodeURIComponent(window.location.pathname);
   });
 
-  document.title = 'Not on the roster - Tournaments - Certamen Reader';
+  document.title = 'Not on the roster - Tournaments - Science Bowl Reader';
   clear(root, h('section', { class: 'tn-error tl-not-roster', role: 'alert' },
     h('span', { class: 'ed-eyebrow', text: 'Team tournament' }),
     h('h2', { text: "You're not on this tournament's roster" }),

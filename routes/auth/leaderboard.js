@@ -6,7 +6,7 @@ import { Router } from 'express';
 const router = Router();
 
 const ALLOWED_CATEGORIES = new Set([
-  'Mythology', 'Roman History', 'Latin Literature', 'Language', 'Culture'
+  'Life Science', 'Physical Science', 'Earth and Space Science', 'Energy', 'Mathematics', 'Mixed'
 ]);
 
 router.get('/', async (req, res) => {

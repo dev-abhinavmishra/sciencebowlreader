@@ -330,10 +330,10 @@ describe('profile pictures: requests', () => {
     const choose = async category => (await fetch(`${site}/auth/favorite-category`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ category })
     })).status;
-    assert.equal(await choose('Mythology'), 200);
-    assert.equal(player.favoriteCategory, 'Mythology');
-    for (const bad of ['Biology', { $ne: 1 }, ['Mythology'], null, undefined]) assert.equal(await choose(bad), 400);
-    assert.equal(player.favoriteCategory, 'Mythology');
+    assert.equal(await choose('Life Science'), 200);
+    assert.equal(player.favoriteCategory, 'Life Science');
+    for (const bad of ['Underwater basket weaving', 'Chemistry', 'Roman History', { $ne: 1 }, ['Life Science'], null, undefined]) assert.equal(await choose(bad), 400);
+    assert.equal(player.favoriteCategory, 'Life Science');
     assert.equal(await choose(''), 200);
     assert.notProperty(player, 'favoriteCategory');
   });

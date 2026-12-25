@@ -85,11 +85,11 @@ function tsvToCsv (text) {
 
 export function appsScript ({ url, key, emailTitle, tournamentName }) {
   const js = JSON.stringify;
-  return `// Certamen Reader live sign-up sync${tournamentName ? ' for ' + tournamentName.replace(/[\r\n]+/g, ' ') : ''}.
+  return `// Science Bowl Reader live sign-up sync${tournamentName ? ' for ' + tournamentName.replace(/[\r\n]+/g, ' ') : ''}.
 // Sends each new response to this form to the tournament roster.
 // KEEP THIS PRIVATE: the key below lets anyone add people to your roster.
-var CERTAMEN_URL = ${js(url)};
-var CERTAMEN_KEY = ${js(key)};
+var SCIENCE_BOWL_URL = ${js(url)};
+var SCIENCE_BOWL_KEY = ${js(key)};
 // Question title used for the email address when the form collects it
 // automatically ("Collect email addresses" in the form's settings).
 var EMAIL_TITLE = ${js(emailTitle || 'Email Address')};
@@ -109,14 +109,14 @@ function onFormSubmit(e) {
   var email = e.response.getRespondentEmail();
   if (email && !(EMAIL_TITLE in answers)) answers[EMAIL_TITLE] = email;
 
-  var res = UrlFetchApp.fetch(CERTAMEN_URL, {
+  var res = UrlFetchApp.fetch(SCIENCE_BOWL_URL, {
     method: 'post',
     contentType: 'application/json',
-    payload: JSON.stringify({ key: CERTAMEN_KEY, answers: answers }),
+    payload: JSON.stringify({ key: SCIENCE_BOWL_KEY, answers: answers }),
     muteHttpExceptions: true
   });
   if (res.getResponseCode() !== 200) {
-    console.error('Certamen Reader refused this response (' + res.getResponseCode() + '): ' + res.getContentText());
+    console.error('Science Bowl Reader refused this response (' + res.getResponseCode() + '): ' + res.getContentText());
   }
 }
 `;

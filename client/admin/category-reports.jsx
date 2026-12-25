@@ -2,50 +2,23 @@ import { getBonusPartLabel } from '../utilities/index.js';
 import { sanitizeHTML } from '../utilities/strings.js';
 
 const ALTERNATE_SUBCATEGORIES = {
-  Literature: ['Drama', 'Long Fiction', 'Poetry', 'Short Fiction', 'Misc Literature'],
-  History: [],
-  Science: [],
-  'Fine Arts': [],
-  Religion: [],
-  Mythology: [],
-  Philosophy: [],
-  'Social Science': ['Anthropology', 'Economics', 'Linguistics', 'Psychology', 'Sociology', 'Other Social Science'],
-  'Current Events': [],
-  Geography: [],
-  'Other Academic': [],
-  Trash: [],
-
-  'Other Science': ['Math', 'Astronomy', 'Computer Science', 'Earth Science', 'Engineering', 'Misc Science'],
-  'Other Fine Arts': ['Architecture', 'Dance', 'Film', 'Jazz', 'Opera', 'Photography', 'Misc Arts']
+  'Life Science': ['Biology'],
+  'Physical Science': ['Chemistry', 'Physics'],
+  'Earth and Space Science': ['Earth Science', 'Astronomy'],
+  Energy: ['Energy'],
+  Mathematics: ['Computation'],
+  Mixed: []
 };
 
 const SUBCATEGORY_TO_CATEGORY = {
-  'American Literature': 'Literature',
-  'British Literature': 'Literature',
-  'Classical Literature': 'Literature',
-  'European Literature': 'Literature',
-  'World Literature': 'Literature',
-  'Other Literature': 'Literature',
-  'American History': 'History',
-  'Ancient History': 'History',
-  'European History': 'History',
-  'World History': 'History',
-  'Other History': 'History',
-  Biology: 'Science',
-  Chemistry: 'Science',
-  Physics: 'Science',
-  'Other Science': 'Other Science',
-  'Visual Fine Arts': 'Fine Arts',
-  'Auditory Fine Arts': 'Fine Arts',
-  'Other Fine Arts': 'Other Fine Arts',
-  Religion: 'Religion',
-  Mythology: 'Mythology',
-  Philosophy: 'Philosophy',
-  'Social Science': 'Social Science',
-  'Current Events': 'Current Events',
-  Geography: 'Geography',
-  'Other Academic': 'Other Academic',
-  Trash: 'Trash'
+  Biology: 'Life Science',
+  Chemistry: 'Physical Science',
+  Physics: 'Physical Science',
+  'Earth Science': 'Earth and Space Science',
+  Astronomy: 'Earth and Space Science',
+  Energy: 'Energy',
+  Computation: 'Mathematics',
+  'General Science': 'Mixed'
 };
 
 function TossupCard ({ tossup }) {

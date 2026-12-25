@@ -6,7 +6,7 @@ document
     const password = document.getElementById('password').value;
 
     // Simulate a login process
-    if (username === 'user@certamenreader.org' && password === 'password') {
+    if (username === 'user@sciencebowlreader.org' && password === 'password') {
       // Normally you'd set a cookie or session token here
       localStorage.setItem('loggedIn', true);
       window.location.href = '/'; // Redirect to the home page

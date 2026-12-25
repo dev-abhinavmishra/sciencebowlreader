@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CertamenReader Database UX Overhaul
+   ScienceBowlReader Database UX Overhaul
    Covers: /db (Search Dock, Filter Chips, Segmented Results, Editorial Cards,
    Spoiler-Safe Reveal, Inline Linked Boni, Shortcuts), /db/sets (Accordion
    Cards), /db/round (Smooth Reveals & Skeletons), /source-check (Skeletons
@@ -332,11 +332,11 @@
   max-width: 100%;
 }
 
-.db-chip--cat[data-cat="Mythology"] { border-color: color-mix(in oklab, var(--c-mythology) 50%, transparent); }
-.db-chip--cat[data-cat="Roman History"] { border-color: color-mix(in oklab, var(--c-roman-history) 50%, transparent); }
-.db-chip--cat[data-cat="Latin Literature"] { border-color: color-mix(in oklab, var(--c-latin-literature) 50%, transparent); }
-.db-chip--cat[data-cat="Language"] { border-color: color-mix(in oklab, var(--c-language) 50%, transparent); }
-.db-chip--cat[data-cat="Culture"] { border-color: color-mix(in oklab, var(--c-culture) 50%, transparent); }
+.db-chip--cat[data-cat="Life Science"] { border-color: color-mix(in oklab, var(--c-life-science) 50%, transparent); }
+.db-chip--cat[data-cat="Physical Science"] { border-color: color-mix(in oklab, var(--c-physical-science) 50%, transparent); }
+.db-chip--cat[data-cat="Earth and Space Science"] { border-color: color-mix(in oklab, var(--c-earth-space) 50%, transparent); }
+.db-chip--cat[data-cat="Energy"] { border-color: color-mix(in oklab, var(--c-energy) 50%, transparent); }
+.db-chip--cat[data-cat="Mathematics"] { border-color: color-mix(in oklab, var(--c-math) 50%, transparent); }
 
 .db-chip__x {
   appearance: none;

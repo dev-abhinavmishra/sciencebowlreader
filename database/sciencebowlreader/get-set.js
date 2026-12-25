@@ -26,7 +26,7 @@ async function getSet ({ setName, packetNumbers, categories, subcategories, roun
     'packet.number': { $in: packetNumbers }
   };
 
-  // Empty lists mean "any". Certamen questions are stored with an empty
+  // Empty lists mean "any". Science Bowl questions are stored with an empty
   // subcategory, so defaulting to a full subcategory list would match nothing.
   if (categories?.length) filter.category = { $in: categories };
   if (subcategories?.length) filter.subcategory = { $in: subcategories };

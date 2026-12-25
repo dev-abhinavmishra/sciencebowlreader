@@ -126,7 +126,7 @@ async function main () {
   await client.connect();
   console.log('Connected to MongoDB');
 
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const setsCol = db.collection('sets');
   const packetsCol = db.collection('packets');
   const tossupsCol = db.collection('tossups');

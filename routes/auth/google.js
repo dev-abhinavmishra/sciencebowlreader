@@ -11,10 +11,10 @@ import { Router } from 'express';
 const router = Router();
 
 // Short-lived single-use codes handed back to the Apple app via
-// `certamenreader://auth-callback?code=…`, then exchanged via POST so session
+// `sciencebowlreader://auth-callback?code=…`, then exchanged via POST so session
 // cookies are never exposed in a URL.
 const NATIVE_STATE = 'native';
-const NATIVE_SCHEME = 'certamenreader://auth-callback';
+const NATIVE_SCHEME = 'sciencebowlreader://auth-callback';
 const CODE_TTL_MS = 2 * 60 * 1000;
 const nativeCodes = new Map();
 

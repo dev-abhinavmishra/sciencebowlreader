@@ -40,7 +40,7 @@ const roomName = decodeURIComponent(
     : ''
 );
 document.getElementById('room-title').textContent = roomName.replaceAll('-', ' ') || 'Team Room';
-document.title = `${roomName.replaceAll('-', ' ') || 'Team Room'} — Certamen Reader`;
+document.title = `${roomName.replaceAll('-', ' ') || 'Team Room'} — Science Bowl Reader`;
 
 const accountUsername = await account.getUsername();
 if (!accountUsername) {

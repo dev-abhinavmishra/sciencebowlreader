@@ -48,7 +48,7 @@ const CANON = ['Mythology', 'Roman History', 'Latin Literature', 'Language', 'Cu
 
 function loadMongoUri () {
   if (process.env.MONGO_URI) return process.env.MONGO_URI;
-  const envPath = resolve(__dirname, '../../.env'); // certamenreader/.env
+  const envPath = resolve(__dirname, '../../.env'); // sciencebowlreader/.env
   if (existsSync(envPath)) {
     for (const line of readFileSync(envPath, 'utf8').split('\n')) {
       const m = line.match(/^\s*MONGO_URI\s*=\s*(.+)\s*$/);
@@ -104,7 +104,7 @@ const PATCH_SCHEMA = {
   }
 };
 
-const SYSTEM = `You are correcting reported errors in PUBLISHED Latin Certamen (Classics
+const SYSTEM = `You are correcting reported errors in PUBLISHED Latin Science Bowl (Classics
 quiz-bowl) questions. These are authoritative tournament questions — change as
 little as possible and never rewrite a question that is actually fine.
 
@@ -246,7 +246,7 @@ function isAutoApply (p) {
 async function prepare () {
   const client = new MongoClient(MONGO_URI);
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const reportsCol = db.collection('questionReports');
   const tossups = db.collection('tossups');
   const bonuses = db.collection('bonuses');
@@ -375,7 +375,7 @@ async function apply (patchesPath, write, includeReview) {
 
   const client = new MongoClient(MONGO_URI);
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const tossups = db.collection('tossups');
   const reportsCol = db.collection('questionReports');
   const questionFixes = db.collection('questionFixes');

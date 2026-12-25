@@ -15,7 +15,7 @@ import crypto from 'crypto';
 
 const { sign, verify } = jsonwebtoken;
 
-const baseURL = process.env.BASE_URL ?? (process.env.NODE_ENV === 'production' ? 'https://www.certamenreader.org' : 'http://localhost:3000');
+const baseURL = process.env.BASE_URL ?? (process.env.NODE_ENV === 'production' ? 'https://www.sciencebowlreader.org' : 'http://localhost:3000');
 const secret = process.env.SECRET ? process.env.SECRET : 'secret';
 
 /**

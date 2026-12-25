@@ -1,5 +1,5 @@
 /**
- * Certamen nightly report reviewer (Cloud Run Job)
+ * Science Bowl nightly report reviewer (Cloud Run Job)
  *
  * Once a night (triggered by Cloud Scheduler) this job:
  *   1. Pulls question reports that haven't been AI-reviewed yet
@@ -8,7 +8,7 @@
  *      actual question + answer text, not just an ID.
  *   3. Asks Vertex AI Gemini, per report: is this a real bug? how severe?
  *      what's the root cause, and what's the concrete fix?
- *   4. Sends a single digest DM to the admin via certamen-bot's /notify
+ *   4. Sends a single digest DM to the admin via sciencebowl-bot's /notify
  *      endpoint.
  *   5. Stamps each report with `aiReviewedAt` + the AI's findings so it's
  *      never reviewed or re-sent again.
@@ -17,13 +17,13 @@
  *   - MongoDB: MONGO_URI (Secret Manager).
  *   - Vertex AI: Application Default Credentials = the Cloud Run job's service
  *     account (needs roles/aiplatform.user). No API key.
- *   - certamen-bot: shared BOT_SECRET in the X-Bot-Secret header.
+ *   - sciencebowl-bot: shared BOT_SECRET in the X-Bot-Secret header.
  *
  * Required env:
  *   MONGO_URI           Mongo connection string.
  *   BOT_NOTIFY_URL      Full URL of the bot's notify endpoint, e.g.
- *                       https://certamen-bot-xxxx-uc.a.run.app/notify
- *   BOT_SECRET          Shared secret matching the bot + certamenreader.
+ *                       https://sciencebowl-bot-xxxx-uc.a.run.app/notify
+ *   BOT_SECRET          Shared secret matching the bot + sciencebowlreader.
  *
  * Optional env:
  *   ADMIN_DISCORD_ID    Discord user ID to DM. If unset, falls back to the
@@ -31,7 +31,7 @@
  *   GEMINI_MODEL        Default 'gemini-2.5-flash'.
  *   VERTEX_LOCATION     Default 'us-central1'.
  *   GOOGLE_CLOUD_PROJECT / GCLOUD_PROJECT  Vertex project (auto-set on Cloud Run).
- *   SITE_URL            Default 'https://www.certamenreader.org' (for links).
+ *   SITE_URL            Default 'https://www.sciencebowlreader.org' (for links).
  *   MAX_REPORTS         Max reports to review per run (default 40).
  *   BATCH_SIZE          Reports per Gemini call (default 12).
  *   DRY_RUN             'true' → review + print, but don't DM or mark reviewed.
@@ -49,7 +49,7 @@ const ADMIN_DISCORD_ID = process.env.ADMIN_DISCORD_ID;
 const GEMINI_MODEL = process.env.GEMINI_MODEL ?? 'gemini-2.5-flash';
 const VERTEX_LOCATION = process.env.VERTEX_LOCATION ?? 'us-central1';
 const PROJECT = process.env.GOOGLE_CLOUD_PROJECT ?? process.env.GCLOUD_PROJECT ?? process.env.GCP_PROJECT;
-const SITE_URL = (process.env.SITE_URL ?? 'https://www.certamenreader.org').replace(/\/$/, '');
+const SITE_URL = (process.env.SITE_URL ?? 'https://www.sciencebowlreader.org').replace(/\/$/, '');
 const MAX_REPORTS = parseInt(process.env.MAX_REPORTS ?? '40', 10);
 const BATCH_SIZE = parseInt(process.env.BATCH_SIZE ?? '12', 10);
 const DRY_RUN = process.env.DRY_RUN === 'true';
@@ -112,8 +112,8 @@ const RESPONSE_SCHEMA = {
   }
 };
 
-const SYSTEM_PREAMBLE = `You are a quality-control assistant for Certamen Reader, a website of
-Latin/Classics quiz-bowl ("certamen") questions. Volunteers report questions
+const SYSTEM_PREAMBLE = `You are a quality-control assistant for Science Bowl Reader, a website of
+U.S. DOE National Science Bowl toss-up and bonus questions. Volunteers report questions
 they think have problems. For each reported question you are given the question
 text, the correct answer(s), the user's report reason, and their free-text note.
 
@@ -222,7 +222,7 @@ function buildDigest (reviewed) {
   const date = new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium' });
 
   const header =
-    `🐛 **Certamen nightly report review — ${date}**\n` +
+    `🐛 **Science Bowl nightly report review — ${date}**\n` +
     `Reviewed **${reviewed.length}** new report(s); ` +
     `**${realBugs.length}** look like real issues.\n` +
     `(Open the admin reports tab: ${SITE_URL}/admin/category-reports.html )`;
@@ -285,11 +285,11 @@ async function main () {
   console.log('Connected to MongoDB');
 
   try {
-    const certamen = client.db('certamenreader');
+    const scienceBowl = client.db('sciencebowlreader');
     const account = client.db('account-info');
-    const questionReports = certamen.collection('questionReports');
-    const tossups = certamen.collection('tossups');
-    const bonuses = certamen.collection('bonuses');
+    const questionReports = scienceBowl.collection('questionReports');
+    const tossups = scienceBowl.collection('tossups');
+    const bonuses = scienceBowl.collection('bonuses');
 
     // 1. Pull unreviewed reports.
     const rows = await questionReports

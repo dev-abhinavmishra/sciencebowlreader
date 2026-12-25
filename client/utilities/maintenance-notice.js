@@ -31,7 +31,7 @@ function showNotice (at) {
             <button class="btn-close" data-bs-dismiss="modal" type="button" aria-label="Close"></button>
           </div>
           <div class="modal-body">
-            <p class="ed-modal-lede mb-0">There will be site maintenance ${when}. Certamen Reader will be down for a few minutes, so finish up what you're doing; anything after that point may not be saved.</p>
+            <p class="ed-modal-lede mb-0">There will be site maintenance ${when}. Science Bowl Reader will be down for a few minutes, so finish up what you're doing; anything after that point may not be saved.</p>
           </div>
           <div class="modal-footer">
             <button class="btn btn-primary" data-bs-dismiss="modal" type="button">Got it</button>

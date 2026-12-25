@@ -372,7 +372,7 @@ function renderHeader () {
   const n = s.questionNumber || 0;
   const of = s.round?.questionCount;
   el.hdrQuestion.textContent = n ? (of ? `${n} of ${of}` : String(n)) : '–';
-  document.title = `${s.round?.name || 'Tournament room'}${s.roomNumber ? `, room ${s.roomNumber}` : ''} - Certamen Reader`;
+  document.title = `${s.round?.name || 'Tournament room'}${s.roomNumber ? `, room ${s.roomNumber}` : ''} - Science Bowl Reader`;
 
   const y = you();
   const spectator = !seated();

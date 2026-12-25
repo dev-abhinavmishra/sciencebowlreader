@@ -59,7 +59,7 @@ function show (view) {
     }
     window.requestAnimationFrame(() => syncAuthThumb(false));
     alertBox($('auth-alert'));
-    document.title = `${view === 'signup' ? 'Create account' : 'Log in'} · Certamen Reader`;
+    document.title = `${view === 'signup' ? 'Create account' : 'Log in'} · Science Bowl Reader`;
   }
   const first = document.querySelector(`#${view === 'login' ? 'login-form' : view === 'signup' ? 'signup-form' : view === 'forgot' ? 'forgot-form' : 'auth-sent'} input:not([tabindex="-1"])`);
   first?.focus();

@@ -16,8 +16,8 @@ const uri = process.env.MONGO_URI;
 const client = new MongoClient(uri);
 
 // Path to the parser output files
-const TOSSUPS_JSON = resolve(__dirname, '../../certamenquestionparser/dist/tossups.json');
-const SETS_JSON = resolve(__dirname, '../../certamenquestionparser/set.json');
+const TOSSUPS_JSON = resolve(__dirname, '../../sciencebowlquestionparser/dist/tossups.json');
+const SETS_JSON = resolve(__dirname, '../../sciencebowlquestionparser/set.json');
 
 function cleanPacketName (name) {
   // Strip anything after a newline — parser sometimes appends junk text
@@ -28,7 +28,7 @@ async function migrate () {
   await client.connect();
   console.log('Connected to MongoDB');
 
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const setsCol = db.collection('sets');
   const packetsCol = db.collection('packets');
   const tossupsCol = db.collection('tossups');

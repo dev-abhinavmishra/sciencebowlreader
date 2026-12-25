@@ -16,8 +16,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const uri = process.env.MONGO_URI;
 const client = new MongoClient(uri);
 
-const TXT_DIR = resolve(__dirname, '../../certamenquestionparser/txt');
-const SETS_JSON = resolve(__dirname, '../../certamenquestionparser/set.json');
+const TXT_DIR = resolve(__dirname, '../../sciencebowlquestionparser/txt');
+const SETS_JSON = resolve(__dirname, '../../sciencebowlquestionparser/set.json');
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -79,7 +79,7 @@ async function main () {
   await client.connect();
   console.log('Connected to MongoDB\n');
 
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const setsCol = db.collection('sets');
   const packetsCol = db.collection('packets');
   const tossupsCol = db.collection('tossups');

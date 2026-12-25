@@ -3,7 +3,7 @@ import {
   weightedTopSum, activityBonus, PP_TOP_N, PP_WEIGHT_DECAY
 } from '../../lib/performance-points.js';
 import { isHidden } from '../../lib/player-bans.js';
-import getSetList from '../certamenreader/get-set-list.js';
+import getSetList from '../sciencebowlreader/get-set-list.js';
 
 /**
  * Public profile: identity + osu-style weighted PP totals + best buzzes.

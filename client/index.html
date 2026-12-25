@@ -2,18 +2,19 @@
 <html lang="en">
 
 <head>
-    <title>Certamen Reader</title>
+    <title>Science Bowl Reader</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A text-based certamen question reader — play on your own or join a multiplayer room.">
+    <meta name="description" content="A text-based science bowl question reader — play on your own or join a multiplayer room.">
 
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/apple-touch-icon-precomposed.png" rel="apple-touch-icon-precomposed">
+    <link type="image/svg+xml" href="/science-bowl-mark.svg" rel="icon">
     <link type="image/x-icon" href="/favicon.ico" rel="icon">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,500&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
     <!-- Load only the active theme's stylesheet. light.css and dark.css are
          ~348 KB each and near-identical, so linking both doubled the CSS
          payload to render one of them. Written with document.write so the link is
@@ -33,8 +34,8 @@
     <nav class="navbar navbar-dark navbar-expand-xl bg-custom" id="navbar" style="z-index: 10">
         <div class="container-fluid">
             <a class="navbar-brand brand-editorial ms-1 py-0" id="logo" href="/">
-                <span class="brand-mark"><img src="/buzzer-icon.png" alt="" width="16" height="29" decoding="async"></span>
-                <span class="brand-word">Certamen<b>Reader</b></span>
+                <span class="brand-mark"><img src="/science-bowl-mark.svg" alt="" width="26" height="26" decoding="async"></span>
+                <span class="brand-word">Science Bowl<b>Reader</b></span>
             </a>
             <button class="navbar-toggler" data-bs-target="#navbarSupportedContent" data-bs-toggle="collapse" type="button"
                 aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,12 +83,16 @@
     <main id="main-content" class="land">
         <section class="land-hero">
             <div class="land-copy">
+                <span class="land-badge"><span class="land-badge-dot" aria-hidden="true"></span>Built on the U.S. DOE National Science Bowl rules</span>
                 <h1 class="land-title">
-                    Practice Certamen<br>
-                    <em>Learn more</em><br>
-                    Have fun!
+                    Practice Science Bowl.<br>
+                    <em>Read, buzz, score.</em>
                 </h1>
-
+                <p class="land-lede">
+                    Toss-ups worth 4 points, bonuses worth 10, a 5-second lockout and a 20-second bonus clock.
+                    Science Bowl Reader streams each question at moderator pace, reads it aloud with voice mode,
+                    checks your answers, and keeps score like a real match.
+                </p>
 
                 <!-- This page is only shown to signed-out visitors. Singleplayer is
                      open to them with 10 sample questions (server/guest-access.js);
@@ -98,12 +103,12 @@
                     </a>
                     <a class="land-btn land-btn-ghost" href="/user/login">Sign up / Log in</a>
                 </div>
-                <p class="land-cta-note">Create an account for the full site.</p>
+                <p class="land-cta-note">Try 10 sample questions without an account. Sign up for the full set library, bonuses and stats.</p>
 
                 <dl class="land-stats" id="land-stats">
                     <div class="land-stat" id="land-stat-questions">
-                        <dd class="land-stat-v" id="land-questions">5 areas</dd>
-                        <dt class="land-stat-l" id="land-questions-label">Myth · Hist · Lit · Lang · Cult</dt>
+                        <dd class="land-stat-v" id="land-questions">6 areas</dd>
+                        <dt class="land-stat-l" id="land-questions-label">Life · Physical · Earth &amp; Space · Energy · Math · Mixed</dt>
                     </div>
                     <div class="land-stat" id="land-stat-players">
                         <dd class="land-stat-v" id="land-players">Solo &amp; 4v4</dd>
@@ -119,8 +124,8 @@
             <!-- Live interactive preview of the streaming reader. -->
             <aside class="land-demo" aria-label="Interactive streaming question preview">
                 <div class="land-demo-hdr">
-                    <span class="land-demo-cat">Mythology</span>
-                    <span class="land-demo-meta">2024 NJCL · Round 3 · Q7</span>
+                    <span class="land-demo-cat">Physical Science</span>
+                    <span class="land-demo-meta">Sample · Toss-up · Computation</span>
                     <span class="land-demo-wpm">▶ 340 wpm</span>
                 </div>
                 <div class="land-demo-body">
@@ -133,7 +138,7 @@
                 </div>
                 <div class="land-demo-foot">
                     <div class="land-demo-celrow">
-                        <span class="land-demo-cel">Celerity</span>
+                        <span class="land-demo-cel">Question read</span>
                         <span class="land-demo-read"><span id="land-demo-pct">0</span>% read</span>
                     </div>
                     <div class="land-demo-bar"><span id="land-demo-fill"></span></div>
@@ -142,12 +147,56 @@
             </aside>
         </section>
 
-        <section class="land-testimonials" aria-labelledby="land-testimonials-title">
-            <span class="ed-eyebrow" id="land-testimonials-title">Testimonials</span>
-            <figure class="land-quote">
-                <blockquote>“This website changed my life.”</blockquote>
-                <figcaption>— William Zhao, 2025 NJCL Certamen Champion and MVP</figcaption>
-            </figure>
+        <section class="land-areas" aria-labelledby="land-areas-title">
+            <div class="land-areas-head">
+                <h2 id="land-areas-title">Six subject areas, one practice room</h2>
+                <p>Filter by area, or take the mixed set the way a match hands it to you.</p>
+            </div>
+            <div class="land-area-grid">
+                <article class="land-area-card" data-cat="Life Science">
+                    <span class="land-area-tag">Biology</span>
+                    <h3>Life Science</h3>
+                    <p>Cells, genetics, human anatomy, ecology, evolution and the diversity of living things.</p>
+                </article>
+                <article class="land-area-card" data-cat="Physical Science">
+                    <span class="land-area-tag">Chemistry &amp; Physics</span>
+                    <h3>Physical Science</h3>
+                    <p>Atoms and bonding, reactions and stoichiometry, forces, waves, electricity and optics.</p>
+                </article>
+                <article class="land-area-card" data-cat="Earth and Space Science">
+                    <span class="land-area-tag">Earth &amp; Sky</span>
+                    <h3>Earth and Space Science</h3>
+                    <p>Plate tectonics, rocks and weather, oceans, planets, stars and the history of the universe.</p>
+                </article>
+                <article class="land-area-card" data-cat="Energy">
+                    <span class="land-area-tag">DOE focus</span>
+                    <h3>Energy</h3>
+                    <p>Energy sources and conversion, electricity generation, efficiency, storage and the grid.</p>
+                </article>
+                <article class="land-area-card" data-cat="Mathematics">
+                    <span class="land-area-tag">Computation</span>
+                    <h3>Mathematics</h3>
+                    <p>Algebra, geometry, number theory and quick computation, with numeric answer checking.</p>
+                </article>
+                <article class="land-area-card" data-cat="Mixed">
+                    <span class="land-area-tag">General</span>
+                    <h3>Mixed set</h3>
+                    <p>Cross-area questions and general science, plus full packets in the order they were written.</p>
+                </article>
+            </div>
+
+            <div class="land-rules" aria-label="Science Bowl scoring and timing">
+                <div class="land-rule"><b>+4</b><span>Correct toss-up. An interrupted correct answer earns the bonus too.</span></div>
+                <div class="land-rule"><b>+10</b><span>Correct bonus. A wrong bonus scores 0 and never passes to the other team.</span></div>
+                <div class="land-rule"><b>5 s / 2 s</b><span>Lockout after the question is read, then the answer window after a buzz.</span></div>
+                <div class="land-rule"><b>20 s</b><span>Bonus clock, with the timekeeper calling “5 SECONDS” after 15 seconds.</span></div>
+            </div>
+
+            <nav class="land-links" aria-label="Learn more">
+                <a href="/about">About Science Bowl Reader</a>
+                <a href="/about/faq">Rules and FAQ</a>
+                <a href="/about/privacy">Privacy policy</a>
+            </nav>
         </section>
     </main>
 

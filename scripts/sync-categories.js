@@ -15,7 +15,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const TOSSUPS_JSON = resolve(__dirname, '../../certamenquestionparser/tossups.json');
+const TOSSUPS_JSON = resolve(__dirname, '../../sciencebowlquestionparser/tossups.json');
 
 const uri = process.env.MONGO_URI;
 const APPLY = process.argv.includes('--apply');
@@ -45,7 +45,7 @@ async function main () {
   await client.connect();
   console.log('Connected to MongoDB');
 
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const tossupsCol = db.collection('tossups');
   const bonusesCol = db.collection('bonuses');
 

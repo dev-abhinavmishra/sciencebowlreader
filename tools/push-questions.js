@@ -5,7 +5,7 @@
 //   node tools/push-questions.js --apply    back up production, then write
 //
 // Reads MONGO_URI (production) and LOCAL_MONGO_URI (default
-// mongodb://127.0.0.1:27017) from .env. Only the certamenreader database is
+// mongodb://127.0.0.1:27017) from .env. Only the sciencebowlreader database is
 // touched; account-info (users, stats, stars, ratings) is never read or written.
 //
 // The local copy came from `npm run db:pull`, so the newest document present
@@ -28,7 +28,7 @@ import fs from 'fs';
 import path from 'path';
 
 const APPLY = process.argv.includes('--apply');
-const DB = 'certamenreader';
+const DB = 'sciencebowlreader';
 const MERGED = ['sets', 'packets', 'tossups', 'bonuses'];
 const APPENDED = ['roundFixes', 'itemFixes', 'questionFixes'];
 const BATCH = 1000;

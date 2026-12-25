@@ -193,7 +193,7 @@ function renderHeader () {
   if (game.maxViolations) {
     el.gateMaxText.textContent = `${game.maxViolations} violation${game.maxViolations === 1 ? '' : 's'} disqualify you from the round.`;
   }
-  if (game.roundName) document.title = `${game.roundName} - Certamen Reader`;
+  if (game.roundName) document.title = `${game.roundName} - Science Bowl Reader`;
 }
 
 function setConnection (state) {

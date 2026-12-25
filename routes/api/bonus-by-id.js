@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import getBonus from '../../database/certamenreader/get-bonus.js';
+import getBonus from '../../database/sciencebowlreader/get-bonus.js';
 import { getVerifiedUsername } from '../../server/authentication.js';
 import { ObjectId } from 'mongodb';
 

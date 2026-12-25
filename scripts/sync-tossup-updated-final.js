@@ -1,5 +1,5 @@
 /**
- * Sync certamenquestionparser/tossup_updated_final.json to MongoDB.
+ * Sync sciencebowlquestionparser/tossup_updated_final.json to MongoDB.
  *
  * Updates standard tossups in place, preserving set/packet/number fields so
  * bonus lookup by (set.name, packet.number, tossupNumber) remains intact.
@@ -15,7 +15,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const TOSSUPS_JSON = resolve(__dirname, '../../certamenquestionparser/tossup_updated_final.json');
+const TOSSUPS_JSON = resolve(__dirname, '../../sciencebowlquestionparser/tossup_updated_final.json');
 const APPLY = process.argv.includes('--apply');
 
 const uri = process.env.MONGO_URI;
@@ -45,7 +45,7 @@ async function main () {
   await client.connect();
   console.log('Connected to MongoDB');
 
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const tossupsCol = db.collection('tossups');
   const bonusesCol = db.collection('bonuses');
 

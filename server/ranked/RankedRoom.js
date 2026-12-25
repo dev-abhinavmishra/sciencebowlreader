@@ -1,5 +1,5 @@
 import TossupRoom from '../multiplayer/TossupRoom.js';
-import getRandomTossups from '../../database/certamenreader/get-random-tossups.js';
+import getRandomTossups from '../../database/sciencebowlreader/get-random-tossups.js';
 import { recordRankedResult } from '../../database/account-info/ranked.js';
 import {
   getRankedMode,

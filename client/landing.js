@@ -3,12 +3,10 @@ import { setReveal } from './utilities/motion.js';
 // Signed-out landing page: the streaming reader demo, and the stat strip.
 
 const DEMO_TEXT =
-  'This god was born after his mother Semele was destroyed by the sight of ' +
-  'Zeus in his full glory, and was subsequently sewn into his father\'s thigh ' +
-  'until ready to be born. His attendants the maenads tore Pentheus to pieces ' +
-  'at his urging. The satyr Silenus served as his tutor. For 10 points, name ' +
-  'this Greek god of wine and theater.';
-const DEMO_ANSWER = 'Dionysus';
+  'A sample of an ideal gas occupies 2.0 liters at 300 kelvin. The pressure is ' +
+  'held constant while the temperature is raised to 600 kelvin. For 4 points, ' +
+  'what is the new volume of the gas, in liters?';
+const DEMO_ANSWER = '4.0 liters';
 
 // Matches the 340 wpm shown in the card header.
 const WPM = 340;
@@ -81,10 +79,9 @@ if (textEl && pctEl && fillEl) {
       stop();
       buzzed = true;
       const pctRead = Math.round((currentWordIndex / words.length) * 100);
-      const cel = Math.max(0, 100 - pctRead);
       if (caretEl) caretEl.style.visibility = 'hidden';
       if (answerEl) {
-        answerEl.innerHTML = `<strong>Buzzed at ${cel}% celerity</strong> · Answer: <em>${DEMO_ANSWER}</em>`;
+        answerEl.innerHTML = `<strong>Buzzed with ${Math.max(0, 100 - pctRead)}% left</strong> · Answer: <em>${DEMO_ANSWER}</em>`;
       }
       if (answerWrap) setReveal(answerWrap, true);
       buzzBtn.textContent = 'Replay demo';

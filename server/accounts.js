@@ -86,9 +86,9 @@ async function sendVerification (user, token) {
   const link = `${baseURL}/auth/email/verify?token=${encodeURIComponent(token)}`;
   await sendEmail({
     to: user.email,
-    subject: 'Verify your Certamen Reader account',
-    text: `Hi ${user.username},\n\nConfirm your email to finish creating your Certamen Reader account:\n${link}\n\nThe link works for 48 hours. If you didn't sign up, ignore this email.`,
-    html: `<p>Hi ${escapeHtml(user.username)},</p><p>Confirm your email to finish creating your Certamen Reader account:</p><p><a href="${link}">Verify my email</a></p><p>The link works for 48 hours. If you didn't sign up, ignore this email.</p>`
+    subject: 'Verify your Science Bowl Reader account',
+    text: `Hi ${user.username},\n\nConfirm your email to finish creating your Science Bowl Reader account:\n${link}\n\nThe link works for 48 hours. If you didn't sign up, ignore this email.`,
+    html: `<p>Hi ${escapeHtml(user.username)},</p><p>Confirm your email to finish creating your Science Bowl Reader account:</p><p><a href="${link}">Verify my email</a></p><p>The link works for 48 hours. If you didn't sign up, ignore this email.</p>`
   });
 }
 
@@ -189,7 +189,7 @@ export async function startPasswordReset (email) {
   const link = `${baseURL}/user/reset-password?token=${encodeURIComponent(token)}`;
   await sendEmail({
     to: user.email,
-    subject: 'Reset your Certamen Reader password',
+    subject: 'Reset your Science Bowl Reader password',
     text: `Hi ${user.username},\n\nSet a new password here:\n${link}\n\nThe link works for 1 hour. If you didn't ask for this, ignore this email.`,
     html: `<p>Hi ${escapeHtml(user.username)},</p><p><a href="${link}">Set a new password</a></p><p>The link works for 1 hour. If you didn't ask for this, ignore this email.</p>`
   });

@@ -80,7 +80,7 @@ async function loadProfile () {
         <header class="c-page-head">
           <span class="c-page-head__eyebrow">Player profile</span>
           <h1>Player not found</h1>
-          <p>No player named <em>${escapeHtml(slug)}</em> exists on CertamenReader.</p>
+          <p>No player named <em>${escapeHtml(slug)}</em> exists on ScienceBowlReader.</p>
         </header>
         <a class="btn btn-sm btn-outline-secondary" href="/leaderboards">← Back to leaderboards</a>
       `;
@@ -91,7 +91,7 @@ async function loadProfile () {
 
     const { user, stats, topBuzzes = [] } = await resp.json();
     const display = user.username;
-    document.title = `${display} — Profile — Certamen Reader`;
+    document.title = `${display} — Profile — Science Bowl Reader`;
     const joined = user.joined
       ? new Date(user.joined).toLocaleDateString(undefined, { year: 'numeric', month: 'short' })
       : '';

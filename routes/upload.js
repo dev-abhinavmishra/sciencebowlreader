@@ -1,8 +1,8 @@
 import { checkToken } from '../server/authentication.js';
 import { parseQuestionText } from '../server/parser.js';
 import { safeHTML, plainText } from '../server/safe-html.js';
-import { certamenreader } from '../database/databases.js';
-import { tossups as tossupsCollection, bonuses as bonusesCollection, sets as setsCollection, packets as packetsCollection } from '../database/certamenreader/collections.js';
+import { sciencebowlreader } from '../database/databases.js';
+import { tossups as tossupsCollection, bonuses as bonusesCollection, sets as setsCollection, packets as packetsCollection } from '../database/sciencebowlreader/collections.js';
 import { users } from '../database/account-info/collections.js';
 
 import { Router } from 'express';
@@ -12,7 +12,7 @@ import mammoth from 'mammoth';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 const router = Router();
-const uploads = certamenreader.collection('uploads');
+const uploads = sciencebowlreader.collection('uploads');
 
 // Configure multer: store in memory, limit 10MB
 const upload = multer({
@@ -180,7 +180,7 @@ router.post('/api/upload', uploadLimit, upload.single('file'), async (req, res) 
 
     if (tossups.length === 0) {
       return res.status(400).json({
-        error: 'No questions could be parsed from this file. The file may not follow the expected certamen question format.',
+        error: 'No questions could be parsed from this file. The file may not follow the expected science bowl question format.',
         extractedTextPreview: text.substring(0, 500)
       });
     }

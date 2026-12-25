@@ -2,18 +2,18 @@
 <html lang="en">
 
 <head>
-    <title>Singleplayer — Certamen Reader</title>
+    <title>Singleplayer — Science Bowl Reader</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A certamen packet reader to read tossups to yourself, or hear them aloud with voice mode.">
+    <meta name="description" content="A Science Bowl question reader to read toss-ups and bonuses to yourself, or hear them aloud with voice mode.">
 
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/apple-touch-icon-precomposed.png" rel="apple-touch-icon-precomposed">
-    <link type="image/x-icon" href="/favicon.ico" rel="icon">
+    <link type="image/svg+xml" href="/science-bowl-mark.svg" rel="icon">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,500&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
     <!-- Load only the active theme's stylesheet. light.css and dark.css are
          ~348 KB each and near-identical, so linking both doubled the CSS
          payload to render one of them. Written with document.write so the link is
@@ -33,7 +33,7 @@
     <nav class="navbar navbar-dark navbar-expand-xl bg-custom" id="navbar" style="z-index: 10">
         <div class="container-fluid">
             <a class="navbar-brand brand-editorial ms-1 py-0" id="logo" href="/">
-                <span class="brand-mark"><img src="/buzzer-icon.png" alt="" width="16" height="29" decoding="async"></span><span class="brand-word">Certamen<b>Reader</b></span>
+                <span class="brand-mark"><img src="/science-bowl-mark.svg" alt="" width="26" height="26" decoding="async"></span><span class="brand-word">Science Bowl <b>Reader</b></span>
             </a>
             <button class="navbar-toggler" data-bs-target="#navbarSupportedContent" data-bs-toggle="collapse" type="button"
                 aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -155,11 +155,12 @@
                     <div class="m-reveal sb-sec-body" id="sb-body-categories" data-open="true">
                         <div class="m-reveal__inner">
                             <div class="cat-grid" id="category-chips">
-                                <button type="button" class="cat-chip" data-cat="Mythology" data-checkbox-id="Mythology">Mythology</button>
-                                <button type="button" class="cat-chip" data-cat="Roman History" data-checkbox-id="roman-history">Roman History</button>
-                                <button type="button" class="cat-chip" data-cat="Latin Literature" data-checkbox-id="latin-literature">Latin Literature</button>
-                                <button type="button" class="cat-chip" data-cat="Language" data-checkbox-id="language">Language</button>
-                                <button type="button" class="cat-chip" data-cat="Culture" data-checkbox-id="culture">Culture</button>
+                                <button type="button" class="cat-chip" data-cat="Life Science" data-checkbox-id="life-science">Life Science</button>
+                                <button type="button" class="cat-chip" data-cat="Physical Science" data-checkbox-id="physical-science">Physical Science</button>
+                                <button type="button" class="cat-chip" data-cat="Earth and Space Science" data-checkbox-id="earth-space">Earth &amp; Space</button>
+                                <button type="button" class="cat-chip" data-cat="Energy" data-checkbox-id="energy">Energy</button>
+                                <button type="button" class="cat-chip" data-cat="Mathematics" data-checkbox-id="mathematics">Mathematics</button>
+                                <button type="button" class="cat-chip" data-cat="Mixed" data-checkbox-id="mixed">Mixed set</button>
                             </div>
                             <div class="d-flex gap-2 mt-1 sb-actions">
                                 <span style="flex:1"></span>
@@ -176,10 +177,10 @@
                     <div class="m-reveal sb-sec-body" id="sb-body-settings" data-open="true">
                         <div class="m-reveal__inner">
                             <div class="toggles">
-                                <label class="toggle-row"><span>Tossup timer</span>
+                                <label class="toggle-row"><span>Science Bowl timers</span>
                                     <input type="checkbox" id="toggle-tossup-timer"><span class="toggle-switch"></span>
                                 </label>
-                                <label class="toggle-row"><span>Standard formats only</span>
+                                <label class="toggle-row"><span>Standard format only</span>
                                     <input type="checkbox" id="toggle-standard-only"><span class="toggle-switch"></span>
                                 </label>
                                 <label class="toggle-row" data-on="true"><span>Show question history</span>
@@ -188,16 +189,38 @@
                                 <label class="toggle-row" data-on="true"><span>Type to answer</span>
                                     <input type="checkbox" id="type-to-answer" checked><span class="toggle-switch"></span>
                                 </label>
-                                <label class="toggle-row"><span>Allow rebuzzes</span>
+                                <label class="toggle-row"><span>Allow rebuzzes (practice)</span>
                                     <input type="checkbox" id="toggle-rebuzz"><span class="toggle-switch"></span>
                                 </label>
-                                <label class="toggle-row" data-on="true"><span>Read boni after tossups</span>
+                                <label class="toggle-row" data-on="true"><span>Read bonuses after toss-ups</span>
                                     <input type="checkbox" id="toggle-read-boni" checked><span class="toggle-switch"></span>
                                 </label>
-                                <label class="toggle-row"><span>Read boni on drops</span>
+                                <label class="toggle-row"><span>Read bonuses on misses (practice)</span>
                                     <input type="checkbox" id="toggle-boni-on-drop"><span class="toggle-switch"></span>
                                 </label>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sb-sec" data-section="timers">
+                    <div class="sb-sec-hdr"><button type="button" class="sb-sec-toggle" aria-expanded="true" aria-controls="sb-body-timers">Timers</button>
+                        <a class="link" href="/settings">More</a>
+                    </div>
+                    <div class="m-reveal sb-sec-body" id="sb-body-timers" data-open="true">
+                        <div class="m-reveal__inner">
+                            <div class="timer-settings">
+                                <label class="timer-field" for="timer-lockout"><span>Lockout</span>
+                                    <span class="timer-field__input"><input id="timer-lockout" type="number" min="1" max="30" step="1" inputmode="numeric"><span>s</span></span>
+                                </label>
+                                <label class="timer-field" for="timer-answer"><span>Answer window</span>
+                                    <span class="timer-field__input"><input id="timer-answer" type="number" min="1" max="30" step="1" inputmode="numeric"><span>s</span></span>
+                                </label>
+                                <label class="timer-field" for="timer-bonus"><span>Bonus</span>
+                                    <span class="timer-field__input"><input id="timer-bonus" type="number" min="5" max="120" step="1" inputmode="numeric"><span>s</span></span>
+                                </label>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary mt-2 w-100" id="timer-reset">Reset to official times (5 / 2 / 20 s)</button>
                         </div>
                     </div>
                 </div>
@@ -262,23 +285,27 @@
                     <span id="tossup-num-hdr" hidden></span>
                 </div>
                 <div class="reader-hdr-right">
-                    <div class="timer sp-hdr-timer d-none" id="tossup-timer" aria-live="off">
-                        <span class="face">5</span><span class="fraction">.0</span>
+                    <div class="timer sp-hdr-timer d-none" id="tossup-timer" role="timer" aria-live="off">
+                        <span class="timer-label" id="timer-label">Lockout</span>
+                        <span class="timer-digits"><span class="face">5</span><span class="fraction">.0</span><span class="timer-unit">s</span></span>
                     </div>
+                    <span class="level-badge d-none" id="question-type"></span>
                     <span class="cat-chip question-cat-badge d-none" id="question-category"></span>
                     <span class="level-badge d-none" id="question-level"></span>
                 </div>
             </div>
 
-            <div class="statline-grid" id="statline">0/0 with 0 tossups seen (0 pts, celerity: 0)</div>
+            <div class="statline-grid" id="statline">You 0 · Opponent 0 · 0/0 toss-ups · 0/0 bonuses</div>
 
             <div class="celerity" id="celerity-meter">
-                <span class="label">Celerity</span>
+                <span class="label">Question read</span>
                 <div class="celerity-track">
                     <div class="celerity-fill sp-celerity-fill" id="celerity-fill" style="transform: scaleX(0)"></div>
                 </div>
                 <span class="value" id="celerity-value">1.00</span>
             </div>
+
+            <div class="set-context" id="set-context" hidden></div>
 
             <div class="sp-question-stage" id="question-stage">
                 <div class="tossup" id="question"></div>
@@ -315,7 +342,13 @@
                                 <span class="ornament"></span>Bonus
                                 <span id="bonus-progress" class="text-muted small" style="font-family: var(--font-mono); font-weight: 400; font-size: 0.72rem;"></span>
                             </div>
-                            <div class="bonus-parts" id="bonus-parts"></div>
+                            <div class="bonus-hdr-right">
+                                <div class="timer bonus-timer d-none" id="bonus-timer" role="timer" aria-live="off">
+                                    <span class="timer-label">Bonus</span>
+                                    <span class="timer-digits"><span class="face">20</span><span class="timer-unit">s</span></span>
+                                </div>
+                                <div class="bonus-parts" id="bonus-parts"></div>
+                            </div>
                         </div>
                         <div class="bonus-body" id="bonus-body">
                             <div id="bonus-question" class="mb-2"></div>
@@ -354,6 +387,7 @@
                         <span class="buzz-morph__prompt-badge">Prompt</span>
                         <span id="answer-prompt-text"></span>
                     </div>
+                    <div class="buzz-morph__choices" id="buzz-choices" hidden></div>
                     <div class="buzz-morph__form-row">
                         <input class="buzz-morph__input" id="answer-input" type="text" placeholder="Type your answer…" maxlength="256" autocomplete="off" spellcheck="false">
                         <button class="buzz-morph__submit m-pressable" id="answer-submit" type="submit">
@@ -425,22 +459,25 @@
                 </div>
                 <div class="modal-body">
                     <div class="row">
-                        <div class="col-4" id="categories">
-                            <h5 class="text-center">Category</h5>
-                            <input class="btn-check" id="Mythology" data-category="Mythology" type="checkbox" autocomplete="off">
-                            <label class="btn btn-outline-primary w-100 rounded-0 my-1" for="Mythology">Mythology<br></label>
+                        <div class="col-12 col-md-6" id="categories">
+                            <h5 class="text-center">Subject area</h5>
+                            <input class="btn-check" id="life-science" data-category="Life Science" type="checkbox" autocomplete="off">
+                            <label class="btn btn-outline-primary w-100 text-start my-1" for="life-science">Life Science</label>
 
-                            <input class="btn-check" id="roman-history" data-category="Roman History" type="checkbox" autocomplete="off">
-                            <label class="btn btn-outline-success w-100 rounded-0 my-1" for="roman-history">Roman History<br></label>
+                            <input class="btn-check" id="physical-science" data-category="Physical Science" type="checkbox" autocomplete="off">
+                            <label class="btn btn-outline-success w-100 text-start my-1" for="physical-science">Physical Science <span class="text-muted small">(chemistry &amp; physics)</span></label>
 
-                            <input class="btn-check" id="latin-literature" data-category="Latin Literature" type="checkbox" autocomplete="off">
-                            <label class="btn btn-outline-warning w-100 rounded-0 my-1" for="latin-literature">Latin Literature<br></label>
+                            <input class="btn-check" id="earth-space" data-category="Earth and Space Science" type="checkbox" autocomplete="off">
+                            <label class="btn btn-outline-warning w-100 text-start my-1" for="earth-space">Earth and Space Science</label>
 
-                            <input class="btn-check" id="language" data-category="Language" type="checkbox" autocomplete="off">
-                            <label class="btn btn-outline-danger w-100 rounded-0 my-1" for="language">Language<br></label>
+                            <input class="btn-check" id="energy" data-category="Energy" type="checkbox" autocomplete="off">
+                            <label class="btn btn-outline-danger w-100 text-start my-1" for="energy">Energy</label>
 
-                            <input class="btn-check" id="culture" data-category="Culture" type="checkbox" autocomplete="off">
-                            <label class="btn btn-outline-info w-100 rounded-0 my-1" for="culture">Culture<br></label>
+                            <input class="btn-check" id="mathematics" data-category="Mathematics" type="checkbox" autocomplete="off">
+                            <label class="btn btn-outline-info w-100 text-start my-1" for="mathematics">Mathematics</label>
+
+                            <input class="btn-check" id="mixed" data-category="Mixed" type="checkbox" autocomplete="off">
+                            <label class="btn btn-outline-secondary w-100 text-start my-1" for="mixed">Mixed set</label>
                         </div>
                     </div>
                 </div>

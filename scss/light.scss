@@ -25,63 +25,53 @@
 :root {
     color-scheme: light;
 
-    /* Light theme is the violet itself; dark uses its lighter tint. */
-    --accent: #6355d4;
-    --accent-soft: #edeaf5;
-    --accent-glow: rgba(99, 85, 212, 0.16);
+    /* Teal signal on a cool lab-paper ground, with the same deep navy chrome. */
+    --accent: #0f766e;
+    --accent-soft: #dff3f0;
+    --accent-glow: rgba(15, 118, 110, 0.16);
     --accent-ink: #ffffff;
-    --accent-line: #c9c2ec;
+    --accent-line: #9ad4cc;
 
-    --focus-ring: #6355d4;
+    --focus-ring: #0f766e;
 
-    /* Warm paper ground from the Figma palette. Never pure white. */
-    --ed-bg: #f5f2ed;
+    --sb-grid: rgba(15, 118, 110, 0.06);
+    --sb-buzz: #e8552a;
+    --sb-buzz-ink: #ffffff;
+
+    --ed-bg: #f2f7f7;
     --ed-bg-raised: #ffffff;
     --ed-bg-card: #ffffff;
-    --ed-bg-sunken: #ede9e3;
+    --ed-bg-sunken: #e6eff0;
 
-    --ed-border: #dbd7d0;
-    --ed-border-soft: #e8e4dd;
-    --ed-border-strong: #bfbab1;
+    --ed-border: #cfdfe2;
+    --ed-border-soft: #dfeaec;
+    --ed-border-strong: #9fb9be;
 
-    /* --ed-ink is Figma's foreground verbatim. The muted/faint steps are
-       darkened from Figma's #6b6760, which measures 4.41:1 against
-       --ed-bg-sunken — the darkest surface these labels land on, and just
-       under the 4.5:1 AA floor. #5d594f measures 5.4:1 there and 5.9:1 on
-       the page ground. Hue unchanged. AA is the ratio the accessibility
-       laws actually reference (EAA, EN 301 549, Section 508). */
-    --ed-ink: #1a1c24;
-    --ed-ink-dim: #474956;
-    --ed-ink-muted: #5d594f;
-    --ed-ink-faint: #625e55;
+    --ed-ink: #0b2230;
+    --ed-ink-dim: #2c4a59;
+    --ed-ink-muted: #466372;
+    --ed-ink-faint: #4f6c7a;
 
-    --ahead: #a8a49c;
-    --track: #8a8781;
+    --ahead: #9db1ba;
+    --track: #7b969e;
 
-    /* Category hues from the Figma palette, tuned for the light ground.
-       Note these reassign two of the five: history moves green → red,
-       literature gold → green.
+    /* Subject-area hues tuned for AA contrast on the light ground. */
+    --c-life-science: #15803d;
+    --c-physical-science: #1d4ed8;
+    --c-earth-space: #a16207;
+    --c-energy: #c2410c;
+    --c-math: #7e22ce;
+    --c-mixed: #475569;
+    --c-mythology: var(--c-life-science);
+    --c-roman-history: var(--c-physical-science);
+    --c-latin-literature: var(--c-earth-space);
+    --c-language: var(--c-energy);
+    --c-culture: var(--c-math);
 
-       Roman History is crimson rather than Figma's #dc2626, which was
-       byte-identical to the error red below — a Roman History chip and a
-       wrong answer were the same colour. Rose keeps "history is red" while
-       staying distinct from --incorrect and from --c-culture's orange. */
-    --c-mythology: #7c3aed;
-    --c-roman-history: #9f1239;
-    /* Figma's #059669 measures 3.8:1 as chip text and as a filled chip with
-       white ink. Darkened one step to clear AA; hue unchanged. */
-    --c-latin-literature: #047857;
-    --c-language: #0369a1;
-    --c-culture: #c2410c;
-
-    /* Ink for text sitting ON a filled category chip. The light hues are
-       dark enough that white is the readable choice here. */
     --cat-chip-ink: #ffffff;
 
-    /* Figma's light --state-correct is #16a34a, which is 3.1:1 as text on
-       the card ground. One step darker clears AA; hue unchanged. */
     --correct: #15803d;
-    --incorrect: #dc2626;
+    --incorrect: #b91c1c;
     --power: #b45309;
 }
 

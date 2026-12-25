@@ -3,9 +3,9 @@ import { getVerifiedUsername } from '../../server/authentication.js';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 
-// Source Check: answers a question from the certamen textbooks, citing the page
+// Source Check: answers a question from the science bowl textbooks, citing the page
 // each claim comes from. The textbooks and their search index live in a
-// separate Cloud Run service (CertamenSourceRAG, never committed to GitHub);
+// separate Cloud Run service (ScienceBowlSourceRAG, never committed to GitHub);
 // this route only forwards signed-in users' questions to it.
 //
 // SOURCES_API_URL  base URL of that service (local dev defaults to its local port)
@@ -34,8 +34,8 @@ async function identityToken () {
 
 const router = Router();
 
-// Signed-in only: each question costs a model call, and the quotes are from
-// copyrighted books, so anonymous bulk querying isn't allowed.
+// Signed-in only: each question costs a model call, and quoted passages come
+// from copyrighted reference works, so anonymous bulk querying isn't allowed.
 router.use((req, res, next) => {
   req.username = getVerifiedUsername(req.session);
   if (!req.username) {

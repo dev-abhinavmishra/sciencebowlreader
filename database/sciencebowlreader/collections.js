@@ -1,10 +1,10 @@
-import { accountInfo, certamenreader } from '../databases.js';
+import { accountInfo, sciencebowlreader } from '../databases.js';
 
-const sets = certamenreader.collection('sets');
-const packets = certamenreader.collection('packets');
-const tossups = certamenreader.collection('tossups');
-const bonuses = certamenreader.collection('bonuses');
-const questionReports = certamenreader.collection('questionReports');
+const sets = sciencebowlreader.collection('sets');
+const packets = sciencebowlreader.collection('packets');
+const tossups = sciencebowlreader.collection('tossups');
+const bonuses = sciencebowlreader.collection('bonuses');
+const questionReports = sciencebowlreader.collection('questionReports');
 
 const tossupData = accountInfo.collection('tossup-data');
 const bonusData = accountInfo.collection('bonus-data');

@@ -2,18 +2,19 @@
 <html lang="en">
 
 <head>
-    <title>Source Check — Certamen Reader</title>
+    <title>Source Check — Science Bowl Reader</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Check a certamen fact or tossup against the NJCL source books, with every claim cited to a page.">
+    <meta name="description" content="Check a Science Bowl fact or tossup against reference passages, with every claim cited to its source.">
 
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/apple-touch-icon-precomposed.png" rel="apple-touch-icon-precomposed">
+    <link type="image/svg+xml" href="/science-bowl-mark.svg" rel="icon">
     <link type="image/x-icon" href="/favicon.ico" rel="icon">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,500&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
     <!-- Load only the active theme's stylesheet. light.css and dark.css are
          ~348 KB each and near-identical, so linking both doubled the CSS
          payload to render one of them. Written with document.write so the link is
@@ -33,7 +34,7 @@
     <nav class="navbar navbar-dark navbar-expand-xl bg-custom" id="navbar" style="z-index: 10">
         <div class="container-fluid">
             <a class="navbar-brand brand-editorial ms-1 py-0" id="logo" href="/">
-                <span class="brand-mark"><img src="/buzzer-icon.png" alt="" width="373" height="669" decoding="async"></span><span class="brand-word">Certamen<b>Reader</b></span>
+                <span class="brand-mark"><img src="/science-bowl-mark.svg" alt="" width="26" height="26" decoding="async"></span><span class="brand-word">Science Bowl<b>Reader</b></span>
             </a>
             <button class="navbar-toggler" data-bs-target="#navbarSupportedContent" data-bs-toggle="collapse" type="button"
                 aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,8 +90,8 @@
 
         <section class="src-chat c-card c-card--flush" aria-label="Source check conversation">
             <div class="src-thread" id="src-thread" aria-live="polite">
-                <p class="src-empty">This chatbot pulls information from all of the sources listed by NJCL.
-                    <a href="https://docs.google.com/document/d/1fmB0yTtgaL7oMy-7TV8eghDDeOPIc5XjrqngNXg3EB4/edit?tab=t.0" target="_blank" rel="noopener">Take a look at the sources</a>.</p>
+                <p class="src-empty">Source Check searches a reference library for passages that bear on a question and cites what it finds.
+                    <a href="/docs/source-check">How it works</a>.</p>
             </div>
             <form class="src-composer" id="src-form">
                 <label class="visually-hidden" for="src-input">Question</label>

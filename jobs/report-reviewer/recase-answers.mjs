@@ -66,7 +66,7 @@ function copyCase (entry, answer) {
 // ---- Gemini --------------------------------------------------------------------
 
 const usage = { in: 0, out: 0 };
-const PROMPT = `These are answers from certamen (Latin and classics quiz) questions, printed in capital letters.
+const PROMPT = `These are answers from science bowl (Latin and classics quiz) questions, printed in capital letters.
 Rewrite each string with natural capitalization, the way it would appear in an ordinary book:
 - Capitalize the first word and proper nouns (people, gods, places, peoples, titles of works,
   laws like "Lēx Hortēnsia", events like "Battle of Actium"). Other words are lowercase: "Ablative of
@@ -148,7 +148,7 @@ async function run (write) {
   const host = new URL(LOCAL_MONGO.replace(/^mongodb(\+srv)?:/, 'http:')).hostname;
   if (!['127.0.0.1', 'localhost', '::1'].includes(host)) throw new Error(`refusing to write to ${host}: local database only`);
   const client = await MongoClient.connect(LOCAL_MONGO);
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const ai = new GoogleGenAI({ vertexai: true, project: PROJECT, location: 'global', httpOptions: { timeout: 300000 } });
   const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
   try {
@@ -256,7 +256,7 @@ async function run (write) {
 
 async function undo (path, write) {
   const client = await MongoClient.connect(LOCAL_MONGO);
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   try {
     const rows = readFileSync(path, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
     for (const r of rows) {

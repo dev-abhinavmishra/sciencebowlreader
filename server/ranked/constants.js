@@ -9,39 +9,39 @@ const RANKED_TYPING_ANSWER_SECONDS = 12;
 const RANKED_MODES = {
   all: {
     id: 'all',
-    label: 'All Categories',
-    categories: ['Language', 'Latin Literature', 'Culture', 'Roman History', 'Mythology'],
-    distribution: ['Language', 'Latin Literature', 'Culture', 'Roman History', 'Mythology', 'Language', 'Latin Literature', 'Culture', 'Roman History', 'Mythology']
+    label: 'Mixed Set',
+    categories: ['Life Science', 'Physical Science', 'Earth and Space Science', 'Energy', 'Mathematics', 'Mixed'],
+    distribution: ['Life Science', 'Physical Science', 'Earth and Space Science', 'Energy', 'Mathematics', 'Mixed', 'Life Science', 'Physical Science', 'Earth and Space Science', 'Mathematics']
   },
-  language: {
-    id: 'language',
-    label: 'Language',
-    categories: ['Language'],
-    distribution: Array(RANKED_QUESTION_COUNT).fill('Language')
+  life: {
+    id: 'life',
+    label: 'Life Science',
+    categories: ['Life Science'],
+    distribution: Array(RANKED_QUESTION_COUNT).fill('Life Science')
   },
-  literature: {
-    id: 'literature',
-    label: 'Latin Literature',
-    categories: ['Latin Literature'],
-    distribution: Array(RANKED_QUESTION_COUNT).fill('Latin Literature')
+  physical: {
+    id: 'physical',
+    label: 'Physical Science',
+    categories: ['Physical Science'],
+    distribution: Array(RANKED_QUESTION_COUNT).fill('Physical Science')
   },
-  culture: {
-    id: 'culture',
-    label: 'Culture',
-    categories: ['Culture'],
-    distribution: Array(RANKED_QUESTION_COUNT).fill('Culture')
+  earth: {
+    id: 'earth',
+    label: 'Earth and Space Science',
+    categories: ['Earth and Space Science'],
+    distribution: Array(RANKED_QUESTION_COUNT).fill('Earth and Space Science')
   },
-  history: {
-    id: 'history',
-    label: 'Roman History',
-    categories: ['Roman History'],
-    distribution: Array(RANKED_QUESTION_COUNT).fill('Roman History')
+  energy: {
+    id: 'energy',
+    label: 'Energy',
+    categories: ['Energy'],
+    distribution: Array(RANKED_QUESTION_COUNT).fill('Energy')
   },
-  mythology: {
-    id: 'mythology',
-    label: 'Mythology',
-    categories: ['Mythology'],
-    distribution: Array(RANKED_QUESTION_COUNT).fill('Mythology')
+  math: {
+    id: 'math',
+    label: 'Mathematics',
+    categories: ['Mathematics'],
+    distribution: Array(RANKED_QUESTION_COUNT).fill('Mathematics')
   }
 };
 

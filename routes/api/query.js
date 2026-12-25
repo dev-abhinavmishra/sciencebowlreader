@@ -1,5 +1,5 @@
 import { DEFAULT_QUERY_RETURN_LENGTH, MAX_QUERY_RETURN_LENGTH } from '../../constants.js';
-import getQuery from '../../database/certamenreader/get-query.js';
+import getQuery from '../../database/sciencebowlreader/get-query.js';
 import { sanitizeRounds } from '../../client/utilities/rounds.js';
 import { getVerifiedUsername } from '../../server/authentication.js';
 

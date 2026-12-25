@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Science Bowl Reader">
+  <defs>
+    <linearGradient id="sbm-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12344b"/>
+      <stop offset="1" stop-color="#071a29"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#sbm-bg)"/>
+  <g fill="none" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round">
+    <ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-30 32 32)"/>
+    <ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(30 32 32)"/>
+  </g>
+  <circle cx="32" cy="32" r="6.5" fill="#ff6b3d"/>
+  <circle cx="32" cy="32" r="2.4" fill="#fff3ec"/>
+  <circle cx="51.5" cy="19.5" r="3.4" fill="#2dd4bf"/>
+</svg>

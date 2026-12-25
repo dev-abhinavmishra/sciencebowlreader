@@ -30,7 +30,7 @@ router.use('/tournaments', betaGate.pages);
 router.use('/api/tournaments', betaGate.api);
 
 // The home page splits by session. Guests get index.html — a landing page
-// explaining what certamen is and what the site does. Signed-in users get
+// explaining what science bowl is and what the site does. Signed-in users get
 // index-authed.html, the dashboard, whose panels are all personal data that
 // would render as empty states for a guest anyway.
 router.get('/', (req, res) => {
@@ -117,18 +117,6 @@ router.get('/users', (req, res) => {
 // credentials — it is the same document published at claude.ai/code/artifacts.
 router.get('/review', (_req, res) => {
   res.sendFile('review.html', { root: './client' });
-});
-
-router.get('/waltoncertamen', (req, res) => {
-  if (process.env.LOCAL_DEV_BYPASS_AUTH === 'true') {
-    res.redirect('/');
-    return;
-  }
-  if (req.session && checkToken(req.session.username, req.session.token)) {
-    res.redirect('/');
-  } else {
-    res.sendFile('waltoncertamen.html', { root: './client' });
-  }
 });
 
 /**

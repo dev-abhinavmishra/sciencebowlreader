@@ -145,7 +145,7 @@ function updateIndivTabCounts () {
 
 function renderShell () {
   const t = state.tournament;
-  document.title = `Manage ${t.name || 'tournament'} - Certamen Reader`;
+  document.title = `Manage ${t.name || 'tournament'} - Science Bowl Reader`;
   if (isTeam()) {
     renderTeamShell();
     return;
@@ -317,7 +317,7 @@ function renderTeamShell () {
   });
   ctx.on('pending', n => {
     setTabBadge('rooms', n, n === 1 ? 'challenge pending' : 'challenges pending', true);
-    const name = `Manage ${state.tournament.name || 'tournament'} - Certamen Reader`;
+    const name = `Manage ${state.tournament.name || 'tournament'} - Science Bowl Reader`;
     document.title = n ? `(${n}) ${name}` : name;
   });
 

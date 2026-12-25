@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CertamenReader Gameplay Bug Fixes (Singleplayer & Multiplayer)
+   ScienceBowlReader Gameplay Bug Fixes (Singleplayer & Multiplayer)
    Imported after _gameplay-ux.scss.
    ========================================================================== */
 
@@ -642,11 +642,11 @@
   text-decoration: underline;
 }
 
-.mp-hist-pill--cat[data-cat="Mythology"] { color: var(--c-mythology); }
-.mp-hist-pill--cat[data-cat="Roman History"] { color: var(--c-roman-history); }
-.mp-hist-pill--cat[data-cat="Latin Literature"] { color: var(--c-latin-literature); }
-.mp-hist-pill--cat[data-cat="Language"] { color: var(--c-language); }
-.mp-hist-pill--cat[data-cat="Culture"] { color: var(--c-culture); }
+.mp-hist-pill--cat[data-cat="Life Science"] { color: var(--c-life-science); }
+.mp-hist-pill--cat[data-cat="Physical Science"] { color: var(--c-physical-science); }
+.mp-hist-pill--cat[data-cat="Earth and Space Science"] { color: var(--c-earth-space); }
+.mp-hist-pill--cat[data-cat="Energy"] { color: var(--c-energy); }
+.mp-hist-pill--cat[data-cat="Mathematics"] { color: var(--c-math); }
 
 .mp-hist-pill--accept {
   background: color-mix(in oklab, var(--correct) 14%, transparent);

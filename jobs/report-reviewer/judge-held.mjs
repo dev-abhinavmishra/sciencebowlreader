@@ -27,7 +27,7 @@ const THREADS = 8;
 
 const HELD = /^(answer differs|weak match|matched by its bonus)/;
 
-const PROMPT = `You are checking certamen (Latin and classics quiz) tossups. An old import of each question
+const PROMPT = `You are checking science bowl (Latin and classics quiz) tossups. An old import of each question
 is stored in a database, often damaged: garbled letters, the answer replaced by a page header or the
 next question, the question cut off. A new, careful transcription of the same packet was matched to it.
 For each pair decide:

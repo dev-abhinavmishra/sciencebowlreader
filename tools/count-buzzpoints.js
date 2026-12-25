@@ -24,7 +24,7 @@ if (!uri) {
 const client = new MongoClient(uri);
 await client.connect();
 try {
-  const tossups = client.db('certamenreader').collection('tossups');
+  const tossups = client.db('sciencebowlreader').collection('tossups');
   const tossupData = client.db('account-info').collection('tossup-data');
 
   const notDemo = { demo: { $ne: true } };

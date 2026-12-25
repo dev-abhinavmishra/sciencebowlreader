@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 //
 // Convert string packet._id values on tossups/bonuses to ObjectIds. The app
-// looks a round's questions up by ObjectId (database/certamenreader/get-packet.js),
+// looks a round's questions up by ObjectId (database/sciencebowlreader/get-packet.js),
 // so a question whose packet._id is a string never shows up in that round.
 // Re-import batches (jobs/report-reviewer/reimport-sets.mjs, before the fix)
 // inserted docs that way because their plan files are JSON.
@@ -25,7 +25,7 @@ if (!uri) {
 const write = process.argv.includes('--write');
 const client = new MongoClient(uri);
 await client.connect();
-const db = client.db('certamenreader');
+const db = client.db('sciencebowlreader');
 const packetIds = new Set((await db.collection('packets').find({}, { projection: { _id: 1 } }).toArray()).map(p => String(p._id)));
 
 for (const name of ['tossups', 'bonuses']) {

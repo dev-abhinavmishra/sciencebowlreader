@@ -1,5 +1,5 @@
 import { tossupData } from '../collections.js';
-import { tossups } from '../../certamenreader/collections.js';
+import { tossups } from '../../sciencebowlreader/collections.js';
 import getUserId from '../get-user-id.js';
 import { computePP } from '../../../lib/performance-points.js';
 import { celerityAt, gradeTossupAnswer, plainText, ppBlockReason } from '../../../lib/pp-rules.js';
@@ -97,7 +97,7 @@ async function recordTossupData (username, data) {
     questionText: readText
   });
 
-  // Celerity for PP comes from where the buzz landed, never more than the
+  // Read position for PP comes from where the buzz landed, never more than the
   // browser reported.
   const ppCelerity = Math.min(newData.celerity, celerityAt(buzzpointIndex, readText) ?? 0);
   newData.pp = ppReason

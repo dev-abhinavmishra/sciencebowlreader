@@ -197,6 +197,8 @@ a.list-group-item:hover {
 @import "./components";
 @import "./dual-slider";
 @import "./dropdown-checklist";
+// Science Bowl identity layer: lab-notebook ground, timers, scoreboard,
+// choice buttons, set context, timer inputs. Imported last so it wins.
 
 /* ================================================================
    Control & interaction system
@@ -1048,79 +1050,78 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
 
 /* ================================================================
    Editorial Redesign Layer
-   Design tokens ported from the CertamenReader redesign prototype
+   Design tokens ported from the ScienceBowlReader redesign prototype
    ================================================================ */
 :root {
-    /* ── Accent: violet, from the Figma design proposal. This replaces the
-       previous verdigris. Dark uses the lighter tint; light.scss overrides. */
-    --accent: #8b7cf8;
-    --accent-soft: #1e2130;
-    --accent-glow: rgba(139, 124, 248, 0.22);
-    --accent-ink: #0d0f14;
-    --accent-line: #33305a;
+    /* ── Science Bowl Reader identity: deep blue ground, teal signal, coral
+       buzz accent. Light.scss overrides these for the light theme. */
+    --accent: #2dd4bf;
+    --accent-soft: #0e2e33;
+    --accent-glow: rgba(45, 212, 191, 0.22);
+    --accent-ink: #04211e;
+    --accent-line: #1a5c58;
 
-    --focus-ring: #8b7cf8;
+    --focus-ring: #5eead4;
 
-    /* ── Dark surfaces: cool blue-grey. Neutrals carry the accent hue so the
-       greys aren't flat. */
-    --ed-bg: #0d0f14;
-    --ed-bg-raised: #141720;
-    --ed-bg-card: #141720;
-    --ed-bg-sunken: #090b0f;
+    /* Shared navy chrome for the navbar in both themes. */
+    --sb-navy: #0a2233;
+    --sb-navy-ink: #e8f1f5;
+    --sb-navy-ink-dim: #b9ceda;
+    --sb-buzz: #ff6b3d;
+    --sb-buzz-ink: #1f0a03;
+    --sb-grid: rgba(45, 212, 191, 0.055);
+    --sb-grid-size: 28px;
 
-    --ed-border: #252a3a;
-    --ed-border-soft: #1c2030;
-    --ed-border-strong: #39405a;
+    /* ── Dark surfaces: deep ocean blues. */
+    --ed-bg: #071420;
+    --ed-bg-raised: #0c1e2e;
+    --ed-bg-card: #0f2435;
+    --ed-bg-sunken: #050f18;
 
-    /* Ink ramp. --ed-ink is Figma's foreground verbatim. --ed-ink-muted is
-       lifted from Figma's #7a7b8a, which measured 4.28:1 against --ed-bg-card
-       and is used for nearly every small label in the app — just under the
-       4.5:1 AA floor. #9a9bab measures 6.1:1. Hue unchanged. */
-    --ed-ink: #e4e2dc;
-    --ed-ink-dim: #c2c0bb;
-    --ed-ink-muted: #9a9bab;
-    --ed-ink-faint: #8b8c9c;
+    --ed-border: #1b3449;
+    --ed-border-soft: #142b3e;
+    --ed-border-strong: #2a4a63;
+
+    --ed-ink: #e8f1f5;
+    --ed-ink-dim: #c2d5df;
+    --ed-ink-muted: #96b0bf;
+    --ed-ink-faint: #86a1b1;
 
     /* Unread question text — recessive against body ink but still legible. */
-    --ahead: #6d6f7e;
+    --ahead: #64808f;
     /* Range-slider track. 3:1 is the WCAG minimum for a meaningful non-text
        UI element; it must stay visible against --ed-bg-sunken. */
-    --track: #4a4d5c;
+    --track: #46637a;
 
-    /* Category hues from the Figma palette. Note these reassign two of the
-       five: history moves green → red, literature gold → green.
+    /* Subject-area hues: Life (green), Physical (sky), Earth & Space (amber),
+       Energy (coral), Math (violet), Mixed (slate). */
+    --c-life-science: #4ade80;
+    --c-physical-science: #60a5fa;
+    --c-earth-space: #fbbf24;
+    --c-energy: #fb923c;
+    --c-math: #c084fc;
+    --c-mixed: #94a3b8;
+    /* Aliases kept so older selectors keep resolving. */
+    --c-life-science: var(--c-life-science);
+    --c-physical-science: var(--c-physical-science);
+    --c-earth-space: var(--c-earth-space);
+    --c-energy: var(--c-energy);
+    --c-math: var(--c-math);
 
-       Roman History is crimson rather than Figma's #f87171. That value sits
-       one JND from --incorrect (#ef4444), so a Roman History chip read as an
-       error state — and in the light theme Figma's history red and its error
-       red were the same hex. Rose keeps Figma's "history is red" decision
-       while staying legibly distinct from the alert colour and from
-       --c-culture's orange. */
-    --c-mythology: #a78bfa;
-    --c-roman-history: #fb7185;
-    --c-latin-literature: #34d399;
-    --c-language: #38bdf8;
-    --c-culture: #fb923c;
+    /* Ink for text sitting ON a filled category chip. The dark-theme hues are
+       light, so chip text is dark. */
+    --cat-chip-ink: #04121a;
 
-    /* Ink for text sitting ON a filled category chip. Figma hardcoded white
-       in both themes; on --c-latin-literature that is 1.9:1. The dark hues
-       are light, so chip text must be dark. */
-    --cat-chip-ink: #0d0f14;
+    --correct: #34d399;
+    --incorrect: #f87171;
+    --power: #fbbf24;
 
-    --correct: #22c55e;
-    --incorrect: #ef4444;
-    --power: #f59e0b;
-
-    /* ── Type. Lora for the question (the one thing you read); Fraunces for
-       headings, where its optical-size axis does the work; DM Sans for
-       chrome. Mono is data only — numbers, metadata, keycaps. */
-    /* --font-serif is the reading face (question prose); --font-display is
-       the heading face. They were the same family before, so every existing
-       --font-serif call site keeps working and headings opt in to Fraunces. */
-    --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
-    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* ── Type: Space Grotesk for display, IBM Plex Sans for chrome, Newsreader
+       for question prose, IBM Plex Mono for numbers and metadata. */
+    --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-display: 'Space Grotesk', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+    --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
     /* Mobile-first scale; the desktop media query below steps it up. */
     --t-xs: 0.6875rem;  /* 11px */
@@ -1151,11 +1152,11 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
 
     /* Small, unequal radii read as instrumentation. A uniform 16px on
        everything is a documented AI-design signature. */
-    --r-xs: 2px;
-    --r-sm: 3px;
-    --r-md: 3px;
-    --r-lg: 5px;
-    --r-xl: 6px;
+    --r-xs: 3px;
+    --r-sm: 5px;
+    --r-md: 7px;
+    --r-lg: 11px;
+    --r-xl: 16px;
 
     /* Reading measure — caps line length at roughly 65 characters. */
     --measure: 66ch;
@@ -1172,8 +1173,8 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
     --ink-dim: var(--ed-ink-dim);
     --ink-muted: var(--ed-ink-muted);
     --ink-faint: var(--ed-ink-faint);
-    --radius: 8px;
-    --radius-lg: 12px;
+    --radius: 9px;
+    --radius-lg: 14px;
     --pad-x: 2rem;
     --pad-y: 2rem;
 }
@@ -1263,7 +1264,7 @@ body {
     margin-right: 0.4rem;
     color: var(--ed-ink) !important;
 }
-/* The buzzer. It is the object the whole game turns on — you win certamen by
+/* The buzzer. It is the object the whole game turns on — you win science bowl by
    getting to it first — so it stays literal rather than being abstracted into
    a monogram. The PNG is transparent, so the plate behind it is themed and
    the icon reads correctly in both light and dark.
@@ -1294,7 +1295,7 @@ body {
     background: var(--accent-soft);
 }
 /* Both halves sit at 700 so the mark reads as one bold word, as in the
-   reference. The two-tone colour still separates "Certamen" from "Reader",
+   reference. The two-tone colour still separates "Science Bowl" from "Reader",
    which is the existing brand identity — weight is no longer doing that job.
    Tracking is pulled in slightly: Fraunces sets wider than Lora at the same
    size, and the wordmark needs to stay compact next to the nav links. */
@@ -1549,11 +1550,11 @@ body {
     background: currentColor;
     box-shadow: 0 0 8px currentColor;
 }
-.cat-badge[data-cat="Mythology"]        { color: var(--c-mythology); }
-.cat-badge[data-cat="Roman History"]    { color: var(--c-roman-history); }
-.cat-badge[data-cat="Latin Literature"] { color: var(--c-latin-literature); }
-.cat-badge[data-cat="Language"]         { color: var(--c-language); }
-.cat-badge[data-cat="Culture"]          { color: var(--c-culture); }
+.cat-badge[data-cat="Life Science"]        { color: var(--c-life-science); }
+.cat-badge[data-cat="Physical Science"]    { color: var(--c-physical-science); }
+.cat-badge[data-cat="Earth and Space Science"] { color: var(--c-earth-space); }
+.cat-badge[data-cat="Energy"]         { color: var(--c-energy); }
+.cat-badge[data-cat="Mathematics"]          { color: var(--c-math); }
 
 /* --- Tossup text: editorial serif --- */
 #question,
@@ -2283,11 +2284,11 @@ body:not(.account-nav-ready) #login-link {
 .hist-row .cat-dot::before {
     content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
 }
-.hist-row[data-cat="Mythology"] .cat-dot { color: var(--c-mythology); }
-.hist-row[data-cat="Roman History"] .cat-dot { color: var(--c-roman-history); }
-.hist-row[data-cat="Latin Literature"] .cat-dot { color: var(--c-latin-literature); }
-.hist-row[data-cat="Language"] .cat-dot { color: var(--c-language); }
-.hist-row[data-cat="Culture"] .cat-dot { color: var(--c-culture); }
+.hist-row[data-cat="Life Science"] .cat-dot { color: var(--c-life-science); }
+.hist-row[data-cat="Physical Science"] .cat-dot { color: var(--c-physical-science); }
+.hist-row[data-cat="Earth and Space Science"] .cat-dot { color: var(--c-earth-space); }
+.hist-row[data-cat="Energy"] .cat-dot { color: var(--c-energy); }
+.hist-row[data-cat="Mathematics"] .cat-dot { color: var(--c-math); }
 .hist-row .body {
     font-family: var(--font-serif);
     font-size: 0.95rem;
@@ -2426,11 +2427,11 @@ body:not(.account-nav-ready) #login-link {
         linear-gradient(135deg, color-mix(in oklab, var(--room-color) 12%, transparent), transparent 58%),
         var(--bg-card);
 }
-.mp-room[data-theme="mythology"] { --room-color: var(--c-mythology); }
-.mp-room[data-theme="history"] { --room-color: var(--c-roman-history); }
-.mp-room[data-theme="literature"] { --room-color: var(--c-latin-literature); }
-.mp-room[data-theme="language"] { --room-color: var(--c-language); }
-.mp-room[data-theme="culture"] { --room-color: var(--c-culture); }
+.mp-room[data-theme="mythology"] { --room-color: var(--c-life-science); }
+.mp-room[data-theme="history"] { --room-color: var(--c-physical-science); }
+.mp-room[data-theme="literature"] { --room-color: var(--c-earth-space); }
+.mp-room[data-theme="language"] { --room-color: var(--c-energy); }
+.mp-room[data-theme="culture"] { --room-color: var(--c-math); }
 .mp-room:hover {
     border-color: var(--room-color);
     color: inherit;
@@ -2562,10 +2563,10 @@ body:not(.account-nav-ready) #login-link {
     font-weight: 600;
 }
 .team-tile[data-locked="true"] .team-locked-label { display: inline; }
-.team-colors-0 { --team-color: var(--c-mythology); }
-.team-colors-1 { --team-color: var(--c-language); }
-.team-colors-2 { --team-color: var(--c-roman-history); }
-.team-colors-3 { --team-color: var(--c-culture); }
+.team-colors-0 { --team-color: var(--c-life-science); }
+.team-colors-1 { --team-color: var(--c-energy); }
+.team-colors-2 { --team-color: var(--c-physical-science); }
+.team-colors-3 { --team-color: var(--c-math); }
 
 .team-switch { display: flex; flex-direction: column; gap: 0.35rem; }
 
@@ -3174,11 +3175,11 @@ body:not(.account-nav-ready) #login-link {
     border-color: color-mix(in oklab, currentColor 40%, transparent);
     color: var(--cat-color, var(--ink));
 }
-.cat-chip[data-cat="Mythology"] { --cat-color: var(--c-mythology); color: var(--c-mythology); }
-.cat-chip[data-cat="Roman History"] { --cat-color: var(--c-roman-history); color: var(--c-roman-history); }
-.cat-chip[data-cat="Latin Literature"] { --cat-color: var(--c-latin-literature); color: var(--c-latin-literature); }
-.cat-chip[data-cat="Language"] { --cat-color: var(--c-language); color: var(--c-language); }
-.cat-chip[data-cat="Culture"] { --cat-color: var(--c-culture); color: var(--c-culture); }
+.cat-chip[data-cat="Life Science"] { --cat-color: var(--c-life-science); color: var(--c-life-science); }
+.cat-chip[data-cat="Physical Science"] { --cat-color: var(--c-physical-science); color: var(--c-physical-science); }
+.cat-chip[data-cat="Earth and Space Science"] { --cat-color: var(--c-earth-space); color: var(--c-earth-space); }
+.cat-chip[data-cat="Energy"] { --cat-color: var(--c-energy); color: var(--c-energy); }
+.cat-chip[data-cat="Mathematics"] { --cat-color: var(--c-math); color: var(--c-math); }
 
 /* Round filter chips (Round 1 … Finals), shown under the set picker on the
    singleplayer/multiplayer sidebars (checkbox + label) and on the database
@@ -3229,20 +3230,20 @@ body:not(.account-nav-ready) #login-link {
     cursor: default;
 }
 
-.admin-category-select[data-cat="Mythology"],
-.question-cat-badge[data-cat="Mythology"] { --cat-color: var(--c-mythology); color: var(--c-mythology); }
+.admin-category-select[data-cat="Life Science"],
+.question-cat-badge[data-cat="Life Science"] { --cat-color: var(--c-life-science); color: var(--c-life-science); }
 .admin-category-select[data-cat="History"],
-.admin-category-select[data-cat="Roman History"],
+.admin-category-select[data-cat="Physical Science"],
 .question-cat-badge[data-cat="History"],
-.question-cat-badge[data-cat="Roman History"] { --cat-color: var(--c-roman-history); color: var(--c-roman-history); }
+.question-cat-badge[data-cat="Physical Science"] { --cat-color: var(--c-physical-science); color: var(--c-physical-science); }
 .admin-category-select[data-cat="Literature"],
-.admin-category-select[data-cat="Latin Literature"],
+.admin-category-select[data-cat="Earth and Space Science"],
 .question-cat-badge[data-cat="Literature"],
-.question-cat-badge[data-cat="Latin Literature"] { --cat-color: var(--c-latin-literature); color: var(--c-latin-literature); }
-.admin-category-select[data-cat="Language"],
-.question-cat-badge[data-cat="Language"] { --cat-color: var(--c-language); color: var(--c-language); }
-.admin-category-select[data-cat="Culture"],
-.question-cat-badge[data-cat="Culture"] { --cat-color: var(--c-culture); color: var(--c-culture); }
+.question-cat-badge[data-cat="Earth and Space Science"] { --cat-color: var(--c-earth-space); color: var(--c-earth-space); }
+.admin-category-select[data-cat="Energy"],
+.question-cat-badge[data-cat="Energy"] { --cat-color: var(--c-energy); color: var(--c-energy); }
+.admin-category-select[data-cat="Mathematics"],
+.question-cat-badge[data-cat="Mathematics"] { --cat-color: var(--c-math); color: var(--c-math); }
 
 .admin-category-select[data-cat] {
     background-color: color-mix(in oklab, currentColor 15%, transparent);
@@ -5047,11 +5048,11 @@ a.ed-level-chip { text-decoration: none; }
     border-bottom-color: var(--accent);
 }
 /* Each category tab inherits its tone from the editorial palette */
-.lb-tab[data-cat="Mythology"][data-active="true"]        { border-bottom-color: var(--c-mythology); }
-.lb-tab[data-cat="Roman History"][data-active="true"]    { border-bottom-color: var(--c-roman-history); }
-.lb-tab[data-cat="Latin Literature"][data-active="true"] { border-bottom-color: var(--c-latin-literature); }
-.lb-tab[data-cat="Language"][data-active="true"]         { border-bottom-color: var(--c-language); }
-.lb-tab[data-cat="Culture"][data-active="true"]          { border-bottom-color: var(--c-culture); }
+.lb-tab[data-cat="Life Science"][data-active="true"]        { border-bottom-color: var(--c-life-science); }
+.lb-tab[data-cat="Physical Science"][data-active="true"]    { border-bottom-color: var(--c-physical-science); }
+.lb-tab[data-cat="Earth and Space Science"][data-active="true"] { border-bottom-color: var(--c-earth-space); }
+.lb-tab[data-cat="Energy"][data-active="true"]         { border-bottom-color: var(--c-energy); }
+.lb-tab[data-cat="Mathematics"][data-active="true"]          { border-bottom-color: var(--c-math); }
 .lb-formula-eq { color: var(--ink); }
 .lb-formula-leg { display: inline-flex; align-items: center; gap: 0.4rem; }
 .lb-formula-leg .dot {
@@ -5108,7 +5109,7 @@ a.ed-level-chip { text-decoration: none; }
 }
 .lb-medal-1 { background: color-mix(in oklab, var(--power) 25%, transparent);     color: var(--power);     box-shadow: 0 0 12px var(--power); }
 .lb-medal-2 { background: color-mix(in oklab, var(--ink-dim) 25%, transparent);   color: var(--ink); }
-.lb-medal-3 { background: color-mix(in oklab, var(--c-culture) 25%, transparent); color: var(--c-culture); }
+.lb-medal-3 { background: color-mix(in oklab, var(--c-math) 25%, transparent); color: var(--c-math); }
 
 .lb-player { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
 .lb-avatar {
@@ -7093,3 +7094,6 @@ a.ed-level-chip { text-decoration: none; }
 @import "./site-ux";
 @import "./stats-admin";
 @import "./layout";
+
+/* Science Bowl identity layer: loaded last so its navy chrome and tokens win. */
+@import "./science-bowl";

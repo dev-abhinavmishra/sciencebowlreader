@@ -1,4 +1,4 @@
-import updateSubcategory from '../../../database/certamenreader/update-subcategory.js';
+import updateSubcategory from '../../../database/sciencebowlreader/update-subcategory.js';
 
 import { Router } from 'express';
 import { parseObjectId } from '../../../server/validate.js';

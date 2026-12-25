@@ -1,11 +1,14 @@
 import { packetMatchesRounds, sanitizeRounds } from './rounds.js';
 
+// Subcategories are left empty so a category filter matches every question
+// in that Science Bowl subject area, whatever finer subcategory it carries.
 const SUBCATEGORIES = {
-  Mythology: [],
-  'Roman History': [],
-  'Latin Literature': [],
-  Language: [],
-  Culture: []
+  'Life Science': [],
+  'Physical Science': [],
+  'Earth and Space Science': [],
+  Energy: [],
+  Mathematics: [],
+  Mixed: []
 };
 
 export default class CategoryManager {
@@ -81,11 +84,13 @@ export default class CategoryManager {
     }
 
     for (const subcategory of this.subcategories) {
-      document.getElementById(subcategory).checked = true;
+      const el = document.getElementById(subcategory);
+      if (el) el.checked = true;
     }
 
     for (const alternateSubcategory of this.alternateSubcategories) {
-      document.getElementById(alternateSubcategory).checked = true;
+      const el = document.getElementById(alternateSubcategory);
+      if (el) el.checked = true;
     }
 
     document.querySelectorAll('#category-chips .cat-chip').forEach(chip => {
@@ -105,12 +110,10 @@ export default class CategoryManager {
     if (this.categories.includes(category)) {
       this.categories = this.categories.filter(a => a !== category);
       this.subcategories = this.subcategories.filter(a => !SUBCATEGORIES[category].includes(a));
-      // this.alternateSubcategories = this.alternateSubcategories.filter(a => !ALTERNATE_SUBCATEGORIES[category].includes(a));
       return false;
     } else {
       this.categories.push(category);
       this.subcategories = this.subcategories.concat(SUBCATEGORIES[category]);
-      // this.alternateSubcategories = this.alternateSubcategories.concat(ALTERNATE_SUBCATEGORIES[category]);
       return true;
     }
   }

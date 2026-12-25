@@ -2,18 +2,19 @@
 <html lang="en">
 
 <head>
-    <title>Leaderboards — Certamen Reader</title>
+    <title>Leaderboards — Science Bowl Reader</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Top players ranked by performance points.">
 
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/apple-touch-icon-precomposed.png" rel="apple-touch-icon-precomposed">
+    <link type="image/svg+xml" href="/science-bowl-mark.svg" rel="icon">
     <link type="image/x-icon" href="/favicon.ico" rel="icon">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,500&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
     <!-- Load only the active theme's stylesheet. light.css and dark.css are
          ~348 KB each and near-identical, so linking both doubled the CSS
          payload to render one of them. Written with document.write so the link is
@@ -33,8 +34,8 @@
     <nav class="navbar navbar-dark navbar-expand-xl bg-custom" id="navbar" style="z-index: 10">
         <div class="container-fluid">
             <a class="navbar-brand brand-editorial ms-1 py-0" id="logo" href="/">
-                <span class="brand-mark"><img src="/buzzer-icon.png" alt="" width="16" height="29" decoding="async"></span>
-                <span class="brand-word">Certamen<b>Reader</b></span>
+                <span class="brand-mark"><img src="/science-bowl-mark.svg" alt="" width="26" height="26" decoding="async"></span>
+                <span class="brand-word">Science Bowl<b>Reader</b></span>
             </a>
             <button class="navbar-toggler" data-bs-target="#navbarSupportedContent" data-bs-toggle="collapse" type="button"
                 aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,11 +80,12 @@
         </header>
 
         <div class="m-segmented lb-segmented" id="lb-tabs" role="tablist" aria-label="Leaderboard category">
-            <button type="button" role="tab" class="m-segmented__btn is-active" data-value="Mythology" data-cat="Mythology" aria-selected="true">Mythology</button>
-            <button type="button" role="tab" class="m-segmented__btn" data-value="Roman History" data-cat="Roman History" aria-selected="false">History</button>
-            <button type="button" role="tab" class="m-segmented__btn" data-value="Latin Literature" data-cat="Latin Literature" aria-selected="false">Literature</button>
-            <button type="button" role="tab" class="m-segmented__btn" data-value="Language" data-cat="Language" aria-selected="false">Language</button>
-            <button type="button" role="tab" class="m-segmented__btn" data-value="Culture" data-cat="Culture" aria-selected="false">Culture</button>
+            <button type="button" role="tab" class="m-segmented__btn is-active" data-value="Life Science" data-cat="Life Science" aria-selected="true">Life Science</button>
+            <button type="button" role="tab" class="m-segmented__btn" data-value="Physical Science" data-cat="Physical Science" aria-selected="false">Physical Science</button>
+            <button type="button" role="tab" class="m-segmented__btn" data-value="Earth and Space Science" data-cat="Earth and Space Science" aria-selected="false">Earth &amp; Space</button>
+            <button type="button" role="tab" class="m-segmented__btn" data-value="Energy" data-cat="Energy" aria-selected="false">Energy</button>
+            <button type="button" role="tab" class="m-segmented__btn" data-value="Mathematics" data-cat="Mathematics" aria-selected="false">Mathematics</button>
+            <button type="button" role="tab" class="m-segmented__btn" data-value="Mixed" data-cat="Mixed" aria-selected="false">Mixed</button>
         </div>
 
         <div class="lb-list-hdr">

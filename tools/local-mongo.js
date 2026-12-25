@@ -1,4 +1,4 @@
-// Make sure the local MongoDB (the certamen-mongo Docker container) is up,
+// Make sure the local MongoDB (the sciencebowl-mongo Docker container) is up,
 // starting Docker Desktop and the container if they aren't.
 
 import { MongoClient } from 'mongodb';

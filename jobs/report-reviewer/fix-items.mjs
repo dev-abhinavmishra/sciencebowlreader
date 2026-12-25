@@ -137,7 +137,7 @@ async function callJson (prompt, schema, maxOut = 8000) {
   return null;
 }
 
-const WIDE_PROMPT = `You split ONE numbered item from a PUBLISHED Latin Certamen packet into its
+const WIDE_PROMPT = `You split ONE numbered item from a PUBLISHED Latin Science Bowl packet into its
 TOSSUP and BONI. The item's questions are all inside TARGET ITEM. Because of a
 PDF-extraction error, some of its ANSWERS may be missing from TARGET ITEM and
 instead appear later, in TEXT AFTER (often as a short run of ALL-CAPS answer
@@ -166,7 +166,7 @@ const WIDE_SCHEMA = {
 };
 
 const JUDGE_PROMPT = `For each pair below, decide whether ANSWER is a correct answer to QUESTION
-(a Latin Certamen question: Classical mythology, Roman history, Latin language
+(a Latin Science Bowl question: Classical mythology, Roman history, Latin language
 and literature, Roman culture). Be strict: say "no" if the answer looks like it
 belongs to a different question, and "unsure" if you cannot tell.
 Return JSON: {"verdicts":[{"id":<n>,"verdict":"yes|no|unsure"}]}`;
@@ -499,7 +499,7 @@ function finishSet (s) {
 async function plan () {
   const client = new MongoClient(mongoUri());
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const names = argValue('--sets');
   const sets = names ? names.split(',').map(x => x.trim()) : (await db.collection('tossups').distinct('setName', { 'set.private': { $ne: true } })).sort();
   const states = [];
@@ -579,7 +579,7 @@ async function apply (planPath, write) {
   if (!write) { console.log('(re-run with --write to commit)'); return; }
   const client = new MongoClient(mongoUri());
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const now = new Date();
   const batchId = `items-${now.toISOString().replace(/[-:T.]/g, '').slice(0, 14)}`;
   let done = 0;
@@ -625,7 +625,7 @@ async function apply (planPath, write) {
 async function undo (batchId) {
   const client = new MongoClient(mongoUri());
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const logs = await db.collection('itemFixes').find({ batchId, undoneAt: { $exists: false } }).toArray();
   for (const l of logs) {
     if (l.insertedTossups.length) await db.collection('tossups').deleteMany({ _id: { $in: l.insertedTossups.map(id => new ObjectId(id)) } });

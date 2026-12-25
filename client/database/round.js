@@ -364,7 +364,7 @@ async function loadRound () {
     let items;
 
     if (wholeSet) {
-      document.title = `${setName} — Certamen Reader`;
+      document.title = `${setName} — Science Bowl Reader`;
       document.querySelector('.round-doc-hdr .ed-eyebrow').textContent = 'Set';
       title.textContent = `${setName} `;
       em.textContent = `${rounds.length} round${rounds.length === 1 ? '' : 's'}`;
@@ -390,7 +390,7 @@ async function loadRound () {
       const packet = rounds[0].packet;
       const info = (packet.tossups[0] ?? packet.bonuses[0]).packet;
       const label = roundLabel(info);
-      document.title = `${label} · ${setName} — Certamen Reader`;
+      document.title = `${label} · ${setName} — Science Bowl Reader`;
       title.textContent = `${setName} `;
       em.textContent = label;
       title.appendChild(em);

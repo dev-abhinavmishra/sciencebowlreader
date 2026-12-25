@@ -5,8 +5,8 @@
 // a snapshot of real data.
 //
 //   npm run db:local     start a MongoDB on 127.0.0.1:27017 (Docker)
-//   npm run db:pull      copy certamenreader + account-info from MONGO_URI
-//   npm run db:pull -- --only certamenreader
+//   npm run db:pull      copy sciencebowlreader + account-info from MONGO_URI
+//   npm run db:pull -- --only sciencebowlreader
 //
 // Reads MONGO_URI (the remote) and writes LOCAL_MONGO_URI or
 // mongodb://127.0.0.1:27017. It refuses to write anywhere but localhost, and
@@ -21,7 +21,7 @@ dotenv.config();
 const remoteUri = process.env.MONGO_URI;
 const localUri = process.env.LOCAL_MONGO_URI || 'mongodb://127.0.0.1:27017';
 const onlyIdx = process.argv.indexOf('--only');
-const DATABASES = onlyIdx !== -1 ? process.argv[onlyIdx + 1].split(',') : ['certamenreader', 'account-info'];
+const DATABASES = onlyIdx !== -1 ? process.argv[onlyIdx + 1].split(',') : ['sciencebowlreader', 'account-info'];
 
 if (!remoteUri) {
   console.error('MONGO_URI is not set. Add it to .env first.');

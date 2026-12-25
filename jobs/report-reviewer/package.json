@@ -1,9 +1,9 @@
 {
-  "name": "certamen-report-reviewer",
+  "name": "science-bowl-report-reviewer",
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "description": "Nightly Cloud Run Job: reviews newly-reported certamen questions with Vertex AI Gemini and DMs a digest to the admin via certamen-bot.",
+  "description": "Nightly Cloud Run Job: reviews newly-reported science bowl questions with Vertex AI Gemini and DMs a digest to the admin via sciencebowl-bot.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"

@@ -25,36 +25,42 @@ export const PERMANENT_ROOMS = [
     subcategories: [],
     difficulties: [7, 8, 9, 10]
   },
-  {
-    name: 'Mythology',
-    categories: ['Mythology'],
-    subcategories: [],
-    difficulties: [4, 5, 6, 7, 8, 9, 10]
-  },
-  {
-    name: 'Language',
-    categories: ['Language'],
-    subcategories: [],
-    difficulties: [4, 5, 6, 7, 8, 9, 10]
-  },
   // Room names travel in the URL path and are validated by hasValidCharacters,
   // so they use hyphens even though the categories they select have spaces.
   {
-    name: 'Latin-Literature',
-    categories: ['Latin Literature'],
+    name: 'Life-Science',
+    categories: ['Life Science'],
     subcategories: [],
-    difficulties: [4, 5, 6, 7, 8, 9, 10]
+    difficulties: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   },
   {
-    name: 'Roman-History',
-    categories: ['Roman History'],
+    name: 'Physical-Science',
+    categories: ['Physical Science'],
     subcategories: [],
-    difficulties: [4, 5, 6, 7, 8, 9, 10]
+    difficulties: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   },
   {
-    name: 'Culture',
-    categories: ['Culture'],
+    name: 'Earth-and-Space',
+    categories: ['Earth and Space Science'],
     subcategories: [],
-    difficulties: [4, 5, 6, 7, 8, 9, 10]
+    difficulties: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  },
+  {
+    name: 'Energy',
+    categories: ['Energy'],
+    subcategories: [],
+    difficulties: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  },
+  {
+    name: 'Mathematics',
+    categories: ['Mathematics'],
+    subcategories: [],
+    difficulties: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  },
+  {
+    name: 'Mixed',
+    categories: ['Mixed'],
+    subcategories: [],
+    difficulties: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   }
 ];

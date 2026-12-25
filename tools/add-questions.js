@@ -30,7 +30,7 @@ import { fileURLToPath } from 'url';
 import { ensureLocalMongo, LOCAL_MONGO } from './local-mongo.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PARSER = resolve(ROOT, '../certamenquestionparser');
+const PARSER = resolve(ROOT, '../sciencebowlquestionparser');
 const TOURNAMENTS = join(PARSER, 'data/tournaments');
 const PDF_DIR = join(TOURNAMENTS, 'pdf');
 const ocrText = name => join(TOURNAMENTS, 'gemini-txt', `${name}.txt`);
@@ -42,7 +42,7 @@ const parseFile = name => join(ROOT, 'jobs/report-reviewer/out', `ocrparse_${nam
 
 const NAME = /^[a-z0-9]+(?:_[a-z0-9]+)*_(novice|intermediate|advanced)_\d{4}$/;
 const LEVELS = { novice: 'novice', nov: 'novice', intermediate: 'intermediate', inter: 'intermediate', int: 'intermediate', advanced: 'advanced', adv: 'advanced' };
-const NOISE = new Set(['certamen', 'questions', 'question', 'packet', 'packets', 'set', 'tournament', 'level', 'division', 'div']);
+const NOISE = new Set(['science bowl', 'questions', 'question', 'packet', 'packets', 'set', 'tournament', 'level', 'division', 'div']);
 
 // ---- Arguments ----------------------------------------------------------------
 
@@ -79,7 +79,7 @@ function setName (name) {
 function guessName (file) {
   const tokens = basename(file, extname(file)).normalize('NFKD').replace(/[̀-ͯ]/g, '')
     .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-  // "Yale Certamen Novice 2026" reads as yale_novice_2026, like the existing sets.
+  // "Yale Science Bowl Novice 2026" reads as yale_novice_2026, like the existing sets.
   const plain = tokens.filter(t => !NOISE.has(t)).join('_');
   if (NAME.test(plain)) return { name: plain, sure: true };
   const levels = [...new Set(tokens.filter(t => LEVELS[t]).map(t => LEVELS[t]))];
@@ -164,7 +164,7 @@ async function existingNames (uri, label) {
   const client = new MongoClient(uri, { serverSelectionTimeoutMS: 10000 });
   try {
     await client.connect();
-    const found = await client.db('certamenreader').collection('sets')
+    const found = await client.db('sciencebowlreader').collection('sets')
       .find({ name: { $in: sets.map(s => s.title) } }, { projection: { name: 1 } }).toArray();
     return new Set(found.map(s => s.name));
   } catch (e) {
@@ -251,7 +251,7 @@ if (ready.length) {
 if (ready.length && !opts.dryRun) {
   console.log('\n== 4/4 Re-casing answers printed in capitals ==');
   const client = await MongoClient.connect(LOCAL_MONGO);
-  const batches = await client.db('certamenreader').collection('sets')
+  const batches = await client.db('sciencebowlreader').collection('sets')
     .distinct('ocrImport.batchId', { name: { $in: ready.map(s => s.title) } });
   await client.close();
   for (const batch of batches) {

@@ -17,11 +17,12 @@ if (welcomeEl && username) {
 }
 
 const CATEGORY_VAR = {
-  Mythology: '--c-mythology',
-  'Roman History': '--c-roman-history',
-  'Latin Literature': '--c-latin-literature',
-  Language: '--c-language',
-  Culture: '--c-culture'
+  'Life Science': '--c-life-science',
+  'Physical Science': '--c-physical-science',
+  'Earth and Space Science': '--c-earth-space',
+  Energy: '--c-energy',
+  Mathematics: '--c-math',
+  Mixed: '--c-mixed'
 };
 
 const pct = n => `${Math.round(n * 100)}%`;

@@ -13,11 +13,12 @@ const ROOM_META = {
   Novice: { theme: 'language', badge: 'Novice', kind: 'Level room' },
   Intermediate: { theme: 'history', badge: 'Intermediate', kind: 'Level room' },
   Advanced: { theme: 'literature', badge: 'Advanced', kind: 'Level room' },
-  Mythology: { theme: 'mythology', badge: 'Mythology', kind: 'Category room' },
-  Language: { theme: 'language', badge: 'Language', kind: 'Category room' },
-  'Latin-Literature': { theme: 'literature', badge: 'Latin Literature', kind: 'Category room' },
-  'Roman-History': { theme: 'history', badge: 'Roman History', kind: 'Category room' },
-  Culture: { theme: 'culture', badge: 'Culture', kind: 'Category room' }
+  'Life-Science': { theme: 'mythology', badge: 'Life Science', kind: 'Category room' },
+  'Physical-Science': { theme: 'history', badge: 'Physical Science', kind: 'Category room' },
+  'Earth-and-Space': { theme: 'literature', badge: 'Earth & Space', kind: 'Category room' },
+  Energy: { theme: 'language', badge: 'Energy', kind: 'Category room' },
+  Mathematics: { theme: 'culture', badge: 'Mathematics', kind: 'Category room' },
+  Mixed: { theme: 'culture', badge: 'Mixed', kind: 'Category room' }
 };
 
 const roomListEl = document.getElementById('room-list');
@@ -182,5 +183,5 @@ setInterval(() => {
 api.getRandomName().then(name => {
   document.getElementById('new-room-name').placeholder = name;
 }).catch(() => {
-  document.getElementById('new-room-name').placeholder = 'certamen-table';
+  document.getElementById('new-room-name').placeholder = 'science-bowl-table';
 });

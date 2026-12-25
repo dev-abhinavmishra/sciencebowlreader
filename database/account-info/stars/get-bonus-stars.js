@@ -1,6 +1,6 @@
 import { bonusStars } from '../collections.js';
 
-import { bonuses } from '../../certamenreader/collections.js';
+import { bonuses } from '../../sciencebowlreader/collections.js';
 
 /**
  *

@@ -1,4 +1,4 @@
-import getSetList from '../../database/certamenreader/get-set-list.js';
+import getSetList from '../../database/sciencebowlreader/get-set-list.js';
 import { getVerifiedUsername } from '../../server/authentication.js';
 
 import { Router } from 'express';

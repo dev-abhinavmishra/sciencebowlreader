@@ -1,4 +1,4 @@
-import updateTossup from '../../../database/certamenreader/update-tossup.js';
+import updateTossup from '../../../database/sciencebowlreader/update-tossup.js';
 
 import { Router } from 'express';
 import { parseObjectId } from '../../../server/validate.js';

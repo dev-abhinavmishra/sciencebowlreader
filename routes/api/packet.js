@@ -1,5 +1,5 @@
-import getPacket from '../../database/certamenreader/get-packet.js';
-import { canAccessSet } from '../../database/certamenreader/set-privacy.js';
+import getPacket from '../../database/sciencebowlreader/get-packet.js';
+import { canAccessSet } from '../../database/sciencebowlreader/set-privacy.js';
 import { getVerifiedUsername } from '../../server/authentication.js';
 
 import { Router } from 'express';

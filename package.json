@@ -1,5 +1,5 @@
 {
-    "name": "certamenreader",
+    "name": "sciencebowlreader",
     "version": "7.0.1",
     "type": "module",
     "scripts": {
@@ -15,7 +15,7 @@
         "test:all": "npm test",
         "seed:demo": "node tools/seed-demo.js",
         "start:remote": "USE_REMOTE_DB=true node index.js",
-        "db:local": "docker start certamen-mongo 2>/dev/null || docker run -d --name certamen-mongo -p 127.0.0.1:27017:27017 -v certamen-mongo:/data/db mongo:7",
+        "db:local": "docker start sciencebowl-mongo 2>/dev/null || docker run -d --name sciencebowl-mongo -p 127.0.0.1:27017:27017 -v sciencebowl-mongo:/data/db mongo:7",
         "db:pull": "node tools/pull-db.js",
         "questions:add": "node tools/add-questions.js",
         "questions:push": "node tools/push-new-sets.js"

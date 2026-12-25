@@ -332,7 +332,7 @@ mocha.describe('tournament round session', () => {
       await clock.until(() => ws.of('word').length === 3);
       await send({ type: 'buzz' });
       await send({ type: 'answer', text: 'twins' });
-      assert.deepInclude(ws.last('prompt'), { directedPrompt: null, seconds: 10 });
+      assert.deepInclude(ws.last('prompt'), { directedPrompt: 'twins', seconds: 10 });
       assert.equal(ws.of('result').length, 0);
       await send({ type: 'answer', text: 'Romulus' });
       assert.deepInclude(ws.last('result'), { kind: 'tossup', result: 'correct' });

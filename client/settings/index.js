@@ -1,6 +1,7 @@
 import { applyColorTheme, preferredColorTheme } from '../apply-theme.js';
 import { profile } from './profile.js';
-import { READER_TOGGLES, getToggle, setToggle, onSettingsChange } from '../utilities/reader-settings.js';
+import { READER_TOGGLES, getToggle, setToggle, getSettings, setSetting, onSettingsChange } from '../utilities/reader-settings.js';
+import { DEFAULT_TIMINGS, TIMING_LIMITS, resolveTimings } from '../utilities/science-bowl-rules.js';
 import { mountVoiceControls } from '../utilities/voice-controls.js';
 import { speechSupported, recognitionSupported } from '../utilities/speech.js';
 
@@ -118,6 +119,49 @@ if (readerSettingsEl) {
 
   onSettingsChange(render);
   render();
+}
+
+// ── Science Bowl timer lengths ──────────────────────────────────────────
+// Stored in the same reader-settings object the Singleplayer sidebar edits, so
+// a change here shows up in the reader on the next question.
+const timerFields = {
+  lockoutSeconds: document.getElementById('setting-lockout'),
+  answerSeconds: document.getElementById('setting-answer'),
+  bonusSeconds: document.getElementById('setting-bonus')
+};
+const timerSavedEl = document.getElementById('timer-saved');
+let timerSavedTimeout = null;
+function flashTimerSaved () {
+  if (!timerSavedEl) return;
+  timerSavedEl.textContent = 'Saved';
+  window.clearTimeout(timerSavedTimeout);
+  timerSavedTimeout = window.setTimeout(() => { timerSavedEl.textContent = ''; }, 1800);
+}
+function syncTimerFields () {
+  const t = resolveTimings(getSettings());
+  for (const [key, input] of Object.entries(timerFields)) {
+    if (input) input.value = String(t[key]);
+  }
+}
+if (timerFields.lockoutSeconds) {
+  syncTimerFields();
+  for (const [key, input] of Object.entries(timerFields)) {
+    input.addEventListener('change', () => {
+      const limits = TIMING_LIMITS[key];
+      let value = Number(input.value);
+      if (!Number.isFinite(value)) value = DEFAULT_TIMINGS[key];
+      value = Math.min(limits.max, Math.max(limits.min, Math.round(value)));
+      input.value = String(value);
+      setSetting(key, value);
+      flashTimerSaved();
+    });
+  }
+  document.getElementById('setting-timer-reset')?.addEventListener('click', () => {
+    for (const [key, value] of Object.entries(DEFAULT_TIMINGS)) setSetting(key, value);
+    syncTimerFields();
+    flashTimerSaved();
+  });
+  onSettingsChange(syncTimerFields);
 }
 
 const voiceSettingsEl = document.getElementById('voice-settings');

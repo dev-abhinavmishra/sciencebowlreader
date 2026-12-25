@@ -3,341 +3,200 @@ import checkAnswer from '../lib/answer-checker.js';
 import { assert } from 'chai';
 import mocha from 'mocha';
 
-const accepts = (line, given) =>
-  assert.equal(checkAnswer(line, given).directive, 'accept',
+const accepts = (line, given, options) =>
+  assert.equal(checkAnswer(line, given, options).directive, 'accept',
     `expected "${given}" to be accepted for "${line}"`);
 
-const rejects = (line, given) =>
-  assert.notEqual(checkAnswer(line, given).directive, 'accept',
+const rejects = (line, given, options) =>
+  assert.notEqual(checkAnswer(line, given, options).directive, 'accept',
     `expected "${given}" to be rejected for "${line}"`);
+
+const MC_QUESTION =
+  'Which process moves Earth\'s tectonic plates? W) Photosynthesis X) Plate tectonics Y) Osmosis Z) Fermentation';
 
 mocha.describe('answer-checker', () => {
   mocha.describe('whitespace / empty input', () => {
-    mocha.it('rejects empty string', () => rejects('Caesar', ''));
-    mocha.it('rejects whitespace-only', () => rejects('Caesar', '   '));
-    mocha.it('rejects tab/newline', () => rejects('Caesar', '\t\n '));
+    mocha.it('rejects empty string', () => rejects('Tungsten', ''));
+    mocha.it('rejects whitespace-only', () => rejects('Tungsten', '   '));
+    mocha.it('rejects tab/newline', () => rejects('Tungsten', '\t\n '));
     mocha.it('rejects punctuation-only answers', () => {
       for (const given of ['.', '?', ',', '\'', '\\', '...', '___', '/', ' . ']) {
-        rejects('Pyrrhus', given);
-        rejects('Marcus Aurelius and Lucius Verus', given);
-        assert.notEqual(checkAnswer('Pyrrhus', given, { acceptedAnswers: ['Pyrrhus'] }).directive, 'accept');
-        assert.notEqual(checkAnswer('Bellum (war)', given, { category: 'Language' }).directive, 'accept');
+        rejects('Tungsten', given);
+        rejects('Sodium chloride', given);
       }
     });
     mocha.it('still accepts a bare number', () => accepts('7 / Seven', '7'));
     mocha.it('rejects non-string', () => {
-      assert.equal(checkAnswer('Caesar', null).directive, 'reject');
-      assert.equal(checkAnswer('Caesar', undefined).directive, 'reject');
+      assert.equal(checkAnswer('Tungsten', null).directive, 'reject');
+      assert.equal(checkAnswer('Tungsten', undefined).directive, 'reject');
     });
   });
 
-  mocha.describe('macrons (NFD strip)', () => {
-    mocha.it('accepts macron-less input against macron-bearing answer', () => {
-      accepts('mīlitēs', 'milites');
-      accepts('Sī', 'si');
-      accepts('Confarreātiō', 'confarreatio');
+  mocha.describe('multiple choice', () => {
+    mocha.it('accepts the correct letter in any case or wrapper', () => {
+      accepts('X) PLATE TECTONICS', 'X', { question: MC_QUESTION });
+      accepts('X) PLATE TECTONICS', 'x', { question: MC_QUESTION });
+      accepts('X) PLATE TECTONICS', '(X)', { question: MC_QUESTION });
+      accepts('X) PLATE TECTONICS', 'Choice X', { question: MC_QUESTION });
     });
-    mocha.it('accepts macron-bearing input against plain answer', () => {
-      accepts('Caesar', 'Caēsar');
+    mocha.it('accepts the text of the correct choice', () => {
+      accepts('X) PLATE TECTONICS', 'plate tectonics', { question: MC_QUESTION });
+      accepts('X) PLATE TECTONICS', 'PLATE TECTONICS', { question: MC_QUESTION });
     });
-  });
-
-  mocha.describe('sentence-shape answers', () => {
-    const eng = 'We are ashamed of the way (in which) we behaved (ourselves).';
-    const lat = 'Sī mīlitēs fortius pugnāvissent, vīcissēmus / superāvissēmus.';
-
-    mocha.it('rejects a couple of cherry-picked words', () => {
-      rejects(eng, 'we behaved');
-      rejects(lat, 'milites pugnavissent');
+    mocha.it('rejects a wrong letter or a wrong choice text', () => {
+      rejects('X) PLATE TECTONICS', 'Y', { question: MC_QUESTION });
+      rejects('X) PLATE TECTONICS', 'photosynthesis', { question: MC_QUESTION });
+      rejects('X) PLATE TECTONICS', 'Water', { question: MC_QUESTION });
     });
-    mocha.it('accepts the full sentence verbatim', () => {
-      accepts(eng, 'we are ashamed of the way in which we behaved ourselves');
+    mocha.it('rejects a single shared word from a multi-word choice', () => {
+      rejects('X) PLATE TECTONICS', 'plate', { question: MC_QUESTION });
     });
-    mocha.it('accepts either slash alternative in a Latin sentence', () => {
-      accepts(lat, 'si milites fortius pugnavissent vicissemus');
-      accepts(lat, 'si milites fortius pugnavissent superavissemus');
+    mocha.it('accepts a letter when the answerline has only the choice text', () => {
+      accepts('PLATE TECTONICS', 'X', { question: MC_QUESTION });
+      rejects('PLATE TECTONICS', 'Y', { question: MC_QUESTION });
     });
-    mocha.it('rejects a sentence with a wrong content word', () => {
-      rejects(lat, 'si pueri fortius pugnavissent vicissemus');
+    mocha.it('accepts a choice written as letter plus text', () => {
+      accepts('X) PLATE TECTONICS', 'X) Plate tectonics', { question: MC_QUESTION });
+      accepts('X) PLATE TECTONICS', 'x) plate tectonics', { question: MC_QUESTION });
+      accepts('X) PLATE TECTONICS', 'X Plate tectonics', { question: MC_QUESTION });
+      rejects('X) PLATE TECTONICS', 'X) Osmosis', { question: MC_QUESTION });
+      rejects('X) PLATE TECTONICS', 'W) Plate tectonics', { question: MC_QUESTION });
     });
-    mocha.it('accepts out-of-order content words for Latin', () => {
-      // Latin uses case morphology, not word order, to mark grammatical role,
-      // so reordering content words preserves meaning.
-      accepts(lat, 'vicissemus si milites fortius pugnavissent');
-    });
-  });
-
-  mocha.describe('Certamen translation answerlines', () => {
-    // Curly-brace alternative blocks {A / B // C} appear in Latin translation
-    // answers, often with (Prefix)Word optional verbal prefixes and an
-    // [Accept Equivalents] directive at the end.
-    const line = 'Patriam {(Prō)Tegere / Dēfendere / Cūstōdīre / Tuērī / Servāre} Melius (Est) {Quam (Ex)Fugere // (Ex)Fugiendō} [Accept Equivalents]';
-
-    mocha.it('accepts the canonical word order', () => {
-      accepts(line, 'patriam defendere melius est quam fugere');
-    });
-    mocha.it('accepts reordered Latin word order', () => {
-      accepts(line, 'melius est patriam defendere quam fugere');
-    });
-    mocha.it('accepts any verb alternative inside the braces', () => {
-      accepts(line, 'patriam tegere melius est quam fugere');
-      accepts(line, 'patriam protegere melius est quam fugere');
-      accepts(line, 'patriam custodire melius est quam fugere');
-      accepts(line, 'patriam tueri melius est quam fugere');
-      accepts(line, 'patriam servare melius est quam fugere');
-    });
-    mocha.it('accepts the (Ex)Fugiendō branch on the // side', () => {
-      accepts(line, 'patriam defendere melius est fugiendo');
-      accepts(line, 'patriam defendere melius est exfugiendo');
-    });
-    mocha.it('rejects a clearly wrong word in the slot', () => {
-      rejects(line, 'patriam amare melius est quam fugere');
-    });
-    mocha.it('rejects too few words', () => {
-      rejects(line, 'defendere fugere');
+    mocha.it('understands (W) style choices', () => {
+      const question = 'Which gas do plants take in for photosynthesis? (W) Oxygen (X) Nitrogen (Y) Carbon dioxide (Z) Argon';
+      accepts('Y', 'Y', { question });
+      accepts('Y', 'carbon dioxide', { question });
+      rejects('Y', 'oxygen', { question });
     });
   });
 
-  mocha.describe('number / word equivalence', () => {
-    mocha.it('accepts spaced number words for a digit answer', () => {
+  mocha.describe('computation and numeric answers', () => {
+    mocha.it('compares fractions, decimals and percentages by value', () => {
+      accepts('1/2', '0.5');
+      accepts('0.5', '1/2');
+      accepts('0.5', '50%');
+      accepts('50', '50%');
+      accepts('3/4', '0.75');
+    });
+    mocha.it('accepts number words', () => {
       accepts('25', 'twenty five');
       accepts('25', 'twenty-five');
-      accepts('25', '25');
-    });
-    mocha.it('accepts digits for a number-word answer', () => {
       accepts('twenty-five', '25');
-      accepts('twenty five', '25');
-    });
-    mocha.it('handles single-word numbers both directions', () => {
       accepts('16', 'sixteen');
-      accepts('sixteen', '16');
+      accepts('-5', 'negative five');
     });
-    mocha.it('handles numbers embedded in a longer answer', () => {
-      accepts('25 hours', 'twenty five hours');
-      accepts('twenty-five hours', '25 hours');
+    mocha.it('accepts fraction words', () => {
+      accepts('1/2', 'one half');
+      accepts('3/4', 'three quarters');
+      accepts('2/3', 'two thirds');
+      accepts('1 1/2', 'one and a half');
+      accepts('0.5', 'half');
+      accepts('1.5', 'one and a half');
     });
-    mocha.it('handles large numbers (commas + hundreds)', () => {
-      accepts('1999', 'one thousand nine hundred ninety nine');
+    mocha.it('handles mixed numbers and scientific notation', () => {
+      accepts('2 1/2', '2.5');
+      accepts('2.5 × 10^3', '2500');
+      accepts('3.0 x 10^8', '300000000');
+      accepts('6.02e23', '6.02 × 10^23');
     });
-    mocha.it('does not accept the wrong number', () => {
+    mocha.it('treats units as optional', () => {
+      accepts('12 N', '12');
+      accepts('9.8 m/s^2', '9.8');
+      accepts('12 N', '12 newtons');
+      accepts('25 hours', 'twenty five');
+      rejects('12 N', '13');
+    });
+    mocha.it('does not accept a rounded or wrong number', () => {
       rejects('25', 'twenty six');
       rejects('25', '52');
+      rejects('3.14', '3.1');
     });
   });
 
-  mocha.describe('Latin / Greek transliteration variants', () => {
-    mocha.it('accepts k↔c variants', () => {
-      accepts('Heracles', 'Herakles');
-      accepts('Herakles', 'Heracles');
-      accepts('Cerberus', 'Kerberos');
-      accepts('Cronus', 'Kronos');
-      accepts('Circe', 'Kirke');
+  mocha.describe('chemical formulas and scientific text', () => {
+    mocha.it('ignores subscripts and spacing in formulas', () => {
+      accepts('H2SO4', 'H2SO4');
+      accepts('H2SO4', 'h2so4');
+      accepts('H2SO4', 'H₂SO₄');
+      accepts('Ca(OH)2', 'Ca(OH)2');
+      accepts('Ca(OH)2', 'Ca(oh)2');
     });
-    mocha.it('accepts ae/oe ↔ e', () => {
-      accepts('Caesar', 'Cesar');
-      accepts('Oedipus', 'Edipus');
+    mocha.it('rejects a different formula', () => {
+      rejects('H2SO4', 'H2SO3');
+      rejects('Ca(OH)2', 'CaO2H2');
     });
-    mocha.it('accepts y ↔ i', () => {
-      accepts('Dionysus', 'Dionisus');
-      accepts('Lycurgus', 'Licurgus');
+    mocha.it('accepts exact short answers case-insensitively', () => {
+      accepts('TUNGSTEN', 'tungsten');
+      accepts('Deoxyribonucleic acid', 'deoxyribonucleic acid');
     });
-    mocha.it('accepts Latin i↔j and u↔v orthography', () => {
-      accepts('Iulius', 'Julius');
-      accepts('Jupiter', 'Iuppiter');
+    mocha.it('tolerates small spelling slips on longer words', () => {
+      accepts('MITOCHONDRIA', 'mitochondira');
+      accepts('Photosynthesis', 'photosynthesis');
     });
-    mocha.it('accepts Greek -os ↔ Latin -us endings', () => {
-      accepts('Cronus', 'Cronos');
-      accepts('Herodotus', 'Herodotos');
+    mocha.it('does not accept one shared word of a multi-word answer', () => {
+      rejects('Plate tectonics', 'plate');
+      rejects('Sodium chloride', 'sodium');
     });
-    mocha.it('accepts doubled ↔ single consonants', () => {
-      accepts('Hippolytus', 'Hipolytus');
-      accepts('Achilles', 'Achiles');
+    mocha.it('accepts missing spaces between words', () => {
+      accepts('Photosynthesis', 'photo synthesis');
     });
-    mocha.it('still rejects genuinely different names (no over-merge)', () => {
-      rejects('Marius', 'Marcus');
-      rejects('Romulus', 'Remus');
-      rejects('Cato', 'Caesar');
-      rejects('Hector', 'Helenus');
+    mocha.it('accepts diacritics typed without accents', () => {
+      accepts('Schrödinger', 'Schrodinger');
     });
   });
 
-  mocha.describe('short Latin answers — strict on form', () => {
-    mocha.it('accepts an exact short Latin answer', () => {
-      accepts('Caesar', 'Caesar');
-      accepts('Octāviānus', 'octavianus');
+  mocha.describe('answerline directives and lists', () => {
+    mocha.it('accepts slash alternatives', () => {
+      accepts('basalt / granite', 'granite');
+      accepts('basalt / granite', 'basalt');
+      accepts('Deoxyribonucleic acid / DNA', 'DNA');
     });
-    mocha.it('rejects similarly-spelled but distinct Latin words', () => {
-      rejects('Marius', 'Marcus');
-      rejects('Romulus', 'Remus');
-      rejects('amat', 'amant');
-    });
-    mocha.it('still accepts slash alternatives on a short answer', () => {
-      accepts('De Coquendo / De Re Coquinaria', 'de coquendo');
-      accepts('De Coquendo / De Re Coquinaria', 'de re coquinaria');
-    });
-    mocha.it('does not treat comma-lists as sentences', () => {
-      // Mythology-style list answer — many words but commas dominate.
-      // A single correct entry should still be accepted via the short path.
-      const list = '[Three Of] Calliope, Clio, Euterpe, Erato, Melpomene, Polyhymnia, Terpsichore, Thalia, Urania';
-      accepts(list, 'calliope');
-    });
-    mocha.it('treats "Latin, English gloss" as alternative names, not sentence', () => {
-      // Latin term followed by short English gloss — typing either should pass.
-      const line = 'Post Scrīptum, Written Afterwards / After The Writing';
-      accepts(line, 'post scriptum');
-      accepts(line, 'after the writing');
-    });
-    mocha.it('ignores optional parenthesized text in answerline', () => {
-      accepts('(Battle Of) Caudine Forks', 'caudine forks');
-      accepts('(Battle Of) Caudine Forks', 'battle of caudine forks');
-    });
-    mocha.it('respects bracket prompt directives via short path', () => {
-      const res = checkAnswer('Confarreātiō [prompt on "wedding" before "what type"]', 'wedding');
+    mocha.it('prompts on a prompt directive, including a single letter', () => {
+      const res = checkAnswer('Sulfur [prompt on S]', 'S');
       assert.equal(res.directive, 'prompt');
+      assert.equal(res.directedPrompt, 'S');
+      accepts('Sulfur [prompt on S]', 'sulfur');
     });
-  });
-
-  mocha.describe('Language questions — every word required', () => {
-    const lang = { category: 'Language' };
-    const sentence = 'Māter verētur/timet/metuit nē fīlius dē/ex arbore ceciderit.';
-    const directive = (line, given, options = lang) => checkAnswer(line, given, options).directive;
-
-    mocha.it('does not accept one word of a multi-word answer', () => {
-      assert.notEqual(directive('Ablative Of Separation', 'ablative'), 'accept');
-      assert.notEqual(directive('Vestrārum Celerium Bovum', 'vestrarum'), 'accept');
-      assert.notEqual(directive('Septem Duodecimae', 'septem'), 'accept');
-      assert.notEqual(directive(sentence, 'mater'), 'accept');
+    mocha.it('accepts parenthetical accept aliases and standalone alternates', () => {
+      accepts('Tungsten (accept wolfram)', 'wolfram');
+      accepts('Tungsten (accept wolfram)', 'Tungsten');
+      accepts('MITOCHONDRIA (ACCEPT MITOCHONDRION)', 'mitochondrion');
+      accepts('Sodium chloride (NaCl)', 'NaCl');
+      accepts('Sodium chloride (NaCl)', 'sodium chloride');
+      const prompt = checkAnswer('Romulus (prompt on twins)', 'twins');
+      assert.equal(prompt.directive, 'prompt');
+      assert.equal(prompt.directedPrompt, 'twins');
     });
-    mocha.it('prompts on part of a short answer', () => {
-      assert.equal(directive('Ablative Of Separation', 'ablative'), 'prompt');
+    mocha.it('rejects a do-not-accept directive', () => {
+      rejects('Sulfur [do not accept oxygen]', 'oxygen');
+      accepts('Sulfur [do not accept oxygen]', 'sulfur');
     });
-    mocha.it('accepts the whole answer, words in any order', () => {
-      assert.equal(directive('Ablative Of Separation', 'ablative of separation'), 'accept');
-      assert.equal(directive('Vestrārum Celerium Bovum', 'celerium vestrarum bovum'), 'accept');
+    mocha.it('uses prompt and reject lists from the API', () => {
+      const options = {
+        acceptedAnswers: ['Ides of March', 'March 15'],
+        promptAnswers: ['March'],
+        rejectAnswers: ['May']
+      };
+      const prompt = checkAnswer('Ides of March / March 15 [prompt on March]', 'march', options);
+      assert.equal(prompt.directive, 'prompt');
+      assert.notEqual(checkAnswer('Ides of March / March 15', 'May', options).directive, 'accept');
+      assert.equal(checkAnswer('Ides of March / March 15', 'march 15', options).directive, 'accept');
     });
-    mocha.it('reads a glued slash as a choice between neighbouring words', () => {
-      assert.equal(directive(sentence, 'mater timet ne filius ex arbore ceciderit'), 'accept');
-      assert.equal(directive(sentence, 'mater veretur ne filius de arbore ceciderit'), 'accept');
-    });
-    mocha.it('lets clauses move but keeps each clause together', () => {
-      assert.equal(directive(sentence, 'ne filius de arbore ceciderit mater metuit'), 'accept');
-      assert.notEqual(directive(sentence, 'mater filius ne timet arbore ex ceciderit'), 'accept');
-    });
-    mocha.it('lets English to/the be left out', () => {
-      assert.equal(directive('To Hate', 'hate'), 'accept');
-      assert.equal(directive('Haereō, To Stick', 'haereo to stick'), 'accept');
-    });
-    mocha.it('accepts every part of a // list typed together', () => {
-      assert.equal(directive('Constantine / Constantinus Ii // Constantius Ii // Constans',
-        'constantine ii constantius ii constans'), 'accept');
-    });
-    mocha.it('leaves other categories on the lenient path', () => {
-      accepts('Marcus Tullius Cicero', 'cicero');
-      assert.equal(directive('Marcus Tullius Cicero', 'cicero', { category: 'Latin Literature' }), 'accept');
-    });
-  });
-
-  mocha.describe('word–meaning pairs (differentiate / derivation)', () => {
-    const grade = (line, given, question) =>
-      checkAnswer(line, given, { category: 'Language', question }).directive;
-    const differentiate = 'Differentiate in meaning between the verbs tollo and tolero.';
-    const tollo = 'Tollo – Lift; Tolero – Endure';
-
-    mocha.it('accepts just the English meanings, in order', () => {
-      assert.equal(grade(tollo, 'lift, endure', differentiate), 'accept');
-      assert.equal(grade('volo, volare: to fly, volo, velle: to want/wish', 'to fly and to want',
-        'Differentiate in meaning between volō, volāre and volō, velle.'), 'accept');
-      assert.equal(grade('Incendō – To Burn, Set On Fire // Incēdō – To March', 'burn march',
-        'Distinguish in meaning between incendō and incēdō.'), 'accept');
-      assert.equal(grade('Ars = art, skill artus = joint', 'skill, joint', 'Distinguish by meaning between ars and artus.'), 'accept');
-      assert.equal(grade('Vestigium, Footstep; Vestimentum, Clothing', 'footstep and clothing',
-        'Differentiate in meaning between vestigium and vestimentum.'), 'accept');
-    });
-    mocha.it('accepts each word with its meaning, in any order', () => {
-      assert.equal(grade(tollo, 'tollo lift, tolero endure', differentiate), 'accept');
-      assert.equal(grade(tollo, 'tolero - endure; tollo - lift', differentiate), 'accept');
-    });
-    mocha.it('rejects meanings given in the wrong order or wrongly', () => {
-      assert.notEqual(grade(tollo, 'endure, lift', differentiate), 'accept');
-      assert.notEqual(grade('Lātus - wide laetus - happy', 'latus - long, laetus - happy',
-        'Differentiate in meaning between the adjectives lātus and laetus.'), 'accept');
-    });
-    mocha.it('gives no credit for the words the question already gives', () => {
-      assert.notEqual(grade(tollo, 'tollo, tolero', differentiate), 'accept');
-    });
-    mocha.it('accepts just the Latin when the question gives the English', () => {
-      const question = 'From what Latin words do we derive “curious” and “concur”?';
-      assert.equal(grade('Curious – cūra; concur – currō', 'cura, curro', question), 'accept');
-      assert.notEqual(grade('Curious – cūra; concur – currō', 'curious, concur', question), 'accept');
-    });
-    mocha.it('accepts either half of a derivation answer', () => {
-      const question = 'From what Latin verb, with what meaning, do we derive “tradition”?';
-      assert.equal(grade('Dō – Give', 'give', question), 'accept');
-      assert.equal(grade('Dō – Give', 'do, to give', question), 'accept');
-      assert.equal(grade('Vitrum - Glass', 'vitrum', 'From what Latin noun is “vitriol” derived?'), 'accept');
-      assert.notEqual(grade('Vitrum - Glass', 'vitrum, poison', 'From what Latin noun is “vitriol” derived?'), 'accept');
-    });
-    mocha.it('needs both halves when the question asks for the Latin and the English', () => {
-      const line = 'Ad Astra Per Aspera – To The Stars Through Difficulties';
-      const question = 'Give both the Latin and English for the motto of Kansas.';
-      assert.notEqual(grade(line, 'ad astra per aspera', question), 'accept');
-      assert.equal(grade(line, 'ad astra per aspera, to the stars through difficulties', question), 'accept');
-      assert.notEqual(grade('Modus operandī = method of working', 'modus operandi',
-        'What Latin phrase with what English meaning describes the way a criminal always commits a crime?'), 'accept');
-    });
-    mocha.it('leaves answers that are not about meanings alone', () => {
-      assert.notEqual(grade('Star Wars: The Force Awakens', 'star wars',
-        'What 2015 mega-release might be known to the Romans as Bellum Astrōrum: Vīs Exsurgit?'), 'accept');
-      assert.notEqual(grade('Ans: Dūrē, dūriter', 'ans', 'Give two adverbs formed from dūrus.'), 'accept');
-      assert.notEqual(checkAnswer('Tarquinius Priscus - must have both names', 'must have both names',
-        { category: 'Roman History' }).directive, 'accept');
-    });
-    mocha.it('reads the whole answerline when the answer list splits the pairs', () => {
-      const res = checkAnswer('Incendō – To Burn, Set On Fire // Incēdō – To March', 'burn, march', {
-        category: 'Language',
-        question: 'Distinguish in meaning between incendō and incēdō.',
-        acceptedAnswers: ['Incendō – To Burn, Set On Fire', 'Incēdō – To March']
-      });
+    mocha.it('lists the index of the matched accepted answer', () => {
+      const options = { acceptedAnswers: ['Basalt', 'Granite'] };
+      const res = checkAnswer('Basalt / Granite', 'granite', options);
       assert.equal(res.directive, 'accept');
-    });
-  });
-
-  mocha.describe('split answer lists', () => {
-    const lang = { category: 'Language' };
-    const check = (line, given, options) => checkAnswer(line, given, options);
-
-    mocha.it('accepts any listed answer and says which one matched', () => {
-      const options = { acceptedAnswers: ['Hide', 'Skin'] };
-      assert.deepEqual(
-        [check('Hide, Skin', 'skin', options).directive, check('Hide, Skin', 'skin', options).matchedIndex],
-        ['accept', 1]);
-      assert.equal(check('Hide, Skin', 'hide', options).matchedIndex, 0);
-    });
-    mocha.it('reads each listed answer whole, so a comma does not split it', () => {
-      // "Lanx, Platter" asks for the noun and its meaning.
-      const options = { ...lang, acceptedAnswers: ['Lanx, Platter/Plate/Dish'] };
-      assert.notEqual(check('Lanx, Platter / Plate / Dish', 'lanx', options).directive, 'accept');
-      assert.equal(check('Lanx, Platter / Plate / Dish', 'lanx dish', options).directive, 'accept');
-    });
-    mocha.it('prompts on a prompt answer or part of a Language answer', () => {
-      const options = { acceptedAnswers: ['Ides of March', 'March 15'], promptAnswers: ['March'] };
-      assert.equal(check('Ides of March / March 15 [prompt on March]', 'march', options).directive, 'prompt');
-      assert.equal(check('Ablative of Separation', 'ablative', { ...lang, acceptedAnswers: ['Ablative of Separation'] }).directive, 'prompt');
-    });
-    mocha.it('rejects an answer the question says not to accept', () => {
-      const options = { acceptedAnswers: ['Octavian', 'Augustus'], rejectAnswers: ['Octavia'] };
-      assert.equal(checkAnswer('Octavian / Augustus [do not accept Octavia]', 'octavia', options).directive, 'reject');
-      assert.equal(checkAnswer('Octavian / Augustus [do not accept Octavia]', 'augustus', options).matchedIndex, 1);
+      assert.equal(res.matchedIndex, 1);
     });
     mocha.it('rejects an answer that is not listed', () => {
-      const options = { acceptedAnswers: ['Romulus'] };
-      const res = check('Romulus', 'remus', options);
+      const res = checkAnswer('Basalt', 'limestone', { acceptedAnswers: ['Basalt'] });
       assert.equal(res.directive, 'reject');
       assert.equal(res.matchedIndex, undefined);
-      rejects('Marius', 'Marcus');
     });
-    mocha.it('keeps working for questions without a list', () => {
-      accepts('Marcus Tullius Cicero', 'cicero');
+    mocha.it('rejects an explicitly rejected listed answer', () => {
+      const options = { acceptedAnswers: ['Mitochondria'], rejectAnswers: ['Chloroplast'] };
+      assert.equal(checkAnswer('Mitochondria', 'chloroplast', options).directive, 'reject');
+      assert.equal(checkAnswer('Mitochondria', 'mitochondria', options).directive, 'accept');
     });
   });
 });

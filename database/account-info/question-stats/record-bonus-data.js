@@ -1,5 +1,5 @@
 import { bonusData } from '../collections.js';
-import { bonuses } from '../../certamenreader/collections.js';
+import { bonuses } from '../../sciencebowlreader/collections.js';
 import getUserId from '../get-user-id.js';
 import { clampNumber, parseObjectId } from '../../../server/validate.js';
 

@@ -69,4 +69,4 @@ function database () {
 }
 
 export const accountInfo = database();
-export const certamenreader = database();
+export const sciencebowlreader = database();

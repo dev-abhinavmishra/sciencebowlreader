@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 //
-// Seed a local MongoDB with demo Certamen data so the site can be shown
+// Seed a local MongoDB with demo Science Bowl data so the site can be shown
 // without access to the production Atlas cluster.
 //
 //   npm run seed:demo            insert (or replace) the demo data
@@ -39,60 +39,129 @@ if (!isLocal && !process.argv.includes('--i-know-this-is-not-local')) {
   process.exit(1);
 }
 
-// Short category names: constants.js CATEGORIES, getSet's default filter and
-// the reader's own CERTAMEN_CATEGORIES all agree on these. Subcategories are
-// drawn from SUBCATEGORIES_FLATTENED so getSet's default filter matches too.
+// Demo toss-ups: [category, subcategory, question, answer, sanitized answer,
+// questionType, choices?]. Categories follow the DOE Science Bowl subject
+// areas used by constants.js, the reader and the set filter.
+const MC = 'multiple-choice';
+const SA = 'short-answer';
+const CQ = 'computation';
+
 const Q = [
-  ['Mythology', 'Mythology', 'This god was born after his mother Semele was destroyed by the sight of Zeus in his full glory, and was subsequently sewn into his father\'s thigh until ready to be born. His attendants the maenads tore Pentheus to pieces at his urging. The satyr Silenus served as his tutor. For 10 points, name this Greek god of wine and theater.', 'Dionysus (accept Bacchus)', 'Dionysus'],
-  ['Mythology', 'Mythology', 'This hero was given a ball of thread by Ariadne so that he could find his way back out. He lifted a boulder to retrieve his father\'s sandals and sword, and on his return voyage forgot to change his black sails. For 10 points, name this Athenian hero who slew the Minotaur.', 'Theseus', 'Theseus'],
-  ['Mythology', 'Mythology', 'This titan was condemned to hold up the heavens for his role in the Titanomachy. Heracles briefly took his burden while he fetched the apples of the Hesperides. Perseus later turned him to stone with the head of Medusa. For 10 points, name this Titan.', 'Atlas', 'Atlas'],
-  ['Mythology', 'Mythology', 'This goddess turned Arachne into a spider after losing a weaving contest, and sprang fully armed from the head of her father. Her aegis bore the head of Medusa. For 10 points, name this Roman goddess of wisdom, equated with Athena.', 'Minerva (accept Athena)', 'Minerva'],
-  ['Mythology', 'Mythology', 'After his wife died of a snake bite, this musician descended to the underworld and charmed Charon and Cerberus with his lyre. He was told not to look back, and did. For 10 points, name this Thracian bard.', 'Orpheus', 'Orpheus'],
+  // Life Science
+  ['Life Science', 'Biology', 'What organelle is known as the powerhouse of the cell because it produces most of its ATP?', 'Mitochondria (accept mitochondrion)', 'mitochondria', SA],
+  ['Life Science', 'Biology', 'In DNA, adenine pairs with which nitrogenous base? W) Cytosine X) Guanine Y) Thymine Z) Uracil', 'Y) THYMINE', 'thymine', MC,
+    [{ letter: 'W', text: 'Cytosine' }, { letter: 'X', text: 'Guanine' }, { letter: 'Y', text: 'Thymine' }, { letter: 'Z', text: 'Uracil' }]],
+  ['Life Science', 'Biology', 'Which blood cells carry oxygen from the lungs to the rest of the body? W) Platelets X) Red blood cells Y) White blood cells Z) Plasma cells', 'X) RED BLOOD CELLS', 'red blood cells', MC,
+    [{ letter: 'W', text: 'Platelets' }, { letter: 'X', text: 'Red blood cells' }, { letter: 'Y', text: 'White blood cells' }, { letter: 'Z', text: 'Plasma cells' }]],
+  ['Life Science', 'Biology', 'What process do plants use to convert sunlight, water and carbon dioxide into glucose and oxygen?', 'Photosynthesis', 'photosynthesis', SA],
+  ['Life Science', 'Biology', 'What is the largest organ of the human body? W) Liver X) Brain Y) Skin Z) Lungs', 'Y) SKIN', 'skin', MC,
+    [{ letter: 'W', text: 'Liver' }, { letter: 'X', text: 'Brain' }, { letter: 'Y', text: 'Skin' }, { letter: 'Z', text: 'Lungs' }]],
 
-  ['History', 'Ancient History', 'This emperor, whose full name was Gaius Octavius, defeated Mark Antony and Cleopatra at the Battle of Actium in 31 BC. He claimed to have found Rome a city of brick and left it a city of marble. For 10 points, name this first Roman emperor.', 'Augustus (accept Octavian)', 'Augustus'],
-  ['History', 'Ancient History', 'This general crossed the Alps with war elephants and destroyed a Roman army by double envelopment at Cannae in 216 BC. He was finally defeated at Zama by Scipio Africanus. For 10 points, name this Carthaginian commander.', 'Hannibal Barca', 'Hannibal'],
-  ['History', 'Ancient History', 'This emperor made his horse Incitatus a priest, declared war on Neptune, and was assassinated by the Praetorian Guard after four years in power. For 10 points, name this notoriously cruel third Roman emperor.', 'Caligula (accept Gaius Caesar)', 'Caligula'],
-  ['History', 'Ancient History', 'This body of water was called Mare Nostrum by the Romans. Pompey cleared it of pirates in three months under the Lex Gabinia. For 10 points, name this sea at the center of the Roman world.', 'Mediterranean Sea (accept Mare Nostrum)', 'Mediterranean Sea'],
-  ['History', 'Ancient History', 'This structure was begun under Vespasian and opened by Titus with a hundred days of games. It seated some fifty thousand spectators and was originally called the Flavian Amphitheatre. For 10 points, name this Roman arena.', 'Colosseum (accept Flavian Amphitheatre)', 'Colosseum'],
+  // Physical Science
+  ['Physical Science', 'Chemistry', 'What metal has the chemical symbol W?', 'Tungsten (accept wolfram)', 'tungsten', SA],
+  ['Physical Science', 'Chemistry', 'Which of these elements is a noble gas? W) Oxygen X) Nitrogen Y) Argon Z) Hydrogen', 'Y) ARGON', 'argon', MC,
+    [{ letter: 'W', text: 'Oxygen' }, { letter: 'X', text: 'Nitrogen' }, { letter: 'Y', text: 'Argon' }, { letter: 'Z', text: 'Hydrogen' }]],
+  ['Physical Science', 'Chemistry', 'What is the pH of a neutral aqueous solution at 25 degrees Celsius?', '7 (accept seven)', '7', CQ],
+  ['Physical Science', 'Chemistry', 'What is the molar mass of sulfuric acid, H2SO4, in grams per mole?', '98 (accept ninety-eight)', '98', CQ],
+  ['Physical Science', 'Physics', 'Which subatomic particle carries no electric charge? W) Proton X) Neutron Y) Electron Z) Positron', 'X) NEUTRON', 'neutron', MC,
+    [{ letter: 'W', text: 'Proton' }, { letter: 'X', text: 'Neutron' }, { letter: 'Y', text: 'Electron' }, { letter: 'Z', text: 'Positron' }]],
 
-  ['Literature', 'Classical Literature', 'This author wrote the Eclogues and the Georgics before beginning his greatest work, and reportedly asked on his deathbed that it be burned. For 10 points, name this Augustan poet whose Aeneid traces the founding of Rome.', 'Vergil (accept Virgil or Publius Vergilius Maro)', 'Vergil'],
-  ['Literature', 'Classical Literature', 'This poet was exiled to Tomis on the Black Sea by Augustus for a carmen et error. His fifteen-book epic runs from the creation of the world to the deification of Caesar. For 10 points, name this author of the Metamorphoses.', 'Ovid (accept Publius Ovidius Naso)', 'Ovid'],
-  ['Literature', 'Classical Literature', 'This orator delivered four speeches against a bankrupt patrician who plotted to overthrow the Republic in 63 BC. He opened by asking how long the man would abuse Rome\'s patience. For 10 points, name this consul and author of the Catilinarians.', 'Cicero (accept Marcus Tullius Cicero)', 'Cicero'],
-  ['Literature', 'Classical Literature', 'This poet addressed many poems to a woman he called Lesbia, and asked her for thousands of kisses in his fifth poem. Poem 85 begins odi et amo. For 10 points, name this neoteric poet of Verona.', 'Catullus (accept Gaius Valerius Catullus)', 'Catullus'],
-  ['Literature', 'Classical Literature', 'This playwright wrote the Menaechmi, whose twin brothers inspired Shakespeare\'s Comedy of Errors, as well as the Miles Gloriosus. For 10 points, name this Roman comic dramatist.', 'Plautus (accept Titus Maccius Plautus)', 'Plautus'],
+  // Earth and Space Science
+  ['Earth and Space Science', 'Astronomy', 'Which planet is known as the Red Planet because of iron oxide on its surface?', 'Mars', 'mars', SA],
+  ['Earth and Space Science', 'Earth Science', 'Which layer of Earth lies between the crust and the outer core?', 'Mantle', 'mantle', SA],
+  ['Earth and Space Science', 'Astronomy', 'Which planet has the Great Red Spot, a giant storm larger than Earth? W) Saturn X) Venus Y) Jupiter Z) Neptune', 'Y) JUPITER', 'jupiter', MC,
+    [{ letter: 'W', text: 'Saturn' }, { letter: 'X', text: 'Venus' }, { letter: 'Y', text: 'Jupiter' }, { letter: 'Z', text: 'Neptune' }]],
+  ['Earth and Space Science', 'Earth Science', 'What gas makes up about 78 percent of Earth\'s atmosphere?', 'Nitrogen (accept N2)', 'nitrogen', SA],
+  ['Earth and Space Science', 'Earth Science', 'What is the name of the ancient supercontinent that began to break apart about 200 million years ago?', 'Pangaea (accept Pangea)', 'pangaea', SA],
 
-  ['Language', 'Other Academic', 'This construction consists of a noun and a participle, both in the ablative case and agreeing in gender and number, and is grammatically independent of the main clause. For 10 points, name this Latin construction used to express time, cause, or circumstance.', 'ablative absolute', 'ablative absolute'],
-  ['Language', 'Other Academic', 'Give the Latin word, and its genitive, for the word meaning "king."', 'rex, regis', 'rex regis'],
-  ['Language', 'Other Academic', 'This mood is used in Latin for commands. Give the singular and plural forms of this mood for the second conjugation verb moneo.', 'mone, monete (imperative)', 'mone monete'],
-  ['Language', 'Other Academic', 'Translate into English: "Carpe diem, quam minimum credula postero."', 'Seize the day, trusting as little as possible in tomorrow', 'seize the day'],
-  ['Language', 'Other Academic', 'What case is used in Latin to indicate the indirect object of a verb?', 'dative', 'dative'],
+  // Energy
+  ['Energy', 'Energy Sources', 'What renewable energy technology uses photovoltaic cells to convert sunlight directly into electricity?', 'Solar energy (accept solar power or photovoltaics)', 'solar energy', SA],
+  ['Energy', 'Energy Sources', 'Which of these energy sources is renewable? W) Coal X) Natural gas Y) Wind Z) Petroleum', 'Y) WIND', 'wind', MC,
+    [{ letter: 'W', text: 'Coal' }, { letter: 'X', text: 'Natural gas' }, { letter: 'Y', text: 'Wind' }, { letter: 'Z', text: 'Petroleum' }]],
+  ['Energy', 'Energy Basics', 'What is the SI unit of energy, equal to the work done by a force of one newton over one meter?', 'Joule (accept J)', 'joule', SA],
+  ['Energy', 'Energy Basics', 'What type of energy is stored in a stretched spring or a drawn bow?', 'Potential energy (accept elastic potential energy)', 'potential energy', SA],
+  ['Energy', 'Energy Basics', 'What equation, published by Albert Einstein in 1905, expresses the equivalence of mass and energy?', 'E = mc^2 (accept E equals m c squared)', 'e mc2', SA],
 
-  ['Culture', 'Other Academic', 'This garment, a semicircular woolen wrap, could only be worn by Roman citizens. Its purple-bordered form, the praetexta, was worn by magistrates and freeborn boys. For 10 points, name this Roman garment.', 'toga', 'toga'],
-  ['Culture', 'Other Academic', 'At this Roman meal, diners reclined on couches around a low table in the triclinium. It was the principal meal of the day, following the ientaculum and prandium. For 10 points, name this Roman dinner.', 'cena', 'cena'],
-  ['Culture', 'Other Academic', 'This December festival honored an agricultural god, reversed the roles of masters and slaves, and featured the giving of small gifts called sigillaria. For 10 points, name this Roman holiday.', 'Saturnalia', 'Saturnalia'],
-  ['Culture', 'Other Academic', 'These structures carried water into Roman cities by gravity, and the Aqua Appia was the first of them. For 10 points, name these Roman water-supply structures.', 'aqueducts (accept aquaeductus)', 'aqueducts'],
-  ['Culture', 'Other Academic', 'This room was the central hall of a Roman house, open to the sky, with a basin called the impluvium beneath the opening. For 10 points, name this room.', 'atrium', 'atrium']
+  // Mathematics
+  ['Mathematics', 'Computation', 'What is 12 times 4?', '48 (accept forty-eight)', '48', CQ],
+  ['Mathematics', 'Computation', 'What is the decimal equivalent of the fraction 3/4?', '0.75 (accept three-fourths)', '0.75', CQ],
+  ['Mathematics', 'Computation', 'If f(x) = 2x + 1, what is f(5)?', '11 (accept eleven)', '11', CQ],
+  ['Mathematics', 'Computation', 'What is the perimeter of a square whose side length is 7 centimeters?', '28 centimeters (accept 28 cm)', '28', CQ],
+  ['Mathematics', 'Computation', 'What is the greatest common divisor of 36 and 48?', '12 (accept twelve)', '12', CQ],
+
+  // Mixed
+  ['Mixed', 'Physics', 'Which scientist proposed the theory of general relativity? W) Isaac Newton X) Albert Einstein Y) Niels Bohr Z) Galileo Galilei', 'X) ALBERT EINSTEIN', 'albert einstein', MC,
+    [{ letter: 'W', text: 'Isaac Newton' }, { letter: 'X', text: 'Albert Einstein' }, { letter: 'Y', text: 'Niels Bohr' }, { letter: 'Z', text: 'Galileo Galilei' }]],
+  ['Mixed', 'Physics', 'What is the SI unit of electric current?', 'Ampere (accept amp or A)', 'ampere', SA],
+  ['Mixed', 'Biology', 'Which gas do plants absorb from the atmosphere for photosynthesis? W) Oxygen X) Carbon dioxide Y) Nitrogen Z) Hydrogen', 'X) CARBON DIOXIDE', 'carbon dioxide', MC,
+    [{ letter: 'W', text: 'Oxygen' }, { letter: 'X', text: 'Carbon dioxide' }, { letter: 'Y', text: 'Nitrogen' }, { letter: 'Z', text: 'Hydrogen' }]],
+  ['Mixed', 'Physics', 'What is the SI unit of power, equal to one joule per second?', 'Watt (accept W)', 'watt', SA],
+  ['Mixed', 'Computation', 'A car travels 120 kilometers in 2 hours. What is its average speed in kilometers per hour?', '60 kilometers per hour (accept 60 km/h)', '60', CQ]
 ];
 
-const BONUS_FOR = {
-  Mythology: ['This bonus is on the labors of Heracles. For 10 points each:', ['This first labor required Heracles to slay a beast whose hide no weapon could pierce.', 'For this second labor, Heracles burned the necks of a many-headed swamp monster.', 'Heracles cleaned these stables in a single day by diverting two rivers.'], ['Nemean Lion', 'Lernaean Hydra', 'Augean Stables']],
-  History: ['This bonus is on the Julio-Claudian dynasty. For 10 points each:', ['This first emperor held the title Augustus.', 'This emperor stuttered, was thought unfit to rule, and conquered Britain.', 'This last Julio-Claudian was blamed for the Great Fire of Rome.'], ['Augustus', 'Claudius', 'Nero']],
-  Literature: ['This bonus is on Roman epic. For 10 points each:', ['This poet wrote the Aeneid.', 'This Trojan hero is the poem\'s protagonist.', 'This queen of Carthage kills herself when the hero departs.'], ['Vergil', 'Aeneas', 'Dido']],
-  Language: ['This bonus is on Latin cases. For 10 points each:', ['This case marks the subject of a sentence.', 'This case marks the direct object.', 'This case marks possession.'], ['nominative', 'accusative', 'genitive']],
-  Culture: ['This bonus is on Roman daily life. For 10 points each:', ['This garment marked Roman citizenship.', 'This was the main Roman meal of the day.', 'This December festival inverted social roles.'], ['toga', 'cena', 'Saturnalia']]
+// Single-part Science Bowl bonuses (10 points, no leadin), one pool per area.
+const BONUSES = {
+  'Life Science': [
+    ['What organelle is the site of protein synthesis in a cell?', 'Ribosome (accept ribosomes)', 'ribosome', SA],
+    ['Which base pairs with cytosine in a molecule of DNA? W) Adenine X) Guanine Y) Thymine Z) Uracil', 'X) GUANINE', 'guanine', MC,
+      [{ letter: 'W', text: 'Adenine' }, { letter: 'X', text: 'Guanine' }, { letter: 'Y', text: 'Thymine' }, { letter: 'Z', text: 'Uracil' }]],
+    ['What enzyme in human saliva begins the digestion of starch?', 'Amylase (accept salivary amylase)', 'amylase', SA],
+    ['Which vascular tissue transports water and minerals from the roots to the rest of a plant?', 'Xylem', 'xylem', SA],
+    ['What is the name of the process by which a cell divides to produce two genetically identical daughter cells?', 'Mitosis', 'mitosis', SA]
+  ],
+  'Physical Science': [
+    ['Which subatomic particle determines the atomic number of an element? W) Neutron X) Proton Y) Electron Z) Photon', 'X) PROTON', 'proton', MC,
+      [{ letter: 'W', text: 'Neutron' }, { letter: 'X', text: 'Proton' }, { letter: 'Y', text: 'Electron' }, { letter: 'Z', text: 'Photon' }]],
+    ['What is the chemical formula for table salt?', 'NaCl (accept sodium chloride)', 'nacl', SA],
+    ['What is the SI unit of electrical resistance?', 'Ohm (accept omega)', 'ohm', SA],
+    ['Which of these elements is a halogen? W) Sodium X) Chlorine Y) Argon Z) Calcium', 'X) CHLORINE', 'chlorine', MC,
+      [{ letter: 'W', text: 'Sodium' }, { letter: 'X', text: 'Chlorine' }, { letter: 'Y', text: 'Argon' }, { letter: 'Z', text: 'Calcium' }]],
+    ['What type of reaction occurs when an acid and a base react to form water and a salt?', 'Neutralization (accept neutralization reaction)', 'neutralization', SA]
+  ],
+  'Earth and Space Science': [
+    ['What is the name of the galaxy that contains Earth?', 'Milky Way (accept Milky Way Galaxy)', 'milky way', SA],
+    ['What is molten rock beneath Earth\'s surface called?', 'Magma', 'magma', SA],
+    ['Which layer of Earth is liquid and generates the planet\'s magnetic field? W) Crust X) Mantle Y) Outer core Z) Inner core', 'Y) OUTER CORE', 'outer core', MC,
+      [{ letter: 'W', text: 'Crust' }, { letter: 'X', text: 'Mantle' }, { letter: 'Y', text: 'Outer core' }, { letter: 'Z', text: 'Inner core' }]],
+    ['What instrument is used to measure atmospheric pressure?', 'Barometer', 'barometer', SA],
+    ['What is the scientific study of earthquakes called?', 'Seismology', 'seismology', SA]
+  ],
+  Energy: [
+    ['What is the energy of motion called?', 'Kinetic energy', 'kinetic energy', SA],
+    ['What is the SI unit of power, equal to one joule per second?', 'Watt (accept W)', 'watt', SA],
+    ['Which device converts light directly into electricity? W) Turbine X) Photovoltaic cell Y) Generator Z) Battery', 'X) PHOTOVOLTAIC CELL', 'photovoltaic cell', MC,
+      [{ letter: 'W', text: 'Turbine' }, { letter: 'X', text: 'Photovoltaic cell' }, { letter: 'Y', text: 'Generator' }, { letter: 'Z', text: 'Battery' }]],
+    ['What form of energy is stored in the chemical bonds of fuels such as gasoline?', 'Chemical energy', 'chemical energy', SA],
+    ['What law states that energy can be neither created nor destroyed, only transformed?', 'Conservation of energy (accept first law of thermodynamics)', 'conservation of energy', SA]
+  ],
+  Mathematics: [
+    ['What is 15 percent of 200?', '30 (accept thirty)', '30', CQ],
+    ['What is the value of 2 to the fifth power?', '32 (accept thirty-two)', '32', CQ],
+    ['What is the sum of the interior angles of a triangle, in degrees?', '180 degrees (accept 180)', '180', CQ],
+    ['What is the slope of the line y = 3x - 2?', '3 (accept three)', '3', CQ],
+    ['What is the square root of 144?', '12 (accept twelve)', '12', CQ]
+  ],
+  Mixed: [
+    ['What is the SI unit of force?', 'Newton (accept N)', 'newton', SA],
+    ['Which planet is closest to the Sun? W) Venus X) Mercury Y) Earth Z) Mars', 'X) MERCURY', 'mercury', MC,
+      [{ letter: 'W', text: 'Venus' }, { letter: 'X', text: 'Mercury' }, { letter: 'Y', text: 'Earth' }, { letter: 'Z', text: 'Mars' }]],
+    ['What element makes up most of the Sun by mass?', 'Hydrogen', 'hydrogen', SA],
+    ['What is 100 divided by 4?', '25 (accept twenty-five)', '25', CQ],
+    ['What is the chemical symbol for gold?', 'Au', 'au', SA]
+  ]
 };
 
 const SETS = [
-  { name: '2024 NJCL National', year: 2024, difficulty: 5, packets: 3 },
-  { name: '2023 State Latin Forum', year: 2023, difficulty: 3, packets: 2 }
+  { name: 'NSB Demo 2026', year: 2026, difficulty: 5, packets: 2 },
+  { name: 'Science Bowl Practice Set', year: 2025, difficulty: 3, packets: 1 }
 ];
 
 const DEMO_USERS = [
   { username: process.env.DEV_USERNAME || 'local@dev', name: process.env.DEV_NAME || 'Local Dev' },
-  { username: 'quintus_a', name: 'Quintus A.' },
-  { username: 'caecilia_m', name: 'Caecilia M.' },
-  { username: 'flavia99', name: 'Flavia N.' },
-  { username: 'plinium_x', name: 'Plinius X.' }
+  { username: 'ada_l', name: 'Ada L.' },
+  { username: 'curie_m', name: 'Curie M.' },
+  { username: 'tyson_n', name: 'Tyson N.' },
+  { username: 'noether_e', name: 'Noether E.' }
 ];
 
 /** Deterministic PRNG so repeated seeds produce the same demo numbers. */
@@ -113,7 +182,7 @@ function idAt (date) {
 const client = new MongoClient(uri);
 await client.connect();
 
-const cr = client.db('certamenreader');
+const cr = client.db('sciencebowlreader');
 const ai = client.db('account-info');
 
 const sets = cr.collection('sets');
@@ -174,12 +243,12 @@ for (const set of SETS) {
 
     // Rotate the question pool so each packet differs.
     const offset = (p - 1) * 5;
-    const picks = Q.map((_, i) => Q[(i + offset) % Q.length]);
+    const picks = Q.map((_, i) => ({ item: Q[(i + offset) % Q.length], index: i }));
 
-    const tossupDocs = picks.map(([category, subcategory, question, answer, sanitized], i) => {
+    const tossupDocs = picks.map(({ item: [category, subcategory, question, answer, sanitized, questionType, choices], index: i }) => {
       const _id = new ObjectId();
       seededTossups.push({ _id, category, subcategory, setId, difficulty: set.difficulty });
-      return {
+      const doc = {
         _id,
         question,
         answer,
@@ -187,6 +256,7 @@ for (const set of SETS) {
         question_sanitized: question,
         category,
         subcategory,
+        questionType,
         difficulty: set.difficulty,
         packet: { _id: packetId, name: packetName, number: p },
         set: setEmbed,
@@ -200,21 +270,25 @@ for (const set of SETS) {
         updatedAt: now,
         demo: true
       };
+      if (choices) doc.choices = choices;
+      return doc;
     });
     await tossups.insertMany(tossupDocs);
     tossupCount += tossupDocs.length;
 
-    const bonusDocs = tossupDocs.map((t, i) => {
-      const [leadin, parts, answers] = BONUS_FOR[t.category];
-      return {
+    const bonusDocs = picks.map(({ item: [category], index: i }) => {
+      const pool = BONUSES[category];
+      const [question, answer, sanitized, questionType, choices] = pool[i % pool.length];
+      const doc = {
         _id: new ObjectId(),
-        leadin,
-        parts,
-        answers,
-        answers_sanitized: answers,
-        values: [10, 10, 10],
-        category: t.category,
-        subcategory: t.subcategory,
+        leadin: '',
+        parts: [question],
+        answers: [answer],
+        answers_sanitized: [sanitized],
+        values: [10],
+        category,
+        subcategory: tossupDocs[i].subcategory,
+        questionType,
         difficulty: set.difficulty,
         packet: { _id: packetId, name: packetName, number: p },
         set: setEmbed,
@@ -229,6 +303,8 @@ for (const set of SETS) {
         updatedAt: now,
         demo: true
       };
+      if (choices) doc.choices = choices;
+      return doc;
     });
     await bonuses.insertMany(bonusDocs);
     bonusCount += bonusDocs.length;
@@ -269,9 +345,11 @@ userDocs.forEach((user, userIndex) => {
     for (let i = 0; i < count; i++) {
       const q = seededTossups[Math.floor(random() * seededTossups.length)];
       const correct = random() < skill;
-      const celerity = correct ? 0.35 + random() * 0.55 : 0;
-      const power = correct && celerity > 0.75;
-      const pointValue = correct ? (power ? 15 : 10) : (random() < 0.35 ? -5 : 0);
+      // buzzFraction: 0 is the first word, 1 is the last; lower is faster.
+      const buzzFraction = correct ? 0.35 + random() * 0.55 : 0;
+      // A correct interrupt (buzz before the end) is worth the same 4 points.
+      // Keep pp as a speed stat for the existing dashboard and leaderboard.
+      const pp = correct ? Math.round(((1 - buzzFraction) * 100 + (buzzFraction < 0.25 ? 40 : 0)) * 10) / 10 : 0;
       buzzes.push({
         _id: idAt(when),
         user_id: user._id,
@@ -281,9 +359,9 @@ userDocs.forEach((user, userIndex) => {
         subcategory: q.subcategory,
         difficulty: q.difficulty,
         isCorrect: correct,
-        pointValue,
-        celerity,
-        pp: correct ? Math.round((celerity * 100 + (power ? 40 : 0)) * 10) / 10 : 0,
+        pointValue: correct ? 4 : 0,
+        celerity: buzzFraction,
+        pp,
         multiplayer: false,
         createdAt: when,
         demo: true

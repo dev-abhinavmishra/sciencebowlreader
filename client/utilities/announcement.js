@@ -6,7 +6,7 @@
 const ANNOUNCEMENT_ID = 'whats-new-2026-10';
 
 const ITEMS = [
-  ['Source Check', 'Ask a question or paste a tossup, and get an answer cited to the page of the NJCL source books it came from.', '/source-check'],
+  ['Source Check', 'Ask a question or paste a tossup, and get an answer cited to the reference passages it came from.', '/source-check'],
   ['Your home page is your profile', 'Your stats, recent activity and starred questions are all now in the home page.', '/'],
   ['A Database menu', 'You can now browse sets and view whole sets in a pdf rendered form.', '/db'],
   ['Log in with email', 'Accounts no longer need Google: you can also sign in with an email and password.', null]];
@@ -49,7 +49,7 @@ export function showAnnouncementOnce (user) {
           <div class="modal-header">
             <div>
               <span class="ed-eyebrow">What's new</span>
-              <h5 class="modal-title" id="whats-new-title">New on <em>Certamen Reader</em></h5>
+              <h5 class="modal-title" id="whats-new-title">New on <em>Science Bowl Reader</em></h5>
             </div>
             <button class="btn-close" data-bs-dismiss="modal" type="button" aria-label="Close"></button>
           </div>

@@ -1,5 +1,5 @@
-import getBonusForTossup from '../../database/certamenreader/get-bonus-for-tossup.js';
-import { canAccessSet } from '../../database/certamenreader/set-privacy.js';
+import getBonusForTossup from '../../database/sciencebowlreader/get-bonus-for-tossup.js';
+import { canAccessSet } from '../../database/sciencebowlreader/set-privacy.js';
 import { getVerifiedUsername } from '../../server/authentication.js';
 
 import { Router } from 'express';

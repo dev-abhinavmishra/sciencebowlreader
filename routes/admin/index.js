@@ -1,7 +1,7 @@
 import isAdmin from '../../database/account-info/is-admin.js';
 import { checkToken } from '../../server/authentication.js';
-import { certamenreader } from '../../database/databases.js';
-import { tossups as tossupsCollection, bonuses as bonusesCollection, sets as setsCollection, packets as packetsCollection } from '../../database/certamenreader/collections.js';
+import { sciencebowlreader } from '../../database/databases.js';
+import { tossups as tossupsCollection, bonuses as bonusesCollection, sets as setsCollection, packets as packetsCollection } from '../../database/sciencebowlreader/collections.js';
 
 import usersRouter from './users.js';
 import schoolsRouter from './schools.js';
@@ -9,7 +9,7 @@ import schoolsRouter from './schools.js';
 import { Router } from 'express';
 
 const router = Router();
-const uploads = certamenreader.collection('uploads');
+const uploads = sciencebowlreader.collection('uploads');
 
 router.use(async (req, res, next) => {
   // Local-dev bypass: the dev user isn't in the users collection, so the

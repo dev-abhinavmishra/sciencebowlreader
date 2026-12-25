@@ -1,13 +1,13 @@
-import { certamenreader } from '../databases.js';
+import { sciencebowlreader } from '../databases.js';
 
-const tournaments = certamenreader.collection('tournaments');
-const tournamentEntries = certamenreader.collection('tournamentEntries');
-const tournamentAttempts = certamenreader.collection('tournamentAttempts');
+const tournaments = sciencebowlreader.collection('tournaments');
+const tournamentEntries = sciencebowlreader.collection('tournamentEntries');
+const tournamentAttempts = sciencebowlreader.collection('tournamentAttempts');
 // Team tournaments: teams, the people on them (by email, linked to an account
 // when someone signs in with that email) and the rooms each round is played in.
-const tournamentTeams = certamenreader.collection('tournamentTeams');
-const tournamentRoster = certamenreader.collection('tournamentRoster');
-const tournamentMatches = certamenreader.collection('tournamentMatches');
+const tournamentTeams = sciencebowlreader.collection('tournamentTeams');
+const tournamentRoster = sciencebowlreader.collection('tournamentRoster');
+const tournamentMatches = sciencebowlreader.collection('tournamentMatches');
 
 tournaments.createIndex({ organizer: 1 }).catch(() => {});
 // One entry per player per tournament, and one attempt per player per round:

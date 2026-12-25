@@ -36,7 +36,7 @@ const join = x => (Array.isArray(x) ? x.join(' ') : x ?? '');
 
 async function main () {
   const client = await MongoClient.connect(LOCAL_MONGO);
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   try {
     const batches = process.argv.includes('--batch')
       ? process.argv.slice(process.argv.indexOf('--batch') + 1).filter(a => !a.startsWith('--'))

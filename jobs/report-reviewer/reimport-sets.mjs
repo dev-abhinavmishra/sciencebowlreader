@@ -8,7 +8,7 @@
  * items never made it in at all.
  *
  * This works per set, from the original tournament .txt
- * (certamenquestionparser/data/tournaments/txt):
+ * (sciencebowlquestionparser/data/tournaments/txt):
  *   1. Split the source into numbered items ("1.", "2.", …) per round —
  *      deterministic, no model.
  *   2. Match every Mongo row to the item it came from by text, and infer each
@@ -47,7 +47,7 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(__dirname, 'out');
 const SOURCE_DIR = argValue('--source-dir') ??
-  resolve(__dirname, '../../../certamenquestionparser/data/tournaments/txt');
+  resolve(__dirname, '../../../sciencebowlquestionparser/data/tournaments/txt');
 
 const MODEL = argValue('--model') ?? process.env.GEMINI_MODEL ?? 'gemini-3.8-flash';
 const LOCATION = argValue('--location') ?? process.env.VERTEX_LOCATION ?? 'global';
@@ -165,7 +165,7 @@ const NOISE_LINE = [
   /-\s*PAGE\s*\d+\s*$/i,
   /^\s*PAGE\s*\d+\s*$/i,
   /^\s*(ROUND\s+\w+|SEMI-?FINALS?|FINALS?|EXTRAS?|TIE-?BREAKERS?.*|EXTRA QUESTIONS.*)\s*$/i,
-  /^\s*\d{4}\s+.*CERTAMEN\s*$/i,
+  /^\s*\d{4}\s+.*SCIENCE BOWL\s*$/i,
   /^\s*(NOVICE|INTERMEDIATE|ADVANCED|UPPER|LOWER)(\s+(LEVEL|DIVISION))?\s*$/i
 ];
 
@@ -269,7 +269,7 @@ const SPLIT_SCHEMA = {
   }
 };
 
-const SYSTEM = `You split numbered items from PUBLISHED Latin Certamen packets. Each item
+const SYSTEM = `You split numbered items from PUBLISHED Latin Science Bowl packets. Each item
 is one TOSSUP followed by its BONI (usually two, sometimes marked "B1"/"B2",
 "BONUS", "a."/"b.", often unmarked). The first question in the item is the
 tossup; every later question is a bonus part. Each question's answer follows it,
@@ -664,7 +664,7 @@ async function planSet (db, ai, setName, outPath) {
 async function plan () {
   const client = new MongoClient(loadMongoUri());
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const sets = await targetSets(db);
   if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true });
   const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
@@ -723,7 +723,7 @@ async function finalize (planPath) {
   const recs = readFileSync(resolve(planPath), 'utf8').trim().split('\n').map(l => JSON.parse(l));
   const client = new MongoClient(loadMongoUri());
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const demote = (r, why) => {
     if (r.auto) { r.auto = false; r.warnings.push(why); }
     if (r.tossupAction === 'renumber') { r.tossupAction = 'none'; r.warnings.push(why); }
@@ -827,7 +827,7 @@ async function apply (planPath, write) {
 
   const client = new MongoClient(loadMongoUri());
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const tossups = db.collection('tossups');
   const bonuses = db.collection('bonuses');
   const questionFixes = db.collection('questionFixes');
@@ -1000,7 +1000,7 @@ async function apply (planPath, write) {
 async function undo (batchId) {
   const client = new MongoClient(loadMongoUri());
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const fixes = await db.collection('questionFixes').find({ batchId }).toArray();
   for (const f of fixes) {
     const unset = Object.fromEntries((f.addedBackups ?? []).map(k => [k, '']));

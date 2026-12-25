@@ -5,11 +5,11 @@ import RateLimit from '../RateLimit.js';
 
 import { HEADER, ENDC, OKBLUE, OKGREEN } from '../../bcolors.js';
 import { DEFAULT_MIN_YEAR, DEFAULT_MAX_YEAR } from '../../constants.js';
-import getRandomTossups from '../../database/certamenreader/get-random-tossups.js';
-import getSet from '../../database/certamenreader/get-set.js';
-import getSetList from '../../database/certamenreader/get-set-list.js';
-import getNumPackets from '../../database/certamenreader/get-num-packets.js';
-import { isPrivateSetOwner, privateSetOwner } from '../../database/certamenreader/set-privacy.js';
+import getRandomTossups from '../../database/sciencebowlreader/get-random-tossups.js';
+import getSet from '../../database/sciencebowlreader/get-set.js';
+import getSetList from '../../database/sciencebowlreader/get-set-list.js';
+import getNumPackets from '../../database/sciencebowlreader/get-num-packets.js';
+import { isPrivateSetOwner, privateSetOwner } from '../../database/sciencebowlreader/set-privacy.js';
 
 import { insertTokensIntoHTML } from '../../client/utilities/insert-tokens-into-html.js';
 import { sanitizeRounds } from '../../client/utilities/rounds.js';
@@ -76,11 +76,13 @@ function normalizeSetNames (value) {
 }
 
 /**
+ * Science Bowl toss-up scoring: +4 correct, 0 for an answer after the
+ * question was fully read, and -4 for a wrong interrupt (which is how the
+ * room records the 4-point penalty the other team receives).
  * @returns {Number} The number of points scored on a tossup.
  */
-function scoreTossup ({ isCorrect, endOfQuestion, isPace = false }) {
-  const negValue = isPace ? 0 : -5;
-  return isCorrect ? 10 : endOfQuestion ? 0 : negValue;
+function scoreTossup ({ isCorrect, endOfQuestion }) {
+  return isCorrect ? 4 : endOfQuestion ? 0 : -4;
 }
 
 export default class TossupRoom {
@@ -169,8 +171,8 @@ export default class TossupRoom {
     this.timerPhase = 'idle';
     this.timerMax = 0;
 
-    this.DEAD_TIME_LIMIT = 10; // time to buzz after question finishes reading
-    this.ANSWER_TIME_LIMIT = 5; // time to give answer after buzzing
+    this.DEAD_TIME_LIMIT = 5; // Science Bowl lockout: seconds to buzz after the question is read
+    this.ANSWER_TIME_LIMIT = 2; // Science Bowl answer window: seconds to begin the answer
 
     getSetList().then(({ setList }) => {
       this.setList = setList;

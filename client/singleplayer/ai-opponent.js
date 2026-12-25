@@ -2,7 +2,7 @@
  * AI opponent for singleplayer practice mode.
  *
  * The AI decides where to buzz by segmenting the tossup into clues using
- * sentence/clause boundaries (certamen tossups separate clues with periods,
+ * sentence/clause boundaries (science bowl tossups separate clues with periods,
  * semicolons, and commas followed by connectives like "who" or "after").
  * Difficulty controls which clue the AI buzzes on and how often it's right:
  * an expert buzzes after the first clue, a novice waits until the end.

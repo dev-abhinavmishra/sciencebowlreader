@@ -3,9 +3,9 @@ import api from '../api/index.js';
 import { formatAnswerline, formatAnswerList, removeParentheses } from './strings.js';
 import { roundLabel, roundPageUrl } from './rounds.js';
 
-const CERTAMEN_CATEGORIES = ['Mythology', 'Roman History', 'Latin Literature', 'Language', 'Culture'];
+const SCIENCE_BOWL_CATEGORIES = ['Life Science', 'Physical Science', 'Earth and Space Science', 'Energy', 'Mathematics', 'Mixed'];
 
-// Constants and functions useful for certamen packet reading.
+// Constants and functions useful for science bowl packet reading.
 
 function arrayToRange (array) {
   if (array.length === 0) return '';
@@ -155,7 +155,7 @@ function addCardAdminControls (cardBody, tossup, questionCounterId) {
   placeholder.selected = true;
   catSelect.appendChild(placeholder);
 
-  for (const cat of CERTAMEN_CATEGORIES) {
+  for (const cat of SCIENCE_BOWL_CATEGORIES) {
     const opt = document.createElement('option');
     opt.value = cat;
     opt.textContent = cat;

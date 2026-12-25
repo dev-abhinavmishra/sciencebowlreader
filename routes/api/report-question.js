@@ -1,4 +1,4 @@
-import reportQuestion from '../../database/certamenreader/report-question.js';
+import reportQuestion from '../../database/sciencebowlreader/report-question.js';
 
 import { Router } from 'express';
 

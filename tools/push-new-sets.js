@@ -25,7 +25,7 @@ import { createInterface } from 'readline/promises';
 import { fileURLToPath } from 'url';
 import { ensureLocalMongo, LOCAL_MONGO } from './local-mongo.js';
 
-const DB = 'certamenreader';
+const DB = 'sciencebowlreader';
 const QUESTIONS = ['packets', 'tossups', 'bonuses'];
 const BATCH = 1000;
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), 'out');

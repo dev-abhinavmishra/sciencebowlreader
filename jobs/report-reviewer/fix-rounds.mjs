@@ -133,7 +133,7 @@ function outline (raw) {
   }).join('\n');
 }
 
-const OUTLINE_PROMPT = `This is an outline of a Latin Certamen tournament packet file: header-like
+const OUTLINE_PROMPT = `This is an outline of a Latin Science Bowl tournament packet file: header-like
 lines and the first words of each numbered question, with line numbers. A
 tournament has several ROUNDS (e.g. Round 1, Round 2, Semi-finals, Finals),
 each usually about 20 numbered tossups (each tossup has its boni, not shown).
@@ -391,7 +391,7 @@ function sizesNow (rows) {
 async function plan () {
   const client = new MongoClient(loadMongoUri());
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const names = argValue('--sets');
   const sets = names ? names.split(',').map(s => s.trim()) : (await db.collection('tossups').distinct('setName', { 'set.private': { $ne: true } })).sort();
   if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true });
@@ -441,7 +441,7 @@ async function apply (planPath, write) {
 
   const client = new MongoClient(loadMongoUri());
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const now = new Date();
   const batchId = `rounds-${now.toISOString().replace(/[-:T.]/g, '').slice(0, 14)}`;
   const log = db.collection('roundFixes');
@@ -509,7 +509,7 @@ async function apply (planPath, write) {
 async function undo (batchId) {
   const client = new MongoClient(loadMongoUri());
   await client.connect();
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const logs = await db.collection('roundFixes').find({ batchId, undoneAt: { $exists: false } }).toArray();
   for (const l of logs) {
     const docs = new Map(l.packetsBefore.map(p => [String(p._id), p]));

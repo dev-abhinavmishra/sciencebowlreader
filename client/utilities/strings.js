@@ -12,7 +12,7 @@ function titleCase (name) {
   return name.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 }
 
-// Render a Certamen answerline so the reveal is readable instead of a wall of
+// Render a Science Bowl answerline so the reveal is readable instead of a wall of
 // braces and slashes. The raw form
 //   Patriam {(Prō)Tegere / Dēfendere / Cūstōdīre / Tuērī / Servāre} Melius (Est) {Quam (Ex)Fugere // (Ex)Fugiendō} [Accept Equivalents]
 // becomes

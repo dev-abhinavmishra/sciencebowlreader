@@ -370,7 +370,7 @@ function categoryPlan (item, stored) {
 
 async function makePlan () {
   const client = await MongoClient.connect(LOCAL_MONGO);
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
   const planPath = join(OUT_DIR, `reparse_${stamp}.jsonl`);
   const votesIn = join(OUT_DIR, `reparse_${stamp}_votes_in.jsonl`);
@@ -458,7 +458,7 @@ async function apply (planPath, write) {
   if (needVotes && !existsSync(votesPath)) console.log('no votes file: disputed categories keep their stored value (run --vote first)');
 
   const client = await MongoClient.connect(LOCAL_MONGO);
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const now = new Date();
   const batchId = `reparse-${now.toISOString().replace(/\D/g, '').slice(0, 14)}`;
   const counts = {}; const bump = k => { counts[k] = (counts[k] ?? 0) + 1; };
@@ -606,7 +606,7 @@ const sameTime = (a, b) => (a == null && b == null) || (a != null && b != null &
 
 async function undo (batchId, write) {
   const client = await MongoClient.connect(LOCAL_MONGO);
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   try {
     const fixes = await db.collection('questionFixes').find({ batchId }).toArray();
     for (const f of fixes) {

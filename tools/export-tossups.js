@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 //
 // Export the public tossup corpus from MongoDB to a JSON file in the same
-// mongoexport-style format certamenquestionparser's data/tossups/tossups.json
+// mongoexport-style format sciencebowlquestionparser's data/tossups/tossups.json
 // uses (Extended JSON: {"$oid": …}, {"$date": …}; 2-space indent).
 //
 //   node tools/export-tossups.js <out.json>
@@ -32,7 +32,7 @@ if (!outPath) {
 const client = new MongoClient(uri);
 await client.connect();
 try {
-  const docs = await client.db('certamenreader').collection('tossups')
+  const docs = await client.db('sciencebowlreader').collection('tossups')
     .find({ 'set.private': { $ne: true }, demo: { $ne: true } })
     .toArray();
   // Sorted here, not server-side: the Atlas tier caps in-memory sorts at 32 MB.

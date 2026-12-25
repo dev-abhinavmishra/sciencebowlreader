@@ -29,7 +29,7 @@ export function maintenanceMiddleware (req, res, next) {
   res.set('Retry-After', '600');
   res.set('Cache-Control', 'no-store');
   if (req.path.startsWith('/api/') || req.path.startsWith('/auth/')) {
-    return res.status(503).json({ error: 'Certamen Reader is down for maintenance. Please try again in a few minutes.' });
+    return res.status(503).json({ error: 'Science Bowl Reader is down for maintenance. Please try again in a few minutes.' });
   }
   res.status(503).sendFile('maintenance.html', { root: './client' });
 }

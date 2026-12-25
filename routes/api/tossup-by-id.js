@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import getTossup from '../../database/certamenreader/get-tossup.js';
+import getTossup from '../../database/sciencebowlreader/get-tossup.js';
 import { getVerifiedUsername } from '../../server/authentication.js';
 import { ObjectId } from 'mongodb';
 

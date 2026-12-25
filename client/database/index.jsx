@@ -13,7 +13,7 @@ import { formatAnswerline } from '../utilities/strings.js';
 
 const paginationShiftLength = window.screen.width > 992 ? 10 : 5;
 
-const CATEGORIES = ['Mythology', 'Roman History', 'Latin Literature', 'Language', 'Culture'];
+const CATEGORIES = ['Life Science', 'Physical Science', 'Earth and Space Science', 'Energy', 'Mathematics', 'Mixed'];
 const LEVEL_NAMES = { 1: 'Novice', 5: 'Intermediate', 10: 'Advanced' };
 const SCOPE_OPTIONS = [
   { value: 'all', label: 'All text' },
@@ -1890,7 +1890,7 @@ function QueryForm () {
               type='search'
               className='db-search-box__input'
               id='query'
-              placeholder='Search clues, answerlines, Latin terms… (press /)'
+              placeholder='Search clues, answerlines, topics… (press /)'
               value={queryString}
               onChange={e => setQueryString(e.target.value)}
               autoComplete='off'

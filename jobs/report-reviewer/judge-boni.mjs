@@ -36,7 +36,7 @@ const MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.8-flash';
 const PRICE_IN = 0.75;
 const PRICE_OUT = 3.75; // $ per 1M tokens, thinking billed as output
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), 'out');
-const TXT_DIR = new URL('../../../certamenquestionparser/data/tournaments/gemini-txt/', import.meta.url);
+const TXT_DIR = new URL('../../../sciencebowlquestionparser/data/tournaments/gemini-txt/', import.meta.url);
 const BATCH = 12;
 const THREADS = 8;
 const CANDIDATES = 4;
@@ -70,7 +70,7 @@ function excerpt (text, question) {
   return best === -1 ? '' : lines.slice(Math.max(0, best - 1), best + 14).join('\n').slice(0, 2000);
 }
 
-const PROMPT = `You are checking the bonuses of certamen (Latin and classics quiz) tossups. A careful new
+const PROMPT = `You are checking the bonuses of science bowl (Latin and classics quiz) tossups. A careful new
 transcription of a packet produced each "parsed" bonus (one to three parts, each with an answer). The
 database holds an older import of the same packets, often damaged: garbled letters, answers replaced by
 page headers, parts cut off, or several questions glued into one row. For each item:
@@ -136,7 +136,7 @@ async function main () {
   const insertedItems = [...plan, ...readJsonl(`${base}_unmatched_released.jsonl`)].filter(r => r.kind === 'tossup-insert');
 
   const client = await MongoClient.connect(LOCAL_MONGO);
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const ai = new GoogleGenAI({ vertexai: true, project: PROJECT, location: 'global' });
   const usage = { in: 0, out: 0 };
   try {

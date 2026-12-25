@@ -26,12 +26,12 @@ async function closeDatabase () {
 
 await connectToDatabase(true);
 
-const certamenreader = client.db('certamenreader');
+const sciencebowlreader = client.db('sciencebowlreader');
 const accountInfo = client.db('account-info');
 
 export {
   connectToDatabase,
   closeDatabase,
-  certamenreader,
+  sciencebowlreader,
   accountInfo
 };

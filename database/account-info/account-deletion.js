@@ -2,8 +2,8 @@ import {
   ankiReviewData, bonusData, bonusStars, idToUsername, rankedMatches, rankedRatings,
   tossupData, tossupStars, users, usernameToId
 } from './collections.js';
-import { accountInfo, certamenreader } from '../databases.js';
-import { bonuses, packets, sets, tossups } from '../certamenreader/collections.js';
+import { accountInfo, sciencebowlreader } from '../databases.js';
+import { bonuses, packets, sets, tossups } from '../sciencebowlreader/collections.js';
 
 import { refreshRevocations, revokeLocally, revokeUsername } from './session-revocation.js';
 import { pictureStore } from '../../server/profile-pictures/store.js';
@@ -18,7 +18,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const SWEEP_EVERY = 6 * 60 * 60 * 1000;
 
 const tossupDataArchive = accountInfo.collection('tossup-data-archive');
-const uploads = certamenreader.collection('uploads');
+const uploads = sciencebowlreader.collection('uploads');
 users.createIndex({ deleteAfter: 1 }, { sparse: true }).catch(() => {});
 
 /**

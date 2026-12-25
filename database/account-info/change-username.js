@@ -1,7 +1,7 @@
 import { idToUsername, rankedMatches, rankedRatings, users, usernameToId } from './collections.js';
 import { revokeUsername } from './session-revocation.js';
-import { certamenreader } from '../databases.js';
-import { bonuses, packets, sets, tossups } from '../certamenreader/collections.js';
+import { sciencebowlreader } from '../databases.js';
+import { bonuses, packets, sets, tossups } from '../sciencebowlreader/collections.js';
 
 // Renames an account that already has a username (first-time setup is
 // set-username.js). Allowed once every USERNAME_CHANGE_COOLDOWN_DAYS. The new
@@ -11,7 +11,7 @@ export const USERNAME_CHANGE_COOLDOWN_DAYS = 90;
 const DAY = 24 * 60 * 60 * 1000;
 const CASE_INSENSITIVE = { locale: 'en', strength: 2 };
 
-const uploads = certamenreader.collection('uploads');
+const uploads = sciencebowlreader.collection('uploads');
 
 /** When this user may next change their username, or null if they may now. */
 export function nextUsernameChangeAt (user) {

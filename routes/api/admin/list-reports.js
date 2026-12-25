@@ -1,4 +1,4 @@
-import getReports from '../../../database/certamenreader/get-reports.js';
+import getReports from '../../../database/sciencebowlreader/get-reports.js';
 
 import { Router } from 'express';
 

@@ -2,7 +2,7 @@
 // return full question documents for the server only: callers must never send
 // them to a player or log their text.
 
-import { bonuses, packets, sets, tossups } from '../certamenreader/collections.js';
+import { bonuses, packets, sets, tossups } from '../sciencebowlreader/collections.js';
 
 /**
  * Private (uploaded) sets: the owner's, or every one when owner is null (admins).

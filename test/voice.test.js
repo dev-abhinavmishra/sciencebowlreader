@@ -122,9 +122,9 @@ mocha.describe('voice text helpers', () => {
 
 mocha.describe('pronunciation rules', () => {
   mocha.it('says symbols and arrows as words, and turns & into and', () => {
-    assert.equal(prepareSpeechText('A &amp; B → C + D = E; 50% and 45°'), 'A and B to C plus D equals E; 50 percent and 45 degrees');
+    assert.equal(prepareSpeechText('A &amp; B → C + D = E; 50% and 45°'), 'A and B yields C plus D equals E; 50 percent and 45 degrees');
     assert.equal(prepareSpeechText('Rome ← Carthage ↔ Greece'), 'Rome from Carthage and Greece');
-    assert.equal(prepareSpeechText('Rome -> Carthage'), 'Rome to Carthage');
+    assert.equal(prepareSpeechText('Rome -> Carthage'), 'Rome yields Carthage');
   });
 
   mocha.it('expands abbreviations and dates', () => {
@@ -133,8 +133,8 @@ mocha.describe('pronunciation rules', () => {
       'see page 42, for example Livy, versus Sallust, et cetera'
     );
     assert.equal(
-      prepareSpeechText('He was born b. 100 B.C. and died d. 44 B.C.'),
-      'He was born born 100 B C and died died 44 B C.'
+      prepareSpeechText('He was born in 100 B.C. and died in 44 B.C.'),
+      'He was born in 100 B C and died in 44 B C.'
     );
     assert.equal(prepareSpeechText('In 44 BC, Rome changed.'), 'In 44 B C, Rome changed.');
     assert.equal(prepareSpeechText('In 44 B.C.E., Rome changed.'), 'In 44 B C E, Rome changed.');
@@ -151,7 +151,7 @@ mocha.describe('pronunciation rules', () => {
   });
 
   mocha.it('reads Roman numerals as cardinals after keywords and ordinals after names', () => {
-    assert.equal(prepareSpeechText('In book IV of the Aeneid, Dido appears.'), 'In book four of the Uh-nee-id, Dido appears.');
+    assert.equal(prepareSpeechText('In book IV of the Aeneid, Dido appears.'), 'In book four of the Aeneid, Dido appears.');
     assert.equal(prepareSpeechText('Chapter XII has a map.'), 'Chapter twelve has a map.');
     assert.equal(prepareSpeechText('World War II ended.'), 'World War two ended.');
     assert.equal(prepareSpeechText('Louis XIV reigned; Henry VIII had six wives.'), 'Louis the fourteenth reigned; Henry the eighth had six wives.');
@@ -181,10 +181,32 @@ mocha.describe('pronunciation rules', () => {
     assert.equal(prepareSpeechText('The answer is (C) per the note.'), 'The answer is, C, per the note.');
   });
 
-  mocha.it('respell Latin words with macrons and known names', () => {
-    assert.equal(prepareSpeechText('Cūstōdīre and cui; pulchrā.'), 'Custodire and kwi; pulkra.');
-    assert.equal(prepareSpeechText('Calliope, Clio, and Thucydides.'), 'Kuh-lye-uh-pee, Kly-oh, and Thoo-sid-ih-deez.');
-    assert.equal(prepareSpeechText('Veni, vidi, vici.'), 'Way-nee, wee-dee, wee-kee.');
+  mocha.it('expands chemical formulas, element symbols and scientific eponyms', () => {
+    assert.equal(
+      prepareSpeechText('Schrödinger and Euler studied H2SO4 and NaCl.'),
+      'SHROH-ding-er and OY-ler studied H two S O four and N A C L.'
+    );
+    assert.equal(
+      prepareSpeechText('A sample of Ca(OH)2 has pH 12.'),
+      'A sample of C A O H two has p H 12.'
+    );
+    assert.equal(prepareSpeechText('2H2 + O2 → 2H2O'), '2H2 plus O two yields 2 H two O');
+  });
+
+  mocha.it('handles units, powers, roots, fractions and negative numbers', () => {
+    assert.equal(prepareSpeechText('A wavelength of 0.75 m and a mass of 3 kg.'), 'A wavelength of 0.75 meters and a mass of 3 kilograms.');
+    assert.equal(prepareSpeechText('Solve x^2 + 3x - 4 = 0 for x.'), 'Solve x squared plus 3x minus 4 equals 0 for x.');
+    assert.equal(prepareSpeechText('The temperature fell to -5 degrees Celsius.'), 'The temperature fell to negative 5 degrees SEL-see-us.');
+    assert.equal(prepareSpeechText('A speed of 3.0 × 10^8 m/s.'), 'A speed of 3.0 times ten to the eighth meters per second.');
+    assert.equal(prepareSpeechText('The ratio is 3/4 and the square root of 16 is 4.'), 'The ratio is 3 over 4 and the square root of 16 is 4.');
+  });
+
+  mocha.it('spells gene names and abbreviations, and says acronyms said as words', () => {
+    assert.equal(
+      prepareSpeechText('A DNA sample contains TP53 and mRNA; ATP is made in the mitochondria.'),
+      'A D N A sample contains T P five three and m R N A; A T P is made in the my-toh-KON-dree-uh.'
+    );
+    assert.equal(prepareSpeechText('CRISPR and NASA'), 'crisper and Nasa');
   });
 
   mocha.it('is idempotent, so prepared answer text can be spoken again', () => {
@@ -193,13 +215,10 @@ mocha.describe('pronunciation rules', () => {
   });
 
   mocha.it('formats answers for speech without directives or braces', () => {
-    assert.equal(formatAnswerForSpeech('<b>Marcus Tullius Cicero</b> [prompt on Tully]'), 'Marcus Tullius Cicero');
-    assert.equal(formatAnswerForSpeech('{Hide / Skin}'), 'Hide');
-    assert.equal(
-      formatAnswerForSpeech('Patriam {(Prō)Tegere / Dēfendere} Melius (Est) [Accept Equivalents]'),
-      'Patriam ProTegere Melius, Est'
-    );
-    assert.equal(formatAnswerForSpeech('ANSWER: Caesar'), 'Caesar');
+    assert.equal(formatAnswerForSpeech('<b>Sulfur</b> [prompt on S]'), 'Sulfur');
+    assert.equal(formatAnswerForSpeech('{mitochondria / mitochondrion}'), 'my-toh-KON-dree-uh');
+    assert.equal(formatAnswerForSpeech('ANSWER: H2SO4'), 'H two S O four');
+    assert.equal(formatAnswerForSpeech('4.0 liters'), '4.0 liters');
   });
 
   mocha.it('turns numbers into words, including ordinals', () => {
@@ -213,10 +232,10 @@ mocha.describe('pronunciation rules', () => {
 
 mocha.describe('tossup speech splitting', () => {
   mocha.it('puts a pause between the statement and the question', () => {
-    const chunks = splitTossupSpeech('In book IV of the Aeneid, Dido addresses Aeneas. Who is the queen of Carthage?');
+    const chunks = splitTossupSpeech('A sample of gas occupies 2 liters at 300 kelvin. What is its volume at 600 kelvin?');
     assert.deepEqual(chunks, [
-      { text: 'In book four of the Uh-nee-id, Dido addresses Uh-nee-us.', pauseAfterMs: SPEECH_PAUSE_MS },
-      { text: 'Who is the queen of Carthage?', pauseAfterMs: 0 }
+      { text: 'A sample of gas occupies 2 liters at 300 KEL-vin.', pauseAfterMs: SPEECH_PAUSE_MS },
+      { text: 'What is its volume at 600 KEL-vin?', pauseAfterMs: 0 }
     ]);
   });
 
@@ -381,7 +400,7 @@ mocha.describe('SpeechController', () => {
     });
     assert.isTrue(speech.speakTossup('In book IV of the Aeneid, Dido appears. Who is the queen?'));
     assert.lengthOf(synth.spoken, 1);
-    assert.equal(synth.spoken[0].text, 'In book four of the Uh-nee-id, Dido appears.');
+    assert.equal(synth.spoken[0].text, 'In book four of the Aeneid, Dido appears.');
     synth.finish(synth.spoken[0]);
     assert.lengthOf(synth.spoken, 1, 'question waits for the pause');
     timers.advance(SPEECH_PAUSE_MS - 1);
@@ -400,7 +419,7 @@ mocha.describe('SpeechController', () => {
       setTimeout: timers.setTimeout,
       clearTimeout: timers.clearTimeout
     });
-    speech.speakTossup('Dido was queen. Who was her sister?');
+    speech.speakTossup('A gas occupies 2 liters. What is its new volume?');
     synth.finish(synth.spoken[0]);
     assert.equal(timers.pending, 1);
     assert.isTrue(speech.pause());
@@ -409,7 +428,7 @@ mocha.describe('SpeechController', () => {
     assert.lengthOf(synth.spoken, 1);
     speech.resume();
     assert.lengthOf(synth.spoken, 2);
-    assert.equal(synth.spoken[1].text, 'Who was her sister?');
+    assert.equal(synth.spoken[1].text, 'What is its new volume?');
   });
 
   mocha.it('stop() during the tossup gap cancels the pending question', () => {
@@ -421,7 +440,7 @@ mocha.describe('SpeechController', () => {
       setTimeout: timers.setTimeout,
       clearTimeout: timers.clearTimeout
     });
-    speech.speakTossup('Dido was queen. Who was her sister?');
+    speech.speakTossup('A gas occupies 2 liters. What is its new volume?');
     synth.finish(synth.spoken[0]);
     speech.stop();
     assert.equal(timers.pending, 0);

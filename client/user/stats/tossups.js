@@ -18,7 +18,7 @@ function showBestBuzz (buzz) {
       `<a href="${escapeHTML(roundPageUrl(tossup.set.name, tossup.packet.number))}">${escapeHTML(roundLabel(tossup.packet))}</a>`,
       `Tossup ${Number(tossup.number)}`,
       escapeHTML(tossup.category),
-      `Celerity ${Number(celerity).toFixed(3)}`
+      `Read position ${Number(celerity).toFixed(3)}`
     ].join(' · ')}</p>
     <div class="stats-best__question">${sanitizeHTML(tossup.question.slice(0, at))} <span class="text-highlight">(#)</span> ${sanitizeHTML(tossup.question.slice(at))}</div>
     <div class="stats-best__answer"><b>Answer</b> ${formatAnswerline(tossup.answer)}</div>`;
@@ -30,12 +30,12 @@ initBreakdown({
     { label: 'Tossups heard', value: sum.count.toLocaleString() },
     { label: 'Correct', value: `${percent(sum.numCorrect, sum.count).toFixed(0)}%`, sub: `${sum.numCorrect.toLocaleString()} tossups` },
     { label: 'Points per tossup', value: perTossup(sum).toFixed(2), sub: `${sum.totalPoints.toLocaleString()} points` },
-    { label: 'Celerity', value: correctCelerity(sum).toFixed(3), sub: 'Share left when you buzz' }
+    { label: 'Read position', value: correctCelerity(sum).toFixed(3), sub: 'Share left when you buzz' }
   ],
   columns: [
     { label: 'Heard', cell: row => row.count },
     { label: 'Correct', cell: row => percentCell(percent(row.numCorrect, row.count)) },
-    { label: 'Celerity', cell: row => correctCelerity(row).toFixed(3) },
+    { label: 'Read position', cell: row => correctCelerity(row).toFixed(3) },
     { label: 'Points', cell: row => row.totalPoints },
     { label: 'Per tossup', cell: row => perTossup(row).toFixed(2) }
   ],

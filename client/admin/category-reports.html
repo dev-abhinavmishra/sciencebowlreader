@@ -2,17 +2,18 @@
 <html lang="en">
 
 <head>
-    <title>Certamen Reader</title>
+    <title>Science Bowl Reader</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/apple-touch-icon-precomposed.png" rel="apple-touch-icon-precomposed">
+    <link type="image/svg+xml" href="/science-bowl-mark.svg" rel="icon">
     <link type="image/x-icon" href="/favicon.ico" rel="icon">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,500&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
     <!-- Load only the active theme's stylesheet. light.css and dark.css are
          ~348 KB each and near-identical, so linking both doubled the CSS
          payload to render one of them. Written with document.write so the link is
@@ -31,7 +32,7 @@
     <nav class="navbar navbar-light navbar-expand-xl bg-custom" id="navbar" style="z-index: 10">
         <div class="container-fluid">
             <a class="navbar-brand ms-1 py-0" id="logo" href="/">
-                <span class="logo-prefix">Certamen</span><span class="logo-suffix">Reader</span>
+                <span class="logo-prefix">Science Bowl</span><span class="logo-suffix">Reader</span>
             </a>
             <button class="navbar-toggler" data-bs-target="#navbarSupportedContent" data-bs-toggle="collapse" type="button"
                 aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -111,47 +112,28 @@
                         </div>
                         <div class="mb-3">
                             <label class="col-form-label" for="new-category">New Subcategory:</label>
-                            <select class="form-select" id="new-category" aria-label="Default select example">
-                                <option value="American Literature">American Literature</option>
-                                <option value="British Literature">British Literature</option>
-                                <option value="Classical Literature">Classical Literature</option>
-                                <option value="European Literature">European Literature</option>
-                                <option value="World Literature">World Literature</option>
-                                <option value="Other Literature">Other Literature</option>
-                                <option disabled>──────────</option>
-                                <option value="American History">American History</option>
-                                <option value="Ancient History">Ancient History</option>
-                                <option value="European History">European History</option>
-                                <option value="World History">World History</option>
-                                <option value="Other History">Other History</option>
-                                <option disabled>──────────</option>
+                            <select class="form-select" id="new-category" aria-label="New subcategory">
                                 <option value="Biology">Biology</option>
                                 <option value="Chemistry">Chemistry</option>
                                 <option value="Physics">Physics</option>
-                                <option value="Other Science">Other Science</option>
-                                <option disabled>──────────</option>
-                                <option value="Visual Fine Arts">Visual Fine Arts</option>
-                                <option value="Auditory Fine Arts">Auditory Fine Arts</option>
-                                <option value="Other Fine Arts">Other Fine Arts</option>
-                                <option disabled>──────────</option>
-                                <option value="Religion">Religion</option>
-                                <option value="Mythology">Mythology</option>
-                                <option value="Philosophy">Philosophy</option>
-                                <option value="Social Science">Social Science</option>
-                                <option value="Current Events">Current Events</option>
-                                <option value="Geography">Geography</option>
-                                <option value="Other Academic">Other Academic</option>
-                                <option value="Trash">Trash</option>
+                                <option value="Earth Science">Earth Science</option>
+                                <option value="Astronomy">Astronomy</option>
+                                <option value="Energy">Energy</option>
+                                <option value="Computation">Computation</option>
+                                <option value="General Science">General Science</option>
                             </select>
                         </div>
                         <div class="mb-3" id="alternate-subcategory-selection">
                             <label class="col-form-label" for="new-category">New Alternate Subcategory:</label>
-                            <select class="form-select" id="new-alternate-subcategory" aria-label="Default select example">
-                                <option value="Drama">Drama</option>
-                                <option value="Long Fiction">Long Fiction</option>
-                                <option value="Poetry">Poetry</option>
-                                <option value="Short Fiction">Short Fiction</option>
-                                <option value="Misc Literature" selected>Misc Literature</option>
+                            <select class="form-select" id="new-alternate-subcategory" aria-label="New alternate subcategory">
+                                <option value="Biology">Biology</option>
+                                <option value="Chemistry">Chemistry</option>
+                                <option value="Physics">Physics</option>
+                                <option value="Earth Science">Earth Science</option>
+                                <option value="Astronomy">Astronomy</option>
+                                <option value="Energy">Energy</option>
+                                <option value="Computation">Computation</option>
+                                <option value="General Science">General Science</option>
                             </select>
                         </div>
                         <div class="mb-3">

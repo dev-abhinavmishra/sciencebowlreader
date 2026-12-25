@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 
-import { bonuses, questionReports, tossups } from '../../../database/certamenreader/collections.js';
+import { bonuses, questionReports, tossups } from '../../../database/sciencebowlreader/collections.js';
 
 const router = Router();
 

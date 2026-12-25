@@ -1,6 +1,6 @@
 /**
  * Shared Fluid Motion, FLIP Layout, Reveal, Segmented Control, Drawer,
- * Toast, and Skeleton Loading primitives for CertamenReader.
+ * Toast, and Skeleton Loading primitives for ScienceBowlReader.
  *
  * Keyboard-first contract:
  *  - DOM mutations and focus() ALWAYS execute synchronously inside flipLayout().
@@ -264,7 +264,7 @@ const pills = widths => `<div class="m-skeleton-pills">${widths
   .map(width => `<span class="m-skeleton m-skeleton--pill" style="width:${width}px"></span>`).join('')}</div>`;
 
 /**
- * Build editorial skeleton HTML for common CertamenReader surfaces.
+ * Build editorial skeleton HTML for common ScienceBowlReader surfaces.
  * @param {'cards'|'rows'|'stage'|'table'|'table-rows'|'set-grid'|'pills'|'stats'|'breakdown'|'charts'|'tournament-cards'|'search'|'settings'|'profile'} variant
  * @param {number} [count=4]
  * The server draws these into the page too: an empty element marked

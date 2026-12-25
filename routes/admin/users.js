@@ -9,7 +9,7 @@ import getCategoryStats from '../../database/account-info/user-stats/get-categor
 import getPlaySignals from '../../database/account-info/user-stats/get-play-signals.js';
 import getUserId from '../../database/account-info/get-user-id.js';
 import { bonusData, tossupData, users } from '../../database/account-info/collections.js';
-import { tossups } from '../../database/certamenreader/collections.js';
+import { tossups } from '../../database/sciencebowlreader/collections.js';
 
 import { Router } from 'express';
 

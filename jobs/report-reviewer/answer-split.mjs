@@ -2,7 +2,7 @@
  * How Gemini splits a printed answerline into the list of answers the site
  * checks against (lib/answer-checker.js, `acceptedAnswers` etc.).
  *
- * Certamen answerlines pack several answers into one string
+ * Science Bowl answerlines pack several answers into one string
  * ("Octavian / Augustus [prompt on Caesar]"), but the same punctuation also
  * joins parts that must all be given ("Lanx, Platter" — a noun and its
  * meaning) or word choices inside one Latin sentence ("Māter verētur/timet …").
@@ -110,7 +110,7 @@ const INTERESTING = /\/|,|\bor\b|\baccept\b|\bprompt\b|\bdo not\b|\breject\b/i;
 async function sampleAnswers (n, category, seed) {
   const client = await MongoClient.connect(process.env.LOCAL_MONGO_URI ?? 'mongodb://127.0.0.1:27017');
   try {
-    const db = client.db('certamenreader');
+    const db = client.db('sciencebowlreader');
     const match = category ? { category } : {};
     const tossups = await db.collection('tossups').aggregate([
       { $match: { ...match, 'set.private': { $ne: true } } },
@@ -140,7 +140,7 @@ async function sampleAnswers (n, category, seed) {
 }
 
 async function splitBatch (ai, batch, usage) {
-  const prompt = `You are preparing certamen (Latin and classics quiz) questions for an answer checker.
+  const prompt = `You are preparing science bowl (Latin and classics quiz) questions for an answer checker.
 For each item, split its printed answerline following these rules.
 
 ${ANSWER_SPLIT_RULES}

@@ -122,7 +122,7 @@ const ROOM_NAME = decodeURIComponent(
 );
 
 roomTitleEl.textContent = ROOM_NAME.replaceAll('-', ' ');
-document.title = `${ROOM_NAME.replaceAll('-', ' ')} — Certamen Reader`;
+document.title = `${ROOM_NAME.replaceAll('-', ' ')} — Science Bowl Reader`;
 
 const rankedTicket = new URLSearchParams(window.location.search).get('ticket');
 const accountUsername = await account.getUsername();
@@ -507,7 +507,7 @@ function renderPlayerStrip () {
       <div class="mp-pop-stats">
         <div><span>Tens</span><b>${player.tens ?? 0}</b></div>
         <div><span>TUH</span><b>${player.tuh ?? 0}</b></div>
-        <div><span>Celerity</span><b>${cel}</b></div>
+        <div><span>Read position</span><b>${cel}</b></div>
       </div>
     `);
 
@@ -1309,7 +1309,7 @@ async function socketOnGiveAnswer (message) {
   setTimerHairline(0, { active: false });
 
   if (players[userId]) {
-    if (score === 10) players[userId].tens = (players[userId].tens || 0) + 1;
+    if (score > 0) players[userId].tens = (players[userId].tens || 0) + 1;
     else if (score < 0) players[userId].negs = (players[userId].negs || 0) + 1;
     players[userId].points = (players[userId].points || 0) + score;
     players[userId].tuh = (players[userId].tuh || 0) + 1;
@@ -1347,7 +1347,7 @@ async function socketOnGiveAnswer (message) {
   }
 
   if (audio.soundEffects && userId === USER_ID) {
-    if (directive === 'accept' && score === 10) audio.correct.play();
+    if (directive === 'accept' && score > 0) audio.correct.play();
     else if (directive === 'reject') audio.incorrect.play();
   }
 }

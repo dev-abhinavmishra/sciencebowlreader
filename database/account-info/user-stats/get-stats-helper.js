@@ -55,7 +55,7 @@ async function getStatsHelper ({ userId, questionType, groupByField, difficultie
         { $addFields: { createdAt: { $toDate: '$_id' } } },
         { $match: matchDocument },
         { $match: { [groupByField]: { $exists: true } } },
-        // Certamen boni are worth 5 per part and vary in length, so count
+        // Science Bowl boni are worth 5 per part and vary in length, so count
         // parts rather than bucketing totals the quizbowl way (30/20/10/0).
         {
           $addFields: {

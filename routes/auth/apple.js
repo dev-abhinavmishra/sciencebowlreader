@@ -18,7 +18,7 @@ const router = Router();
 
 const APPLE_KEYS_URL = 'https://appleid.apple.com/auth/keys';
 const KEYS_TTL_MS = 60 * 60 * 1000;
-const ALLOWED_AUDIENCES = (process.env.APPLE_CLIENT_IDS || process.env.APPLE_CLIENT_ID || 'org.certamenreader.app')
+const ALLOWED_AUDIENCES = (process.env.APPLE_CLIENT_IDS || process.env.APPLE_CLIENT_ID || 'org.sciencebowlreader.app')
   .split(',')
   .map(s => s.trim())
   .filter(Boolean);
@@ -131,7 +131,7 @@ router.post('/', appleLimiter, async (req, res) => {
 
     if (!user) {
       const fallbackEmail = rawEmail || `${appleId}@privaterelay.appleid.com`;
-      const displayName = fullName || rawEmail.split('@')[0] || 'Certamen Player';
+      const displayName = fullName || rawEmail.split('@')[0] || 'Science Bowl Player';
       const doc = {
         appleId,
         username: fallbackEmail,

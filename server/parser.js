@@ -1,9 +1,4 @@
-import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+import { classifyScienceQuestion, scienceSubcategory, categoryForLabel, detectQuestionType, parseMultipleChoice, QUESTION_TYPES } from './science-categories.js';
 
 // ── Regex helpers ────────────────────────────────────────────────────────────
 
@@ -48,34 +43,13 @@ function textHasKeyword (words, { singles, multis, maxLen }) {
   return false;
 }
 
-function assignCategory (text, mythIdx, histIdx, litIdx) {
-  const words = (text.toLowerCase().match(WORD_RE) || []);
-  if (textHasKeyword(words, mythIdx)) return 'Mythology';
-  if (textHasKeyword(words, histIdx)) return 'Roman History';
-  if (textHasKeyword(words, litIdx)) return 'Latin Literature';
-  return 'Language';
+function assignCategory (text, hint) {
+  return classifyScienceQuestion(text, hint);
 }
 
-// ── Load keyword files ──────────────────────────────────────────────────────
-
-function loadKeywords (filename) {
-  const path = join(__dirname, 'keywords', filename);
-  const text = readFileSync(path, 'utf-8');
-  return text.split('\n').map(l => l.trim()).filter(Boolean);
-}
-
-const mythologyKeywords = loadKeywords('mythologyKeywords.txt');
-const historyKeywords = loadKeywords('historyKeywords.txt');
-const literatureKeywords = loadKeywords('literatureKeywords.txt');
-
-const mythologyIndex = buildKeywordIndex(mythologyKeywords);
-const historyIndex = buildKeywordIndex(historyKeywords);
-const literatureIndex = buildKeywordIndex(literatureKeywords);
-
-// Flat lowercase set for answer title-casing
-const allKeywordsLower = new Set(
-  [...mythologyKeywords, ...historyKeywords, ...literatureKeywords].map(kw => kw.toLowerCase())
-);
+// Flat lowercase set for answer title-casing (kept empty: science answers keep
+// their own capitalisation, including formulas and gene names).
+const allKeywordsLower = new Set();
 
 // ── Title case conversion ───────────────────────────────────────────────────
 
@@ -111,11 +85,117 @@ function toTitleCase (s) {
 function isPageHeader (line) {
   const s = line.trim();
   if (!s) return false;
-  if (/^\d{4}\s+\w+.*(?:Certamen|CERTAMEN|Tournament|TOURNAMENT|Invitational|INVITATIONAL)/i.test(s)) return true;
-  if (/^(?:Advanced|Intermediate|Novice|ADVANCED|INTERMEDIATE|NOVICE|Elite|ELITE)[\s\u2014\u2013-]+(?:Division|DIVISION|Semifinals?|SEMIFINALS?|SEMI-FINALS?|Finals?|FINALS?|(?:Preliminary\s+)?Round|ROUND|Quarterfinals?|QUARTERFINALS?|FINAL\s+ROUND|SEMIFINAL\s+ROUND)/i.test(s)) return true;
-  if (/^Round\s+\w+\s*$/i.test(s)) return true;
+  if (/^\d{4}\s+\w+.*(?:Science\s*Bowl|SCIENCE\s*BOWL|Tournament|TOURNAMENT|Regional|REGIONAL)/i.test(s)) return true;
+  if (/^(?:Advanced|Intermediate|Novice|ADVANCED|INTERMEDIATE|NOVICE|Elite|ELITE|Middle School|High School)[\s\u2014\u2013-]+(?:Division|DIVISION|Round|ROUND|Semifinals?|Finals?)/i.test(s)) return true;
+  if (/^Round\s+[\w-]+\s*$/i.test(s)) return true;
   if (/^Page\s+\d+\s*$/i.test(s)) return true;
   return false;
+}
+
+// ── National Science Bowl packet format ────────────────────────────────────
+// NSB packets look like:
+//   TOSS-UP
+//   1) Physical Science – Short Answer What metal ...?
+//   ANSWER: TUNGSTEN
+//   BONUS
+//   1) Physical Science – Multiple Choice Which ...?
+//   W) ... X) ... Y) ... Z) ...
+//   ANSWER: Y) PLATE TECTONICS
+//   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//
+// Returns null when the text is not in this format.
+const NSB_SUBJECT_RE = /^(Biology|Life Science|Chemistry|Physics|Physical Science|Earth(?:\s+(?:and|&)\s+Space)?\s*(?:Science)?|Astronomy|Energy|Math(?:ematics)?)\s*[–—:-]\s*(Multiple\s*Choice|Short\s*Answer|Computation)\s*/i;
+
+function stripNsbSubjectPrefix (text) {
+  const m = text.match(NSB_SUBJECT_RE);
+  if (!m) return { subject: '', typeLabel: '', body: text.trim() };
+  return { subject: m[1].trim(), typeLabel: m[2].trim(), body: text.slice(m[0].length).trim() };
+}
+
+function splitNsbAnswer (block) {
+  const m = block.match(/(?:^|\n)\s*ANSWER\s*[:.-]\s*([\s\S]*)$/i);
+  if (!m) return null;
+  const answer = m[1].replace(/~+[\s\S]*$/, '').replace(/\n+[-_=]{3,}[\s\S]*$/, '').replace(/\s+/g, ' ').trim();
+  const question = block.slice(0, m.index).replace(/\s+/g, ' ').trim();
+  if (!question || !answer) return null;
+  return { question, answer };
+}
+
+function parseNsbPacket (content, { setObj, packetInfo, packetNumber }) {
+  const tossups = [];
+  const bonuses = [];
+  // Split on TOSS-UP / BONUS header lines.
+  const parts = content.split(/(?:^|\n)[ \t]*(TOSS[\s-]?UP|BONUS)[ \t]*(?:\d+)?[ \t]*(?=\n)/i);
+  if (parts.length < 3) return null;
+  const setEmbed = { name: setObj.name, year: setObj.year, standard: false };
+  let tossupIndex = 0;
+  let bonusIndex = 0;
+
+  for (let i = 1; i + 1 < parts.length; i += 2) {
+    const kind = parts[i].toUpperCase().replace(/[\s-]/g, '');
+    let block = parts[i + 1] || '';
+    const numberMatch = block.match(/^\s*(\d+)\s*[).:]\s*/);
+    const number = numberMatch ? parseInt(numberMatch[1], 10) : (kind === 'BONUS' ? bonusIndex + 1 : tossupIndex + 1);
+    block = block.replace(/^\s*\d+\s*[).:]\s*/, '');
+    const parsed = splitNsbAnswer(block);
+    if (!parsed) continue;
+    const { subject, typeLabel, body } = stripNsbSubjectPrefix(parsed.question);
+    const answerText = parsed.answer.replace(/^[WXYZ]\s*[).:]\s*/i, '');
+    const category = assignCategory(parsed.question + ' ' + parsed.answer, subject);
+    const subcategory = scienceSubcategory(parsed.question, category, subject);
+    const questionType = /multiple/i.test(typeLabel)
+      ? QUESTION_TYPES.MULTIPLE_CHOICE
+      : /comput/i.test(typeLabel)
+        ? QUESTION_TYPES.COMPUTATION
+        : detectQuestionType(body, category);
+
+    if (kind === 'TOSSUP') {
+      tossupIndex++;
+      tossups.push({
+        question: body,
+        answer: parsed.answer,
+        answer_sanitized: answerText,
+        question_sanitized: body,
+        category,
+        subcategory,
+        difficulty: setObj.difficulty,
+        packet: packetInfo,
+        set: setEmbed,
+        packetNumber,
+        questionNumber: number,
+        number,
+        setYear: setObj.year,
+        type: 'tossup',
+        questionType,
+        choices: parseMultipleChoice(body),
+        sourceSubject: subject
+      });
+    } else {
+      bonusIndex++;
+      bonuses.push({
+        leadin: '',
+        parts: [body],
+        answers: [parsed.answer],
+        answers_sanitized: [answerText],
+        values: [10],
+        category,
+        subcategory,
+        difficulty: setObj.difficulty,
+        packet: packetInfo,
+        set: setEmbed,
+        packetNumber,
+        questionNumber: number,
+        number,
+        tossupNumber: number,
+        setYear: setObj.year,
+        type: 'bonus',
+        questionType,
+        choices: parseMultipleChoice(body),
+        sourceSubject: subject
+      });
+    }
+  }
+  return { tossups, bonuses };
 }
 
 // ── Answer extraction ───────────────────────────────────────────────────────
@@ -254,7 +334,7 @@ function parseBonusParts (bonusText) {
 // ── Main parser ─────────────────────────────────────────────────────────────
 
 /**
- * Parse certamen question text into structured tossup and bonus objects.
+ * Parse science bowl question text into structured tossup and bonus objects.
  * @param {string} text - The raw text content of the question file.
  * @param {object} setInfo - { name, year, difficulty }
  * @returns {{ tossups: object[], bonuses: object[], set: object }}
@@ -308,8 +388,11 @@ function parseQuestionText (text, setInfo) {
   };
 
   for (let i = 1; i < packetSplits.length; i += 2) {
-    const packetName = (packetSplits[i] || '').trim();
+    let packetName = (packetSplits[i] || '').trim();
     let content = packetSplits[i + 1] || '';
+    // NSB packets mark rounds with a ROUND header line; strip it from content.
+    content = content.replace(/^\s*ROUND\s+[\w-]+\s*\n/i, '');
+    if (!packetName) packetName = `Packet ${Math.floor(i / 2) + 1}`;
 
     // Remove [SOURCES] section
     const srcMatch = content.match(/^\s*\[SOURCES\]/im);
@@ -321,10 +404,23 @@ function parseQuestionText (text, setInfo) {
     // "TU:", "TU #1:", "Tossup #1:", "Toss-Up #1:", "Toss Up 1:", "Toss Up # 1"
     // (newline after number — no terminator), etc. Bare digits still require
     // a [.):] terminator to avoid false matches on body text.
+    const packetNumber = Math.floor(i / 2) + 1;
+    const packetInfo = { name: packetName || `Packet ${packetNumber}`, number: packetNumber };
+
+    // National Science Bowl packets: TOSS-UP / BONUS blocks with subject and
+    // question-type headers.
+    if (/(?:^|\n)\s*TOSS[\s-]?UP\s*(?:\n|$)/i.test(content) && /(?:^|\n)\s*BONUS\s*(?:\n|$)/i.test(content)) {
+      const nsb = parseNsbPacket(content, { setObj, packetInfo, packetNumber });
+      if (nsb) {
+        tossups.push(...nsb.tossups);
+        bonuses.push(...nsb.bonuses);
+        continue;
+      }
+    }
+
     const tossupBlocks = content.split(
       /(?:^|\n)[ \t]*(?:(?:Toss[\s-]?up|Tossup)\s*#?\s*\d+\s*[.):]?\s*|TU\s*#?\s*\d*\s*[.):]\s*|\d+\s*[.):]\s*)/im
     ).slice(1);
-    const packetNumber = Math.floor(i / 2) + 1;
     let questionNumber = 1;
 
     for (const rawBlock of tossupBlocks) {
@@ -361,28 +457,35 @@ function parseQuestionText (text, setInfo) {
         if (!finalQuestion) continue;
       }
 
-      const packetInfo = { name: packetName || `Packet ${packetNumber}`, number: packetNumber };
       const setEmbed = { name: setObj.name, year: setObj.year, standard: false };
+      const header = stripNsbSubjectPrefix(finalQuestion);
+      const cleanQuestion = header.subject ? header.body : finalQuestion;
 
       const category = assignCategory(
-        finalQuestion + ' ' + answer,
-        mythologyIndex, historyIndex, literatureIndex
+        cleanQuestion + ' ' + answer,
+        header.subject
       );
+      const subcategory = scienceSubcategory(cleanQuestion, category, header.subject);
+      const questionType = /multiple/i.test(header.typeLabel)
+        ? QUESTION_TYPES.MULTIPLE_CHOICE
+        : detectQuestionType(cleanQuestion, category);
 
       tossups.push({
-        question: finalQuestion,
+        question: cleanQuestion,
         answer,
         answer_sanitized: answer,
-        question_sanitized: finalQuestion,
+        question_sanitized: cleanQuestion,
         category,
-        subcategory: '',
+        subcategory,
         difficulty: difficultyValue,
         packet: packetInfo,
         set: setEmbed,
         packetNumber,
         questionNumber,
         setYear: setObj.year,
-        type: 'tossup'
+        type: 'tossup',
+        questionType,
+        choices: parseMultipleChoice(cleanQuestion)
       });
 
       // Parse bonus content if present
@@ -391,7 +494,7 @@ function parseQuestionText (text, setInfo) {
         if (bonusParsed) {
           const bonusCategory = assignCategory(
             bonusParsed.parts.join(' ') + ' ' + bonusParsed.answers.join(' '),
-            mythologyIndex, historyIndex, literatureIndex
+            header.subject
           );
 
           bonuses.push({
@@ -399,9 +502,9 @@ function parseQuestionText (text, setInfo) {
             parts: bonusParsed.parts,
             answers: bonusParsed.answers,
             answers_sanitized: bonusParsed.answers_sanitized,
-            values: bonusParsed.parts.map(() => 5),
+            values: bonusParsed.parts.map(() => 10),
             category: bonusCategory,
-            subcategory: '',
+            subcategory: scienceSubcategory(bonusParsed.parts.join(' '), bonusCategory, header.subject),
             difficulty: difficultyValue,
             packet: packetInfo,
             set: setEmbed,
@@ -409,7 +512,9 @@ function parseQuestionText (text, setInfo) {
             questionNumber,
             tossupNumber: questionNumber,
             setYear: setObj.year,
-            type: 'bonus'
+            type: 'bonus',
+            questionType: detectQuestionType(bonusParsed.parts.join(' '), bonusCategory),
+            choices: parseMultipleChoice(bonusParsed.parts.join(' '))
           });
         }
       }

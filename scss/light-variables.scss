@@ -1,16 +1,14 @@
-$font-family-sans-serif: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+$font-family-sans-serif: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
 $font-family-base: $font-family-sans-serif;
 
-$custom: #6355d4;
+$custom: #0a2233;
 
 $dropdown-checklist-border-color: var(--bs-gray-400);
 
-$logo-prefix-color: #6355d4;
-$logo-suffix-color: #1a1c24;
+$logo-prefix-color: #2dd4bf;
+$logo-suffix-color: #ffffff;
 
-// Was #FFD700 — gold on a near-white page measured about 1.4:1 and was
-// effectively invisible. This is the light-mode accent, which clears AA.
-$link-color: #5546c4;
+$link-color: #0f766e;
 
 $slider-background: #dee2e6; // gray-300
 

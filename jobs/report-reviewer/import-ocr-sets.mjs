@@ -2,7 +2,7 @@
  * Parse Gemini-transcribed tournament sets into tossups + boni and import
  * them as new sets.
  *
- * Input: certamenquestionparser/data/tournaments/gemini-txt/<name>.txt, made
+ * Input: sciencebowlquestionparser/data/tournaments/gemini-txt/<name>.txt, made
  * by scripts/python/gemini_ocr_questions.py (one "=== page N ===" block per
  * PDF page, macrons intact).
  *
@@ -41,7 +41,7 @@ import { CANON, itemCategory } from './categories.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(__dirname, 'out');
-const SOURCE_DIR = resolve(__dirname, '../../../certamenquestionparser/data/tournaments/gemini-txt');
+const SOURCE_DIR = resolve(__dirname, '../../../sciencebowlquestionparser/data/tournaments/gemini-txt');
 const LOCAL_MONGO = process.env.LOCAL_MONGO_URI ?? 'mongodb://127.0.0.1:27017';
 
 const MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.8-flash';
@@ -130,7 +130,7 @@ const OUTLINE_SCHEMA = {
 
 async function outline (ai, lines) {
   const numbered = lines.map((l, i) => `${i + 1}: ${l.text}`).join('\n');
-  const prompt = `This is a certamen (Latin quiz) tournament set, transcribed page by page. Page headers repeat the
+  const prompt = `This is a science bowl (Latin quiz) tournament set, transcribed page by page. Page headers repeat the
 round's title at the top of every page. List the set's rounds in order: the round's title as printed (e.g.
 "Novice — Preliminary Round One", "Semifinals", "Finals", "Extra Questions") and the line number where that
 round's FIRST QUESTION begins (not a repeated page header). Skip the cover page and author lists.
@@ -166,7 +166,7 @@ const ROUND_SCHEMA = {
 };
 
 function parsePrompt (title, text) {
-  return `You are importing one round of a certamen (Latin and classics quiz) tournament.
+  return `You are importing one round of a science bowl (Latin and classics quiz) tournament.
 Round: ${title}
 
 Each numbered item is a TOSSUP followed by its BONI (usually B1 and B2). Return every item in order.
@@ -364,7 +364,7 @@ async function importSets (names, write, includeFlagged) {
   const host = new URL(LOCAL_MONGO.replace(/^mongodb(\+srv)?:/, 'http:')).hostname;
   if (!['127.0.0.1', 'localhost', '::1'].includes(host)) throw new Error(`refusing to import into ${host}: local database only`);
   const client = await MongoClient.connect(LOCAL_MONGO);
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   const now = new Date();
   const batchId = `ocrimport-${now.toISOString().replace(/\D/g, '').slice(0, 14)}`;
   try {
@@ -402,7 +402,7 @@ async function importSets (names, write, includeFlagged) {
 
 async function undo (batchId, write) {
   const client = await MongoClient.connect(LOCAL_MONGO);
-  const db = client.db('certamenreader');
+  const db = client.db('sciencebowlreader');
   try {
     for (const c of ['tossups', 'bonuses', 'packets', 'sets']) {
       const filter = { 'ocrImport.batchId': batchId };

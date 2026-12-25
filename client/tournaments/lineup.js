@@ -17,7 +17,7 @@
 import { api, h, clear, formatDateTime } from './shared.js';
 
 const SEATS = [1, 2, 3, 4];
-const DRAG_TYPE = 'application/x-certamen-lineup';
+const DRAG_TYPE = 'application/x-science-bowl-lineup';
 
 const idOf = value => value === null || value === undefined ? null : String(value);
 

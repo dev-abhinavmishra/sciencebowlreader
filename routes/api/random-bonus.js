@@ -1,4 +1,4 @@
-import getRandomBonuses from '../../database/certamenreader/get-random-bonuses.js';
+import getRandomBonuses from '../../database/sciencebowlreader/get-random-bonuses.js';
 import { sanitizeRounds } from '../../client/utilities/rounds.js';
 import { getVerifiedUsername } from '../../server/authentication.js';
 

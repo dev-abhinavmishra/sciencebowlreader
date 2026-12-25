@@ -165,5 +165,5 @@ setInterval(() => {
 api.getRandomName().then(name => {
   document.getElementById('new-room-name').placeholder = name;
 }).catch(() => {
-  document.getElementById('new-room-name').placeholder = 'certamen-squad';
+  document.getElementById('new-room-name').placeholder = 'science-bowl-squad';
 });

@@ -1,6 +1,6 @@
 // The buzzer display for a team room: up to three tables (A, B, C) along the
 // bottom of the screen, each with four numbered seats and a buzzer lamp in
-// front of every seat, the way a certamen room looks from the moderator's
+// front of every seat, the way a science bowl room looks from the moderator's
 // chair. Whoever buzzes lights up: their lamp, a big "B3" flag over it and
 // their table.
 //
