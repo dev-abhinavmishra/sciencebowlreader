@@ -51,7 +51,7 @@ export const VIOLATION_DEBOUNCE_MS = 3000;
 export const MAX_ANSWER_LENGTH = 200;
 export const MAX_VIOLATION_DETAIL_LENGTH = 200;
 
-export const MODES = Object.freeze(['text', 'voice']);
+export const MODES = Object.freeze(['text']);
 export const FORMATS = Object.freeze(['individual', 'team']);
 
 /** 'individual' | 'team' — tournaments made before formats existed are individual. */

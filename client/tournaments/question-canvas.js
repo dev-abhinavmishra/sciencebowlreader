@@ -5,14 +5,13 @@
 // The question is drawn onto a <canvas> instead of being put in the DOM as
 // text. Text nodes, even under user-select: none, are still reachable by
 // "select all + copy" in some browsers, by copy-page-text / reader mode /
-// translation / read-aloud features, by the find bar, and by any extension
+// translation features, by the find bar, and by any extension
 // that reads the DOM. Pixels on a canvas are reachable by none of those
 // without OCR. The costs, and why they are acceptable here:
 //   - Screen readers cannot read it. That is inherent: any text exposed to
 //     assistive technology is exposed to every extension as well. Phase,
 //     timers and results are still announced through a live region; a player
 //     who needs the question read aloud needs an organizer accommodation, or
-//     the voice mode once it exists.
 //   - Sharpness: the backing store is sized by devicePixelRatio and the text
 //     is re-laid out on resize, zoom and theme change, so it is as crisp as
 //     DOM text on high-DPI screens. Font, size and colour come from the
@@ -24,7 +23,6 @@
 // the question's result arrives.
 //
 // Mode seam: the pages talk to the question only through this presenter
-// (begin / addWord / stopReading / resume / clear / setHidden). A voice round
 // would supply a presenter that plays the server's audio instead.
 
 /**

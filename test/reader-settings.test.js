@@ -53,17 +53,12 @@ mocha.describe('reader settings', () => {
     globalThis.window = originalWindow;
   });
 
-  mocha.it('includes voice settings and their toggles in the defaults', () => {
+  mocha.it('has no speech settings in the defaults or toggles', () => {
     useWindow();
     const settings = getSettings();
-    assert.isFalse(settings.voiceMode);
-    assert.isTrue(settings.readAnswerAloud);
-    assert.equal(settings.voiceURI, '');
-    assert.equal(settings.voiceRate, 1);
-    assert.equal(settings.voicePitch, 1);
-    assert.isFalse(settings.voiceInput);
-    for (const key of ['voiceMode', 'readAnswerAloud', 'voiceInput']) {
-      assert.isTrue(READER_TOGGLES.some(t => t.key === key), key);
+    for (const key of ['voiceMode', 'readAnswerAloud', 'voiceURI', 'voiceRate', 'voicePitch', 'voiceInput']) {
+      assert.notProperty(settings, key);
+      assert.isFalse(READER_TOGGLES.some(t => t.key === key), key);
     }
   });
 
@@ -71,19 +66,19 @@ mocha.describe('reader settings', () => {
     useWindow();
     const changes = [];
     onSettingsChange(event => changes.push(event.detail));
-    setSetting('voiceRate', 1.25);
-    assert.equal(getSettings().voiceRate, 1.25);
-    assert.deepEqual(changes, [{ key: 'voiceRate', value: 1.25 }]);
+    setSetting('lockoutSeconds', 6);
+    assert.equal(getSettings().lockoutSeconds, 6);
+    assert.deepEqual(changes, [{ key: 'lockoutSeconds', value: 6 }]);
   });
 
   mocha.it('keeps toggling settings when storage refuses writes', () => {
     useWindow(new FakeStorage({ failWrites: true }));
     const changes = [];
     onSettingsChange(event => changes.push(event.detail));
-    const voiceMode = READER_TOGGLES.find(t => t.key === 'voiceMode');
-    assert.doesNotThrow(() => setToggle(voiceMode, true));
-    assert.deepEqual(changes, [{ key: 'voiceMode', value: true }]);
-    assert.doesNotThrow(() => setSetting('voicePitch', 0.9));
+    const rebuzz = READER_TOGGLES.find(t => t.key === 'rebuzz');
+    assert.doesNotThrow(() => setToggle(rebuzz, true));
+    assert.deepEqual(changes, [{ key: 'rebuzz', value: true }]);
+    assert.doesNotThrow(() => setSetting('lockoutSeconds', 4));
   });
 
   mocha.it('keeps toggling query filters when storage refuses writes', () => {

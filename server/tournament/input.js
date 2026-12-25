@@ -6,7 +6,6 @@ import {
   DEFAULT_JOIN_WINDOW_MINUTES, FORMATS, JOIN_WINDOW_LIMITS, MODES, SETTING_LIMITS, STATUSES
 } from './logic.js';
 import { MAPPING_FIELDS, ROLES, isValidEmail } from './team-logic.js';
-import { isVoiceAvailable, VOICE_UNAVAILABLE_MESSAGE } from './voice.js';
 import { emailKey } from '../email-address.js';
 import { parseObjectId } from '../validate.js';
 
@@ -84,8 +83,7 @@ function readFormat (value) {
 }
 
 function readMode (value, label) {
-  if (typeof value !== 'string' || !MODES.includes(value)) fail(`${label} must be "text" or "voice".`);
-  if (value === 'voice' && !isVoiceAvailable()) fail(VOICE_UNAVAILABLE_MESSAGE);
+  if (typeof value !== 'string' || !MODES.includes(value)) fail(`${label} must be "text".`);
   return value;
 }
 

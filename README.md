@@ -1,7 +1,7 @@
 # Science Bowl Reader
 
-A web app for practising the **U.S. DOE National Science Bowl**. It reads toss-ups
-and bonuses on screen or aloud, checks answers, and keeps score by the official
+A web app for practising the **U.S. DOE National Science Bowl**. It shows toss-ups
+and bonuses on screen, checks answers, and keeps score by the official
 rules: **+4** for a toss-up, **+10** for a bonus, a **5-second** lockout, a
 **2-second** answer window and a **20-second** bonus clock.
 
@@ -26,31 +26,12 @@ play, plus the question database, Source Check, leaderboards and reader tools.
   letters or typed choice text) and computation with numeric checking. Math
   questions that build on an earlier answer keep the previous answer in view and
   offer **Next in set**.
-- **Voice mode.** Singleplayer reads questions and answers aloud with the
-  browser's built-in Web Speech API. It needs no API key. The speech helper
-  expands chemical formulas, element symbols, units, Greek letters, eponyms,
-  abbreviations (ATP, DNA), all-caps gene names and math notation before
-  speaking.
+- **Built-in sample packets.** Official U.S. DOE National Science Bowl sample
+  sets for High School (sets 1–17) and Middle School (sets 1–16) are included and
+  ready to play in Singleplayer and the rest of the site.
 - **The rest of the site.** Question database, packet browser, starred
   questions, stats and performance points, Source Check, multiplayer rooms,
   tournaments, ranked play, profiles and an admin area.
-
-## Voice mode
-
-Open **Voice reader** in the Singleplayer sidebar and turn on **Read questions
-aloud**. The reader speaks each toss-up and bonus part, stops when you buzz or
-skip, pauses and resumes with **P**, and repeats with **V** or **Repeat**. Pick
-the voice, rate and pitch and hear a sample with **Test voice**. **Answer by
-voice** uses browser speech recognition and waits for the reader to stop talking
-first; typing always keeps working. These settings also appear on the Settings
-page.
-
-Pronunciation lives in `client/utilities/speech.js` (`PRONUNCIATION_RULES`):
-symbols and arrows become words, abbreviations and all-caps gene names are
-spelled, chemical formulas are expanded from the element list, Greek letters and
-eponyms get phonetic respellings, and math notation such as powers, roots and
-fractions is read out. If a browser has no speech synthesis or recognition, the
-page says so and text mode still works.
 
 ## Subject areas
 
@@ -111,9 +92,10 @@ The app expects a MongoDB database named `sciencebowlreader` by default (see
 Science Bowl Reader is a Science Bowl rehaul of the original reader by
 [Ribhu Sonthi](https://github.com/ribhusonthi), itself adapted from
 [QB Reader](https://github.com/geoffrey-wu) by Geoffrey Wu. Packets come from
-[sciencebowllibrary.org](https://www.sciencebowllibrary.org/). This rehaul adds
-the Science Bowl rules, timers, scoring, subject areas, question types, voice
-pronunciation and visual identity.
+[sciencebowllibrary.org](https://www.sciencebowllibrary.org/). The built-in High
+School and Middle School sample packets come from the U.S. Department of Energy
+Office of Science National Science Bowl. This rehaul adds the Science Bowl rules,
+timers, scoring, subject areas, question types and visual identity.
 
 MIT License. Copyright © 2025 Geoffrey Wu, © 2026 Ribhu Sonthi, © 2026 Abhinav
 Mishra. See [LICENSE](LICENSE). Science Bowl and the National Science Bowl are

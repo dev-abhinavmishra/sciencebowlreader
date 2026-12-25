@@ -7,7 +7,6 @@
 import { windowState } from './logic.js';
 import { RoundSession } from './session.js';
 import { sessionKey } from './registry.js';
-import { isVoiceAvailable, VOICE_UNAVAILABLE_MESSAGE } from './voice.js';
 
 const OPEN = 1;
 const OBJECT_ID = /^[0-9a-f]{24}$/i;
@@ -65,9 +64,6 @@ export function createTournamentConnectionHandler ({ store, registry, getUsernam
       const round = tournament?.rounds?.find(r => r.id === roundId);
       if (!tournament || !round || tournament.status === 'draft') return fail('This round does not exist.');
       if (tournament.status !== 'open') return fail('This tournament is not open.');
-      if ((tournament.mode === 'voice' || tournament.answerMode === 'voice') && !isVoiceAvailable()) {
-        return fail(VOICE_UNAVAILABLE_MESSAGE);
-      }
       const entry = await store.getEntry(tournament._id, username);
       if (!entry || entry.removed) return fail('You are not registered for this tournament.');
 

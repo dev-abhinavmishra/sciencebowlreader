@@ -10,7 +10,6 @@ import { buildRoundQuestions } from '../server/tournament/questions.js';
 import {
   accessOf, buildStandings, playerTournamentView, staffRole, staffTournamentView, tournamentSummary, visitorTournamentView
 } from '../server/tournament/shape.js';
-import { isVoiceAvailable } from '../server/tournament/voice.js';
 
 import { assert } from 'chai';
 import mocha from 'mocha';
@@ -134,11 +133,10 @@ mocha.describe('tournament input validation', () => {
     throwsInput(() => parseRegister({ code: { $gt: '' } }));
   });
 
-  mocha.it('rejects voice while it is unavailable', () => {
-    assert.isFalse(isVoiceAvailable());
-    throwsInput(() => parseCreateTournament({ name: 'A', mode: 'voice' }), /^Voice tournaments are not available yet\.$/);
-    throwsInput(() => parseUpdateTournament({ answerMode: 'voice' }), /not available/);
-    throwsInput(() => parseCreateTournament({ name: 'A', mode: 'video' }), /"text" or "voice"/);
+  mocha.it('accepts only text mode', () => {
+    throwsInput(() => parseCreateTournament({ name: 'A', mode: 'voice' }), /Mode must be "text"\.$/);
+    throwsInput(() => parseUpdateTournament({ answerMode: 'voice' }), /Answer mode must be "text"\.$/);
+    throwsInput(() => parseCreateTournament({ name: 'A', mode: 'video' }), /Mode must be "text"\.$/);
   });
 
   mocha.it('validates settings and status on update', () => {

@@ -6,7 +6,6 @@
 import { RoomError, RoomSession } from './room-session.js';
 import { roomOpensAt } from './room-logic.js';
 import { staffRole } from './shape.js';
-import { isVoiceAvailable, VOICE_UNAVAILABLE_MESSAGE } from './voice.js';
 
 const OPEN = 1;
 const OBJECT_ID = /^[0-9a-f]{24}$/i;
@@ -57,9 +56,6 @@ export function createRoomConnectionHandler ({ store, registry, getAccess = asyn
       const round = (tournament.rounds ?? []).find(r => r.id === match.roundId);
       if (!round) return fail('This room does not exist.');
       if (tournament.status !== 'open' && match.status !== 'finished') return fail('This tournament is not open.');
-      if ((tournament.mode === 'voice' || tournament.answerMode === 'voice') && !isVoiceAvailable()) {
-        return fail(VOICE_UNAVAILABLE_MESSAGE);
-      }
 
       // Admins, and the organizer while they hold the tournament organizer role.
       const staff = Boolean(staffRole(tournament, username, await getAccess(username)));

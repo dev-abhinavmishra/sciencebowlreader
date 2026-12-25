@@ -111,10 +111,8 @@ const game = {
 
 // The question is drawn on a canvas by question-canvas.js; see the comment
 // there for why. Mode seam: everything below talks to the question through
-// `presenter` (begin / addWord / stopReading / clear / setHidden). A voice
 // round would supply a presenter that plays the server's audio for each
 // question instead of drawing it, and replace the typed answer form
-// (openAnswer / submitAnswer) with one that records speech. Voice rounds are
 // refused in onState for now.
 
 // ---------------------------------------------------------------------------
@@ -625,10 +623,6 @@ function showEnd (kind, detail) {
       el.endTitle.textContent = 'Round opened in another tab';
       el.endBody.textContent = 'This round was opened in another tab or window, so this one has been disconnected. Continue in the other tab; only one can play a round at a time.';
       break;
-    case 'voice':
-      el.endTitle.textContent = 'Voice rounds are not available yet';
-      el.endBody.textContent = 'This round is set up to be read aloud, which the site does not support yet. Contact the tournament organizer.';
-      break;
     default:
       el.endTitle.textContent = 'This round cannot be played';
       el.endBody.textContent = detail || 'Something went wrong. Go back to the tournament and try again.';
@@ -669,10 +663,6 @@ function onState (m) {
   game.questionNumber = m.questionNumber ?? game.questionNumber;
   renderHeader();
 
-  if (game.mode === 'voice' || game.answerMode === 'voice') {
-    showEnd('voice');
-    return;
-  }
   if (m.phase === 'finished' || m.phase === 'disqualified') {
     showEnd(m.phase);
     return;

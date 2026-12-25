@@ -200,8 +200,8 @@ export function statusPill (status) {
   return h('span', { class: 'tn-pill', dataset: { status: status || 'draft' }, text: STATUS_LABELS[status] || status || 'Draft' });
 }
 
-export function modeLabel (mode) {
-  return mode === 'voice' ? 'Voice' : 'Text';
+export function modeLabel () {
+  return 'Text';
 }
 
 export function spinner (label = 'Loading…') {

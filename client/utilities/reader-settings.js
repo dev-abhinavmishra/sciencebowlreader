@@ -22,12 +22,6 @@ const SETTINGS_DEFAULTS = {
   readBoni: true,
   boniOnDrop: false,
   hideOptions: false,
-  voiceMode: false,
-  readAnswerAloud: true,
-  voiceURI: '',
-  voiceRate: 1,
-  voicePitch: 1,
-  voiceInput: false,
   // Science Bowl timings, in seconds. Defaults are the official rulebook times.
   lockoutSeconds: DEFAULT_TIMINGS.lockoutSeconds,
   answerSeconds: DEFAULT_TIMINGS.answerSeconds,
@@ -45,10 +39,7 @@ const READER_TOGGLES = [
   { key: 'typeToAnswer', store: 'settings', label: 'Type to answer', hint: 'Type your answer after buzzing instead of self-grading.' },
   { key: 'rebuzz', store: 'settings', label: 'Allow rebuzzes (practice)', hint: 'Buzz again on the same toss-up after a wrong answer. A real match gives the toss-up to the other team.' },
   { key: 'readBoni', store: 'settings', label: 'Read bonuses after toss-ups', hint: 'Follow each correct toss-up with its bonus question.' },
-  { key: 'boniOnDrop', store: 'settings', label: 'Read bonuses on misses (practice)', hint: 'Read the bonus even when the toss-up is missed. In a match only a correct toss-up earns the bonus.' },
-  { key: 'voiceMode', store: 'settings', label: 'Read questions aloud', hint: 'Use your browser\'s speech to read questions like a moderator.' },
-  { key: 'readAnswerAloud', store: 'settings', label: 'Read answers aloud', hint: 'Speak the answer after it is revealed.' },
-  { key: 'voiceInput', store: 'settings', label: 'Answer by voice', hint: 'Use speech recognition to fill in an answer. Typing still works.' }
+  { key: 'boniOnDrop', store: 'settings', label: 'Read bonuses on misses (practice)', hint: 'Read the bonus even when the toss-up is missed. In a match only a correct toss-up earns the bonus.' }
 ];
 
 function readJson (key, fallback) {

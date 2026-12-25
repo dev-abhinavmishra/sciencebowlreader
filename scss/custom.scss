@@ -3904,7 +3904,7 @@ body:has(#buzz:disabled) .reader-main .btn#next:hover:not(:disabled) {
 /* Section headers used to be 11px muted mono — so faint that the panels read
    as one undifferentiated field of boxes. Real weight, full-ink colour and a
    rule underneath make the page scannable. Set in the serif so headings
-   share the wordmark's voice rather than being body sans at a larger size. */
+   share the wordmark's style rather than being body sans at a larger size. */
 .home-card-hdr { @extend .c-head; }
 /* These are real navigation links ("browse all →", "edit →"), so they sit on
    the AA ink tier rather than the decorative faint tier. */

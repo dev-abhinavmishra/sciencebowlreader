@@ -10,18 +10,6 @@ import { roundLabel, roundPageUrl } from '../utilities/rounds.js';
 import { initSetSelector } from '../utilities/set-selector.js';
 import { formatAnswerline, formatAnswerList } from '../utilities/strings.js';
 import {
-  SpeechController,
-  SpeechRecognizer,
-  speechSupported,
-  recognitionSupported,
-  formatAnswerForSpeech,
-  buildBonusSpeech,
-  SPEECH_PREVIEW_TEXT,
-  SPEECH_UNSUPPORTED_MESSAGE,
-  RECOGNITION_UNSUPPORTED_MESSAGE
-} from '../utilities/speech.js';
-import { mountVoiceControls } from '../utilities/voice-controls.js';
-import {
   scoreTossup,
   scoreBonus,
   resolveTimings,
@@ -339,12 +327,6 @@ const settings = (() => {
     readBoni: true,
     boniOnDrop: false,
     hideOptions: false,
-    voiceMode: false,
-    readAnswerAloud: true,
-    voiceURI: '',
-    voiceRate: 1,
-    voicePitch: 1,
-    voiceInput: false,
     lockoutSeconds: DEFAULT_TIMINGS.lockoutSeconds,
     answerSeconds: DEFAULT_TIMINGS.answerSeconds,
     bonusSeconds: DEFAULT_TIMINGS.bonusSeconds
@@ -411,104 +393,6 @@ document.getElementById('timer-reset')?.addEventListener('click', () => {
   saveReaderSettings();
   showToast('Timers reset to the official Science Bowl times: 5 s lockout, 2 s answer, 20 s bonus.', { type: 'info' });
 });
-const speechAvailable = speechSupported();
-const recognitionAvailable = recognitionSupported();
-const voiceModeToggle = document.getElementById('toggle-voice-mode');
-const readAnswerToggle = document.getElementById('toggle-read-answer-aloud');
-const voiceInputToggle = document.getElementById('toggle-voice-input');
-voiceModeToggle.checked = speechAvailable && Boolean(settings.voiceMode);
-voiceModeToggle.disabled = !speechAvailable;
-readAnswerToggle.checked = settings.readAnswerAloud !== false;
-readAnswerToggle.disabled = !speechAvailable;
-voiceInputToggle.checked = recognitionAvailable && Boolean(settings.voiceInput);
-voiceInputToggle.disabled = !recognitionAvailable;
-
-// ── Voice Reader ────────────────────────────────────────────────────────────
-// Speaks questions and answers through the browser's Web Speech API. Text
-// streaming keeps running alongside it, so the page stays readable and
-// usable when speech is unavailable.
-const speech = new SpeechController({
-  settings: () => settings,
-  onStateChange: ({ speaking }) => {
-    if (speaking) {
-      // Never listen while the reader is talking, including a Repeat.
-      recognizer.stop();
-      return;
-    }
-    // When the reader finishes a bonus part, start listening for the answer
-    // then, so the microphone does not pick up the reader's own voice. The
-    // short delay lets a new speak() call start before the mic opens.
-    window.setTimeout(() => {
-      if (speech.speaking) return;
-      startVoiceAnswer();
-      // The lockout clock starts when the moderator stops reading; the bonus
-      // clock starts when the bonus part has finished being read.
-      maybeStartLockout();
-      if (currentBonus && (barPhase === 'bonus-input' || barPhase === 'bonus-reveal-wait') && !bonusTimerInterval) {
-        startBonusTimer();
-      }
-    }, 0);
-  }
-});
-const recognizer = new SpeechRecognizer({
-  onResult: (transcript, isFinal) => {
-    if (barPhase !== 'answering' && barPhase !== 'bonus-input') return;
-    answerInput.value = transcript;
-    if (!isFinal) return;
-    if (barPhase === 'answering') giveAnswer(transcript);
-    else if (barPhase === 'bonus-input') giveBonusAnswer(transcript);
-  }
-});
-
-function voiceModeOn () {
-  return Boolean(settings.voiceMode) && speech.supported;
-}
-
-function startVoiceAnswer () {
-  if (!settings.voiceInput || !recognizer.supported) return;
-  if (barPhase !== 'answering' && barPhase !== 'bonus-input') return;
-  if (barPhase === 'answering' && tossupRevealed) return;
-  if (speech.speaking) return;
-  recognizer.start();
-}
-
-function repeatReading () {
-  if (!voiceModeOn()) return;
-  if (barPhase === 'reading' && !currentlyBuzzing) {
-    // Restart the text stream and the voice together from the top.
-    paused = false;
-    stopTossupTimer();
-    questionFullyRead = false;
-    lockoutStarted = false;
-    tossupTextSplit = tossupText.split(' ').filter(word => word !== '');
-    tossupTotalWords = tossupTextSplit.length;
-    updateCelerity();
-    typing = null;
-    questionEl.innerHTML = '';
-    setBarPhase('reading');
-    readQuestion();
-    speech.speakTossup(tossupText);
-  } else if (currentBonus && ['bonus-input', 'bonus-reveal-wait', 'self-grade-bonus'].includes(barPhase)) {
-    recognizer.stop();
-    const spoken = buildBonusSpeech(currentBonus, currentBonusPart);
-    if (spoken) speech.speak(spoken);
-  }
-}
-
-function speakCorrectBonusAnswer (answer) {
-  if (!voiceModeOn() || !settings.readAnswerAloud) return;
-  const spoken = formatAnswerForSpeech(answer);
-  if (spoken) speech.speak(`Answer: ${spoken}`);
-}
-
-mountVoiceControls(document.getElementById('voice-controls'), {
-  showActions: true,
-  onRepeat: () => repeatReading(),
-  onStop: () => speech.stop(),
-  onPreview: () => speech.speakTossup(SPEECH_PREVIEW_TEXT),
-  onSet: (key, value) => { settings[key] = value; }
-});
-
 // Sync editorial toggle-row visual states after programmatic hydration
 document.querySelectorAll('.toggle-row input[type="checkbox"]').forEach(cb => {
   const row = cb.closest('.toggle-row');
@@ -624,7 +508,6 @@ function setTimerHairline (fraction, { active = false } = {}) {
 
 function setBarPhase (nextPhase, opts = {}) {
   barPhase = nextPhase;
-  if (nextPhase !== 'answering' && nextPhase !== 'bonus-input') recognizer.stop();
   const targets = [buzzMorphEl, pauseBtn, secondaryBtn];
   if (nextPhase !== 'answering' && nextPhase !== 'bonus-input') renderChoices(null);
 
@@ -991,8 +874,6 @@ function maybeStartLockout () {
   if (!settings.tossupTimer) return;
   if (barPhase !== 'reading' || currentlyBuzzing || paused || tossupRevealed || lockoutStarted) return;
   if (!questionFullyRead) return;
-  // In read-aloud mode the lockout clock waits for the voice to finish.
-  if (voiceModeOn() && speech.speaking) return;
   lockoutStarted = true;
   startCountdown('lockout', timings().lockoutSeconds);
 }
@@ -1313,11 +1194,9 @@ function renderSetContext (tossup) {
 function buzz () {
   if (barPhase !== 'reading' || paused || currentlyBuzzing) return;
   // A buzz before the question finishes reading is an interrupt.
-  const speechWasActive = speech.speaking;
-  wasInterrupted = !questionFullyRead || (voiceModeOn() && speechWasActive);
+  wasInterrupted = !questionFullyRead;
   clearTimeout(timeoutID);
   stopTossupTimer();
-  speech.stop();
   lockoutStarted = false;
   currentlyBuzzing = true;
   if (audio.soundEffects) audio.buzz.play();
@@ -1340,7 +1219,6 @@ function buzz () {
       placeholder: answerPlaceholderFor(tossup?.question_sanitized || tossup?.question, tossup?.category),
       choices: tossupChoices(tossup)
     });
-    startVoiceAnswer();
     startAnswerTimer();
   } else {
     setBarPhase('self-grade-await');
@@ -1385,7 +1263,6 @@ function stringSimilarity (a, b) {
 }
 
 async function giveAnswer (givenAnswer) {
-  recognizer.stop();
   stopTossupTimer();
   currentlyBuzzing = false;
   previous.givenAnswer = typeof givenAnswer === 'string' ? givenAnswer : '';
@@ -1411,7 +1288,6 @@ async function giveAnswer (givenAnswer) {
       placeholder: answerPlaceholderFor(tossup?.question_sanitized || tossup?.question, tossup?.category),
       choices: tossupChoices(tossup)
     });
-    startVoiceAnswer();
     startAnswerTimer();
     return;
   }
@@ -1448,7 +1324,6 @@ async function giveAnswer (givenAnswer) {
         currentlyBuzzing = false;
         setBarPhase('reading');
         readQuestion();
-        if (voiceModeOn()) { speech.stop(); speech.speakTossup(remaining); }
       } else {
         revealQuestion({ verdict: 'incorrect', recordNow: true });
       }
@@ -1462,7 +1337,6 @@ async function giveAnswer (givenAnswer) {
         placeholder: 'Refine your answer…',
         choices: tossupChoices(tossup)
       });
-      startVoiceAnswer();
       nudgeElement(buzzMorphEl);
       startAnswerTimer();
       break;
@@ -1552,7 +1426,6 @@ async function next () {
 }
 
 async function loadNextQuestion () {
-  speech.stop();
   stopTossupTimer();
   stopBonusTimer();
   clearTimeout(timeoutID);
@@ -1605,7 +1478,6 @@ async function loadNextQuestion () {
   paused = false;
   setBarPhase('reading');
   readQuestion();
-  if (voiceModeOn()) speech.speakTossup(tossupText);
 }
 
 function pause () {
@@ -1614,14 +1486,12 @@ function pause () {
     paused = false;
     setBarPhase('reading');
     readQuestion();
-    speech.resume();
     resumeTossupTimer();
   } else {
     paused = true;
     clearTimeout(timeoutID);
     pauseTossupTimer();
     setBarPhase('reading');
-    speech.pause();
   }
 }
 
@@ -1758,8 +1628,6 @@ async function toggleCurrentStar () {
 }
 
 async function revealQuestion ({ verdict = '', recordNow = true, awaitSelfGrade = false } = {}) {
-  speech.stop();
-  recognizer.stop();
   stopTossupTimer();
   clearTimeout(timeoutID);
   readGeneration++;
@@ -1791,11 +1659,6 @@ async function revealQuestion ({ verdict = '', recordNow = true, awaitSelfGrade 
   }
 
   setReveal(answerRevealEl, true);
-
-  if (voiceModeOn() && settings.readAnswerAloud) {
-    const answerText = formatAnswerForSpeech(t.answer_sanitized || t.answer);
-    if (answerText) speech.enqueue(`Answer: ${answerText}`);
-  }
 
   if (awaitSelfGrade) {
     setBarPhase('self-grade-tossup');
@@ -1938,43 +1801,24 @@ function showBonusPart () {
   const placeholder = answerPlaceholderFor(partText, currentBonus.category, { bonus: true, partNum });
 
   if (settings.typeToAnswer) {
-    // Queue the part before the input appears, so voice answers wait for the
-    // reader to finish instead of listening to it.
-
-    if (voiceModeOn()) {
-      const spoken = buildBonusSpeech(currentBonus, currentBonusPart);
-      if (spoken) speech.enqueue(spoken);
-    }
     setBarPhase('bonus-input', {
       clearInput: true,
       promptText: '',
       placeholder,
       choices: partChoices
     });
-    startVoiceAnswer();
   } else {
     setBarPhase('bonus-reveal-wait');
   }
 
-  // Queued so a bonus part follows the tossup answer when that is read aloud.
-  if (!settings.typeToAnswer && voiceModeOn()) {
-    const spoken = buildBonusSpeech(currentBonus, currentBonusPart);
-    if (spoken) speech.enqueue(spoken);
-  }
-
-  // Start the 20-second clock once the moderator has read the part.
-  if (voiceModeOn() && speech.speaking) {
-    stopBonusTimer();
-  } else {
-    startBonusTimer();
-  }
+  // Start the 20-second clock when the bonus part appears.
+  startBonusTimer();
 
   scrollBonusIntoView();
 }
 
 async function giveBonusAnswer (givenAnswer) {
   if (!currentBonus) return;
-  recognizer.stop();
   stopBonusTimer();
 
   setBarPhase('checking');
@@ -1992,7 +1836,6 @@ async function giveBonusAnswer (givenAnswer) {
   } catch {
     showToast('Could not check bonus answer — try again.', { type: 'error' });
     showBonusPart();
-    startVoiceAnswer();
     startBonusTimer();
     return;
   }
@@ -2015,7 +1858,6 @@ async function giveBonusAnswer (givenAnswer) {
       placeholder: 'Refine bonus answer…',
       choices: parseMultipleChoice(partText)
     });
-    startVoiceAnswer();
     nudgeElement(buzzMorphEl);
     startBonusTimer();
     return;
@@ -2070,8 +1912,6 @@ function revealBonusAnswer (wasCorrect, { timeUp = false } = {}) {
   } else {
     setBarPhase('bonus-next');
   }
-  // Speak after the phase changes, so voice input does not reopen the mic.
-  speakCorrectBonusAnswer(answer);
 }
 
 function markBonusPart (wasCorrect) {
@@ -2101,8 +1941,6 @@ function markBonusPart (wasCorrect) {
   } else {
     setBarPhase('bonus-next');
   }
-  // Speak after the phase changes, so voice input does not reopen the mic.
-  speakCorrectBonusAnswer(answer);
 }
 
 function advanceBonusPart () {
@@ -2556,55 +2394,6 @@ document.getElementById('toggle-boni-on-drop').addEventListener('click', functio
   saveReaderSettings();
 });
 
-document.getElementById('toggle-voice-mode').addEventListener('click', function () {
-  this.blur();
-  const row = this.closest('.toggle-row');
-  settings.voiceMode = this.checked;
-  if (this.checked && !speechSupported()) {
-    settings.voiceMode = false;
-    this.checked = false;
-    if (row) row.setAttribute('data-on', 'false');
-    saveReaderSettings();
-    showToast(SPEECH_UNSUPPORTED_MESSAGE, { type: 'info' });
-    return;
-  }
-  saveReaderSettings();
-  if (!this.checked) {
-    speech.stop();
-    return;
-  }
-  // Turning voice on while a tossup is being read starts it from the top.
-  if (barPhase === 'reading' && !paused && !tossupRevealed) {
-    speech.speakTossup(tossupText);
-  }
-});
-
-document.getElementById('toggle-read-answer-aloud').addEventListener('click', function () {
-  this.blur();
-  settings.readAnswerAloud = this.checked;
-  saveReaderSettings();
-});
-
-document.getElementById('toggle-voice-input').addEventListener('click', function () {
-  this.blur();
-  const row = this.closest('.toggle-row');
-  settings.voiceInput = this.checked;
-  if (this.checked && !recognitionSupported()) {
-    settings.voiceInput = false;
-    this.checked = false;
-    if (row) row.setAttribute('data-on', 'false');
-    saveReaderSettings();
-    showToast(RECOGNITION_UNSUPPORTED_MESSAGE, { type: 'info' });
-    return;
-  }
-  saveReaderSettings();
-  if (!this.checked) {
-    recognizer.stop();
-    return;
-  }
-  if (barPhase === 'answering' || barPhase === 'bonus-input') startVoiceAnswer();
-});
-
 let shortcutCharGuard = null;
 
 function suppressShortcutCharLeak (char) {
@@ -2633,9 +2422,6 @@ answerInput.addEventListener('input', (event) => {
     answerInput.value = '';
     shortcutCharGuard = null;
   }
-  // Typing takes over from the microphone. Recognized text is set without an
-  // input event, so only user typing stops listening.
-  if (event.isTrusted) recognizer.stop();
 });
 
 // ── Keyboard Shortcuts ──────────────────────────────────────────────────────
@@ -2709,12 +2495,6 @@ document.addEventListener('keydown', (event) => {
       if (barPhase === 'reading') {
         event.preventDefault();
         pause();
-      }
-      break;
-    case 'v':
-      if (voiceModeOn()) {
-        event.preventDefault();
-        repeatReading();
       }
       break;
     case 'r':
@@ -2850,16 +2630,6 @@ initSetSelector({
       window.localStorage.setItem('singleplayer-tossup-query', JSON.stringify(query));
     }
   }
-});
-
-// Never leave speech or the microphone running after the page is left.
-window.addEventListener('pagehide', () => {
-  speech.stop();
-  recognizer.stop();
-});
-window.addEventListener('beforeunload', () => {
-  speech.stop();
-  recognizer.stop();
 });
 
 setBarPhase('idle');

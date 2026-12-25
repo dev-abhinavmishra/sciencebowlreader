@@ -2,8 +2,6 @@ import { applyColorTheme, preferredColorTheme } from '../apply-theme.js';
 import { profile } from './profile.js';
 import { READER_TOGGLES, getToggle, setToggle, getSettings, setSetting, onSettingsChange } from '../utilities/reader-settings.js';
 import { DEFAULT_TIMINGS, TIMING_LIMITS, resolveTimings } from '../utilities/science-bowl-rules.js';
-import { mountVoiceControls } from '../utilities/voice-controls.js';
-import { speechSupported, recognitionSupported } from '../utilities/speech.js';
 
 if (window.localStorage.getItem('font-size')) {
   document.getElementById('font-size').value = window.localStorage.getItem('font-size');
@@ -87,16 +85,10 @@ const readerSettingsEl = document.getElementById('reader-settings');
 if (readerSettingsEl) {
   const render = () => {
     const typeToAnswer = getToggle(READER_TOGGLES.find(t => t.key === 'typeToAnswer'));
-    const speechOk = speechSupported();
-    const recognitionOk = recognitionSupported();
     readerSettingsEl.innerHTML = READER_TOGGLES.map((t, i) => {
-      const voiceToggle = t.key === 'voiceMode' || t.key === 'readAnswerAloud';
-      const unavailable = (voiceToggle && !speechOk) || (t.key === 'voiceInput' && !recognitionOk);
-      const on = !unavailable && getToggle(t);
-      const disabled = unavailable || (t.requires && !typeToAnswer);
-      const hint = unavailable
-        ? (t.key === 'voiceInput' ? 'Speech recognition is not available in this browser.' : 'Speech synthesis is not available in this browser.')
-        : (disabled ? 'Requires “Type to answer”.' : t.hint);
+      const on = getToggle(t);
+      const disabled = Boolean(t.requires && !typeToAnswer);
+      const hint = disabled ? 'Requires “Type to answer”.' : t.hint;
       return `
         <button type="button" class="toggle-row reader-toggle" data-i="${i}"
                 role="switch" aria-checked="${on}" ${disabled ? 'disabled aria-disabled="true"' : ''}>
@@ -163,9 +155,6 @@ if (timerFields.lockoutSeconds) {
   });
   onSettingsChange(syncTimerFields);
 }
-
-const voiceSettingsEl = document.getElementById('voice-settings');
-if (voiceSettingsEl) mountVoiceControls(voiceSettingsEl);
 
 profile.then(() => {
   document.getElementById('settings-loading').remove();
