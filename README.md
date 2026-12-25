@@ -74,8 +74,10 @@ Old split labels in stored data are mapped into the six areas (`lib/category-nam
   lists.
 - `server/science-categories.js` — keyword classifier for packets that do not label each question.
 - `client/utilities/reader-settings.js` — saved reader settings shared by the reader and Settings page.
-- `scss/_brand.scss` — final brand layer (tokens, scoreboard, category tags, landing page and focus
-  styles); light tokens live in `scss/light.scss`.
+- `scss/_tokens.scss` — design tokens (colour, type scale, spacing, rule widths, corners) emitted once
+  per theme in `scss/light.scss` and `scss/dark.scss`.
+- `scss/_design.scss` — the print-room design layer (packet landing, scoreboard reader, question bank,
+  stats, settings and error pages).
 - `client/science-bowl-mark.svg` and `client/icons.svg` — the book-and-spark mark and the interface
   icon sprite. Raster favicons and app icons are generated from the mark.
 

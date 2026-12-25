@@ -146,4 +146,26 @@ $slider-background: $gray-600;
 
 $dropdown-checklist-border-color: var(--bs-gray-600);
 
-$user-score-background: #4A90E2;
+$user-score-background: #37211a;
+
+// Print-room dark theme: ink ground, chalk text (matches _tokens.scss).
+$font-family-sans-serif: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+$font-family-base: $font-family-sans-serif;
+$body-bg: #121310;
+$body-color: #ece7d8;
+$custom: #121310;
+$link-color: #ece7d8;
+$logo-prefix-color: #ece7d8;
+$logo-suffix-color: #ece7d8;
+$card-bg: #181914;
+$card-border-color: #37362e;
+$card-cap-bg: #181914;
+$modal-content-bg: #181914;
+$modal-content-border-color: #5e5c4f;
+$input-bg: #181914;
+$input-color: #ece7d8;
+$input-border-color: #5e5c4f;
+$popover-bg: #181914;
+$list-group-bg: #181914;
+$list-group-border-color: #37362e;
+$list-group-color: #ece7d8;

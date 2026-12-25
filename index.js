@@ -11,6 +11,7 @@ import { checkToken, generateToken, refreshToken, sessionKeys } from './server/a
 import { allowGuestRequest } from './server/guest-access.js';
 import { maintenanceMiddleware } from './server/maintenance.js';
 import { pagesMiddleware, SPECULATION_RULES } from './server/pages.js';
+import { errorPageHandler } from './server/error-pages.js';
 import { securityHeaders } from './server/security-headers.js';
 
 import compression from 'compression';
@@ -179,19 +180,8 @@ wss.on('connection', handleWssConnection);
 
 app.use(indexRouter);
 
-// Last stop for errors, including ones thrown inside async route handlers
-// (see server/async-errors.js). A failed request gets an error status; it
-// never stops the server or shows a stack trace.
-app.use((err, req, res, _next) => {
-  const status = Number.isInteger(err?.status ?? err?.statusCode) ? (err.status ?? err.statusCode) : 500;
-  if (status >= 500) {
-    console.error(`request failed: ${req.method} ${req.path}`, err);
-  }
-  if (res.headersSent) {
-    return res.end();
-  }
-  res.sendStatus(status >= 400 && status < 600 ? status : 500);
-});
+// Last stop for errors; page requests get the plain-paper 404 / error screens.
+app.use(errorPageHandler);
 
 // listen on ipv4 instead of ipv6
 server.listen({ port, host: '0.0.0.0' }, () => {

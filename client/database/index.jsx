@@ -24,7 +24,7 @@ const SCOPE_OPTIONS = [
 const TYPE_OPTIONS = [
   { value: 'all', label: 'All' },
   { value: 'tossup', label: 'Tossups' },
-  { value: 'bonus', label: 'Boni' }
+  { value: 'bonus', label: 'Bonuses' }
 ];
 const RECENT_KEY = 'db-recent-searches';
 const MAX_RECENT = 6;
@@ -1890,7 +1890,7 @@ function QueryForm () {
               type='search'
               className='db-search-box__input'
               id='query'
-              placeholder='Search clues, answerlines, topics… (press /)'
+              placeholder='Search clues…'
               value={queryString}
               onChange={e => setQueryString(e.target.value)}
               autoComplete='off'

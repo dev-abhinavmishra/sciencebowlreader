@@ -5,7 +5,7 @@
     <title>Science Bowl Reader — Toss-up + bonus study room</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Science Bowl Reader is a calm study reader for U.S. DOE National Science Bowl packets: toss-ups, bonuses, official timers, six subject areas and a two-team scoreboard.">
+    <meta name="description" content="Science Bowl Reader is a study reader set like an official packet: toss-ups, bonuses, official timers, six subject areas and a two-team scoresheet.">
 
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/apple-touch-icon-precomposed.png" rel="apple-touch-icon-precomposed">
@@ -14,7 +14,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
     <!-- Load only the active theme's stylesheet. Written with document.write so the link is
          parser-inserted and blocks first paint. -->
     <script>(function(){var t=localStorage.getItem('color-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.colorTheme=t;document.write('<link id="custom-css" rel="stylesheet" href="'+(document.documentElement.dataset.assets||'')+'/bootstrap/'+t+'.css">')})()</script>
@@ -67,24 +67,22 @@
     </nav>
 
     <main id="main-content" class="land">
+        <div class="land-masthead">
+            <span>U.S. DOE National Science Bowl · Study reader</span>
+            <span>Official packet format</span>
+        </div>
+
         <section class="land-hero">
             <div class="land-copy">
-                <span class="land-badge"><span class="land-badge-dot" aria-hidden="true"></span>U.S. DOE National Science Bowl · Study reader</span>
-                <h1 class="land-title">
-                    Toss-up. Buzz.<br>
-                    <em>Bonus.</em>
-                </h1>
+                <h1 class="land-title">Toss-up. Buzz.<br><em>Bonus.</em></h1>
                 <p class="land-lede">
-                    A quiet reading room for National Science Bowl packets. Stream each question at moderator pace,
-                    buzz when you know it, read the bonus, and keep a two-team scoreboard. Warm, legible and built
-                    for long study sessions — no buzzer hardware and no voice.
+                    A quiet reading room for National Science Bowl packets: questions stream at moderator pace,
+                    you buzz, read the bonus, and keep score for two teams.
                 </p>
                 <div class="land-cta">
                     <a class="land-btn land-btn-primary" href="/singleplayer/tossups">Start reading</a>
                     <a class="land-btn land-btn-ghost" href="/user/login">Log in to save progress</a>
                 </div>
-                <p class="land-cta-note">Try 10 sample questions without an account. A free account opens the full packet library, bonuses and stats.</p>
-
                 <dl class="land-stats" id="land-stats">
                     <div class="land-stat" id="land-stat-questions">
                         <dd class="land-stat-v" id="land-questions">6 areas</dd>
@@ -126,104 +124,97 @@
             </aside>
         </section>
 
-        <section class="land-preview" aria-labelledby="land-preview-title">
-            <div class="land-match-note">
-                <div class="land-match-copy">
-                    <h2 id="land-preview-title">A scoreboard that speaks Science Bowl</h2>
-                    <p>Name both teams and track <strong>toss-up points</strong> and <strong>bonus points</strong> separately.
-                        A correct toss-up is +4 and earns the bonus; a correct bonus is +10. A wrong interrupt gives the
-                        other team +4. The reader shows the score after every question.</p>
-                    <a class="land-btn land-btn-ghost" href="/singleplayer/tossups">Open the reader</a>
-                </div>
-                <div class="land-match-preview" aria-label="Example two-team scoreboard">
-                    <div class="land-match-team" data-side="a">
-                        <b>Team Pine</b>
-                        <span class="land-match-team-num">14</span>
-                        <small>Toss-ups 8 · Bonuses 10</small>
-                    </div>
-                    <div class="land-match-vs" aria-hidden="true">vs</div>
-                    <div class="land-match-team" data-side="b">
-                        <b>Team Marigold</b>
-                        <span class="land-match-team-num">4</span>
-                        <small>Toss-ups 4 · Bonuses 0</small>
-                    </div>
-                </div>
+        <section class="land-section" aria-labelledby="land-divisions-title">
+            <div class="land-section-head">
+                <h2 id="land-divisions-title">Two divisions</h2>
             </div>
+            <table class="land-table">
+                <thead class="visually-hidden">
+                    <tr><th scope="col">Division</th><th scope="col">Built-in sets</th><th scope="col">About</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">High School</th>
+                        <td class="land-num">17 sets</td>
+                        <td>Faster clues, deeper calculations and full-length rounds. Built-in DOE sample sets 1–17, plus High School packets from the library.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Middle School</th>
+                        <td class="land-num">16 sets</td>
+                        <td>Shorter, friendlier questions with more life and earth science. Built-in DOE sample sets 1–16, plus Middle School packets from the library.</td>
+                    </tr>
+                </tbody>
+            </table>
         </section>
 
-        <section class="land-divisions" aria-labelledby="land-divisions-title">
-            <div class="land-areas-head">
-                <h2 id="land-divisions-title">Two divisions, kept apart</h2>
-                <p>High School and Middle School packets stay separate in the set picker, filters and stats.</p>
+        <section class="land-section" aria-labelledby="land-areas-title">
+            <div class="land-section-head">
+                <h2 id="land-areas-title">Six subject areas</h2>
             </div>
-            <div class="land-division-grid">
-                <article class="land-division" data-division="hs">
-                    <span class="land-division-kicker">Division 01</span>
-                    <h3>High School</h3>
-                    <p>Faster clues, deeper calculations and full-length rounds. Built-in DOE sample sets 1–17, plus
-                        High School packets from the library.</p>
-                    <span class="land-division-count">17 official sample sets</span>
-                </article>
-                <article class="land-division" data-division="ms">
-                    <span class="land-division-kicker">Division 02</span>
-                    <h3>Middle School</h3>
-                    <p>Shorter, friendlier questions with more life and earth science. Built-in DOE sample sets 1–16,
-                        plus Middle School packets from the library.</p>
-                    <span class="land-division-count">16 official sample sets</span>
-                </article>
-            </div>
+            <table class="land-table land-table--subjects">
+                <tbody>
+                    <tr data-cat="Biology">
+                        <td class="land-subject-tag">Biology</td>
+                        <td>Cells, genetics, anatomy, ecology, evolution and the diversity of life.</td>
+                    </tr>
+                    <tr data-cat="Chemistry">
+                        <td class="land-subject-tag">Chemistry</td>
+                        <td>Atoms, bonding, reactions, stoichiometry, acids, bases and organic chemistry.</td>
+                    </tr>
+                    <tr data-cat="Physics">
+                        <td class="land-subject-tag">Physics</td>
+                        <td>Forces, motion, waves, electricity, optics, thermodynamics and modern physics.</td>
+                    </tr>
+                    <tr data-cat="Mathematics">
+                        <td class="land-subject-tag">Mathematics</td>
+                        <td>Arithmetic, algebra, geometry, trigonometry, calculus and number theory with numeric checking.</td>
+                    </tr>
+                    <tr data-cat="Earth and Space Science">
+                        <td class="land-subject-tag">Earth &amp; Space Science</td>
+                        <td>Geology, weather, oceans, astronomy and planetary science.</td>
+                    </tr>
+                    <tr data-cat="Energy">
+                        <td class="land-subject-tag">Energy</td>
+                        <td>Energy sources, conversion, electricity generation, efficiency and storage.</td>
+                    </tr>
+                </tbody>
+            </table>
         </section>
 
-        <section class="land-categories" aria-labelledby="land-areas-title">
-            <div class="land-areas-head">
-                <h2 id="land-areas-title">Six official subject areas</h2>
-                <p>Each question is tagged with one area. Use the chips in the reader or the filters in the Question Bank.</p>
+        <section class="land-section land-section--rules" aria-labelledby="land-rules-title">
+            <div class="land-section-head">
+                <h2 id="land-rules-title">Match rules</h2>
+                <span>2027 official rules</span>
             </div>
-            <div class="land-area-grid">
-                <article class="land-area-card" data-cat="Biology">
-                    <span class="land-area-tag">Area 01</span>
-                    <h3>Biology</h3>
-                    <p>Cells, genetics, anatomy, ecology, evolution and the diversity of life.</p>
-                </article>
-                <article class="land-area-card" data-cat="Chemistry">
-                    <span class="land-area-tag">Area 02</span>
-                    <h3>Chemistry</h3>
-                    <p>Atoms, bonding, reactions, stoichiometry, acids, bases and organic chemistry.</p>
-                </article>
-                <article class="land-area-card" data-cat="Physics">
-                    <span class="land-area-tag">Area 03</span>
-                    <h3>Physics</h3>
-                    <p>Forces, motion, waves, electricity, optics, thermodynamics and modern physics.</p>
-                </article>
-                <article class="land-area-card" data-cat="Mathematics">
-                    <span class="land-area-tag">Area 04</span>
-                    <h3>Mathematics</h3>
-                    <p>Arithmetic, algebra, geometry, trigonometry, calculus and number theory with numeric checking.</p>
-                </article>
-                <article class="land-area-card" data-cat="Earth and Space Science">
-                    <span class="land-area-tag">Area 05</span>
-                    <h3>Earth &amp; Space Science</h3>
-                    <p>Geology, weather, oceans, astronomy and planetary science.</p>
-                </article>
-                <article class="land-area-card" data-cat="Energy">
-                    <span class="land-area-tag">Area 06</span>
-                    <h3>Energy</h3>
-                    <p>Energy sources, conversion, electricity generation, efficiency and storage.</p>
-                </article>
-            </div>
-        </section>
-
-        <section class="land-areas" aria-labelledby="land-rules-title">
-            <div class="land-areas-head">
-                <h2 id="land-rules-title">Match rules built into the reader</h2>
-                <p>Read a toss-up, buzz, answer; a correct buzz earns the bonus. Every timer is adjustable for practice.</p>
-            </div>
-            <div class="land-rules" aria-label="Science Bowl scoring and timing">
-                <div class="land-rule"><b>+4 / +10</b><span>Correct toss-up and correct bonus. A bonus is read only by the team that won the toss-up.</span></div>
-                <div class="land-rule"><b>5 s · 2 s</b><span>5 seconds to buzz after the toss-up is fully read, then a natural pause of up to 2 seconds to begin the answer.</span></div>
-                <div class="land-rule"><b>20 s</b><span>Bonus clock: the captain has 20 seconds to begin after the bonus is read, with a “5 SECONDS” call after 15.</span></div>
-                <div class="land-rule"><b>4 pts</b><span>Wrong interrupt or blurt on an interrupted toss-up gives the other team 4 points. A wrong fully read toss-up gives a fresh 5 seconds to the other team.</span></div>
-            </div>
+            <table class="land-table land-table--rules">
+                <tbody>
+                    <tr>
+                        <th scope="row">Correct toss-up</th>
+                        <td class="land-num">+4</td>
+                        <td>A correct toss-up earns the bonus.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Correct bonus</th>
+                        <td class="land-num">+10</td>
+                        <td>A bonus is read only by the team that won the toss-up.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Lockout</th>
+                        <td class="land-num">5 s</td>
+                        <td>Time to buzz after the toss-up is fully read, then a natural pause of up to 2 seconds to begin the answer.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Bonus clock</th>
+                        <td class="land-num">20 s</td>
+                        <td>The captain has 20 seconds to begin after the bonus is read, with a “5 SECONDS” call after 15.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Wrong interrupt</th>
+                        <td class="land-num">+4 other</td>
+                        <td>A wrong interrupt or blurt gives the other team 4 points. A wrong fully read toss-up gives a fresh 5 seconds to the other team.</td>
+                    </tr>
+                </tbody>
+            </table>
             <p class="land-rules-cite">
                 Values follow the 2027 Official National Science Bowl Rules (rules 3-1, 3-8, 5-2 to 5-5, 6-2; pages 3, 4, 6–8).
                 Reading is moderator-paced; the official rules set no fixed 10-second toss-up reading clock.

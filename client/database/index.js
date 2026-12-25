@@ -37,7 +37,7 @@ const TYPE_OPTIONS = [{
   label: 'Tossups'
 }, {
   value: 'bonus',
-  label: 'Boni'
+  label: 'Bonuses'
 }];
 const RECENT_KEY = 'db-recent-searches';
 const MAX_RECENT = 6;
@@ -2158,7 +2158,7 @@ function QueryForm() {
     type: "search",
     className: "db-search-box__input",
     id: "query",
-    placeholder: "Search clues, answerlines, topics\u2026 (press /)",
+    placeholder: "Search clues\u2026",
     value: queryString,
     onChange: e => setQueryString(e.target.value),
     autoComplete: "off"

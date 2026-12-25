@@ -1,21 +1,16 @@
 // Custom.scss
 // Option B: Include parts of Bootstrap
 
+// Design tokens and mixins (used by light.scss / dark.scss at the end of the build).
+@import "./tokens";
+
 // 2. Include any default variable overrides here
-// Source Serif 4 (four axes incl. italics) and the Aller CDN face are both
-// gone — nothing renders in them any more, and dropping them removes a
-// third-party origin plus a large variable-font download from every page.
-// display=swap so text paints in the fallback instead of staying invisible.
-// Typeface set from the Figma design proposal:
-//   Fraunces   — display/headings (optical-size axis, so one file covers h1..h3)
-//   Lora       — question prose, the one thing you actually read
-//   DM Sans    — chrome, controls, body
-//   JetBrains  — numbers and metadata only
+// Typefaces: Source Serif 4 for headings and question text, IBM Plex Sans for
+// interface labels, and IBM Plex Mono for scores, timers and set numbers.
 // They are linked from the <head> of every page rather than @imported here: an
 // @import is only found once this file has arrived, which made the fonts swap
-// in late. Keep the axis ranges in that link: Fraunces and DM Sans are variable
-// fonts whose opsz axis changes the letterforms, and a wght list that omits a
-// cut the design uses makes the browser synthesise it.
+// in late. Keep the axis ranges in that link so the browser does not synthesise
+// a missing weight.
 
 $font-family-sans-serif: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
 $font-family-base: $font-family-sans-serif;
@@ -7043,4 +7038,4 @@ a.ed-level-chip { text-decoration: none; }
 
 /* Science Bowl identity layer: loaded last so its navy chrome and tokens win. */
 @import "./science-bowl";
-@import "./brand";
+@import "./design";

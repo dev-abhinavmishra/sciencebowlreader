@@ -5,7 +5,7 @@
     <title>Design notes · Science Bowl Reader</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Design notes for the Science Bowl Reader visual identity: warm paper, pine, marigold and persimmon.">
+    <meta name="description" content="Design notes for Science Bowl Reader: paper and ink, one accent for the live thing, and three typefaces.">
 
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/apple-touch-icon-precomposed.png" rel="apple-touch-icon-precomposed">
@@ -14,25 +14,12 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
     <script>(function(){var t=localStorage.getItem('color-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.colorTheme=t;document.write('<link id="custom-css" rel="stylesheet" href="'+(document.documentElement.dataset.assets||'')+'/bootstrap/'+t+'.css">')})()</script>
     <noscript><link id="custom-css" rel="stylesheet" href="/bootstrap/light.css"></noscript>
     <script type="module" src="/apply-theme.js"></script>
     <script type="module" src="/bootstrap/bootstrap.bundle.min.js" blocking="render"></script>
     <script type="module" src="/script.js" blocking="render"></script>
-    <style>
-        .notes-wrap { max-width: 880px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-        .notes-wrap h1 { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 0.5rem; letter-spacing: -0.035em; }
-        .notes-wrap h2 { font-family: var(--font-display); font-size: 1.35rem; margin-top: 2.25rem; }
-        .notes-wrap p, .notes-wrap li { font-family: var(--font-sans); color: var(--ed-ink-dim); line-height: 1.65; }
-        .notes-lede { font-size: 1.1rem; color: var(--ed-ink-dim); }
-        .notes-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin: 1.25rem 0; padding: 0; list-style: none; }
-        .notes-swatches li { border: 1px solid var(--ed-border); border-radius: 12px; padding: 0.75rem; background: var(--ed-bg-card); }
-        .notes-swatches b { display: block; font-family: var(--font-mono); font-size: 0.78rem; margin-bottom: 0.35rem; color: var(--ed-ink); }
-        .notes-swatch { height: 46px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.08); }
-        .notes-note { border-left: 4px solid var(--sb-buzz); padding: 0.85rem 1rem; background: var(--ed-bg-card); border-radius: 0 10px 10px 0; margin: 1.25rem 0; }
-        .notes-wrap a { color: var(--accent); }
-    </style>
 </head>
 
 <body>
@@ -46,52 +33,73 @@
         </div>
     </nav>
 
-    <main class="notes-wrap" id="main-content">
-        <p class="ed-eyebrow">Design notes</p>
-        <h1>Warm paper, pine and marigold</h1>
-        <p class="notes-lede">Science Bowl Reader has its own visual language: a warm paper ground for long reading
-            sessions, deep pine chrome, a marigold signal for the active team and a persimmon buzz action. The mark is
-            an open book with a marigold spark; the icon set uses simple study and match symbols.</p>
+    <main class="about-page notes-page" id="main-content">
+        <header class="about-hero">
+            <span class="ed-eyebrow">Design notes</span>
+            <h1>Paper, ink and <em>one accent</em></h1>
+            <p class="about-lede">
+                Science Bowl Reader is set like a printed official packet and a match scoresheet: ink on paper,
+                hairline rules, flat panels and one accent reserved for the live thing.
+            </p>
+        </header>
 
-        <h2>Palette</h2>
-        <ul class="notes-swatches">
-            <li><b>Paper</b><div class="notes-swatch" style="background:#f6f2e9"></div></li>
-            <li><b>Pine ink</b><div class="notes-swatch" style="background:#145c43"></div></li>
-            <li><b>Forest ink</b><div class="notes-swatch" style="background:#101812"></div></li>
-            <li><b>Marigold</b><div class="notes-swatch" style="background:#e9b44c"></div></li>
-            <li><b>Persimmon buzz</b><div class="notes-swatch" style="background:#cf532f"></div></li>
-            <li><b>Biology</b><div class="notes-swatch" style="background:#1c7c54"></div></li>
-            <li><b>Chemistry</b><div class="notes-swatch" style="background:#9a3f6b"></div></li>
-            <li><b>Physics</b><div class="notes-swatch" style="background:#245d9e"></div></li>
-            <li><b>Mathematics</b><div class="notes-swatch" style="background:#6f3fa0"></div></li>
-            <li><b>Earth &amp; Space</b><div class="notes-swatch" style="background:#876110"></div></li>
-            <li><b>Energy</b><div class="notes-swatch" style="background:#b55115"></div></li>
-        </ul>
-        <p>Light mode reads like warm study paper; dark mode uses a forest-ink ground with cream text and lifted
-            marigold accents. Category colours work on both grounds.</p>
+        <section class="about-card">
+            <h2>Palette</h2>
+            <ul class="notes-swatches">
+                <li><b>Page</b><div class="notes-swatch" style="background:var(--bg)"></div></li>
+                <li><b>Raised</b><div class="notes-swatch" style="background:var(--bg-raised)"></div></li>
+                <li><b>Sunken</b><div class="notes-swatch" style="background:var(--bg-sunken)"></div></li>
+                <li><b>Ink</b><div class="notes-swatch" style="background:var(--ink)"></div></li>
+                <li><b>Muted ink</b><div class="notes-swatch" style="background:var(--ink-muted)"></div></li>
+                <li><b>Accent</b><div class="notes-swatch" style="background:var(--accent)"></div></li>
+                <li><b>Biology</b><div class="notes-swatch" style="background:var(--c-biology)"></div></li>
+                <li><b>Chemistry</b><div class="notes-swatch" style="background:var(--c-chemistry)"></div></li>
+                <li><b>Physics</b><div class="notes-swatch" style="background:var(--c-physics)"></div></li>
+                <li><b>Mathematics</b><div class="notes-swatch" style="background:var(--c-math)"></div></li>
+                <li><b>Earth &amp; Space</b><div class="notes-swatch" style="background:var(--c-earth-space)"></div></li>
+                <li><b>Energy</b><div class="notes-swatch" style="background:var(--c-energy)"></div></li>
+            </ul>
+            <p>
+                Light mode reads as warm study paper with ink text. Dark mode uses an ink ground with cream text and a
+                lifted accent. The accent marks only the live control: the reading buzz bar, the active answer control,
+                a live room indicator and the critical timer. The six subject colours appear only as small text tags or
+                thin left rules, never as card headers.
+            </p>
+        </section>
 
-        <h2>Type</h2>
-        <p>Bricolage Grotesque sets headings, labels and the wordmark. Atkinson Hyperlegible carries interface text
-            and the long question prose. JetBrains Mono sets timers, scores and short technical labels with tabular
-            figures.</p>
+        <section class="about-card">
+            <h2>Type</h2>
+            <p>
+                Source Serif 4 sets headings and question text, the way a printed packet is set. IBM Plex Sans sets UI
+                labels and controls. IBM Plex Mono sets scores, timers, question counts and set numbers with tabular
+                figures.
+            </p>
+        </section>
 
-        <h2>Reader timers and question types</h2>
-        <p>The Solo Reader shows the five-second lockout clock, the natural-pause answer window (default 2 seconds),
-            and the twenty-second bonus clock with a “5 SECONDS” warning. All three lengths can be changed in the
-            reader sidebar or on the settings page. Multiple-choice questions show W/X/Y/Z buttons; computation and
-            short-answer questions accept typed answers and check numbers and formulas.</p>
+        <section class="about-card">
+            <h2>Reader timers and question types</h2>
+            <p>
+                The Solo Reader shows the five-second lockout clock, the natural-pause answer window (default 2 seconds),
+                and the twenty-second bonus clock with a “5 SECONDS” warning. All three lengths can be changed in the
+                reader sidebar or on the settings page. Multiple-choice questions show W/X/Y/Z buttons; computation and
+                short-answer questions accept typed answers and check numbers and formulas.
+            </p>
+            <div class="notes-note">
+                <b>Official rules.</b> Toss-ups are worth 4 points and bonuses 10 (rule 3-1, page 3; rule 6-1, page 7).
+                After a fully read toss-up, teams have 5 seconds to buzz (rule 5-2, page 6); the recognised player must
+                begin within a natural pause of up to 2 seconds (rule 5-3, page 6). The bonus clock is 20 seconds
+                (rule 5-4, page 6). <a href="/about/faq">Read the full rules summary</a>.
+            </div>
+        </section>
 
-        <div class="notes-note">
-            <b>Official rules.</b> Toss-ups are worth 4 points and bonuses 10 (rule 3-1, page 3; rule 6-1, page 7).
-            After a fully read toss-up, teams have 5 seconds to buzz (rule 5-2, page 6); the recognised player must
-            begin within a natural pause of up to 2 seconds (rule 5-3, page 6). The bonus clock is 20 seconds
-            (rule 5-4, page 6). <a href="/about/faq">Read the full rules summary</a>.
-        </div>
-
-        <h2>Accessibility and layout</h2>
-        <p>Pages keep a skip link, a single main landmark and labelled controls. Layouts stack at 390 pixels wide,
-            tables scroll inside their cards, and focus rings use a high-contrast ring on both themes. The two-team
-            scoreboard stacks its teams on small screens and keeps all scores in tabular figures.</p>
+        <section class="about-card">
+            <h2>Accessibility and layout</h2>
+            <p>
+                Pages keep a skip link, a single main landmark and labelled controls. Layouts stack at 390 pixels wide,
+                wide tables scroll inside their own container, and focus rings use ink on both themes. Scores and timers
+                use tabular figures.
+            </p>
+        </section>
     </main>
 </body>
 

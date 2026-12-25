@@ -1,15 +1,18 @@
-$font-family-sans-serif: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+$font-family-sans-serif: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
 $font-family-base: $font-family-sans-serif;
 
-$custom: #145c43;
+$body-bg: #f3efe4;
+$body-color: #191813;
+
+$custom: #f3efe4;
 
 $dropdown-checklist-border-color: var(--bs-gray-400);
 
-$logo-prefix-color: #145c43;
-$logo-suffix-color: #17211b;
+$logo-prefix-color: #191813;
+$logo-suffix-color: #191813;
 
-$link-color: #145c43;
+$link-color: #191813;
 
-$slider-background: #dee2e6; // gray-300
+$slider-background: #d8d0be;
 
-$user-score-background: #FFF9C4;
+$user-score-background: #eae4d5;

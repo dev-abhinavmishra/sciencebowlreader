@@ -1749,7 +1749,6 @@ async function revealQuestion ({ verdict = '', recordNow = true, awaitSelfGrade 
     await recordAndRenderPP(t);
   }
 
-  scrollAnswerIntoView();
   const startedBonus = await startBonusPhase(previous.isCorrect);
   if (!startedBonus) {
     setBarPhase('resolved');

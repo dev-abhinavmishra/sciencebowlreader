@@ -92,18 +92,16 @@ async function loadTossupSummary () {
           const acc = c.count ? Math.round((c.numCorrect / c.count) * 100) : 0;
           const cel = Math.round((c.averageCorrectCelerity ?? 0) * 100);
           return `
-            <div class="dash-cat">
+            <div class="dash-cat" style="--cat-color:${colour}">
               <div class="dash-cat-top">
-                <div class="dash-cat-name">
-                  <span class="dash-cat-dot" style="background:${colour}"></span>${c._id}
-                </div>
+                <div class="dash-cat-name">${c._id}</div>
                 <div class="dash-cat-nums">
                   <span>${c.count}q</span><span>${cel}% pace</span>
                   <span class="dash-cat-acc">${acc}%</span>
                 </div>
               </div>
               <div class="dash-bar">
-                <span style="width:${acc}%;background:${colour}"></span>
+                <span style="width:${acc}%"></span>
               </div>
             </div>`;
         }).join('');

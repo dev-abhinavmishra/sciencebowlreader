@@ -1,0 +1,221 @@
+// Design tokens — the one place for colour, type, spacing and rule widths.
+//
+// Light theme: paper and ink. Dark theme: ink and chalk. One accent (vermilion)
+// marks only the live thing: the buzz control, the current question, the
+// active team. The six subject colours are ink for tags and thin left rules.
+//
+// Emitted once per theme:
+//   light.scss → :root { @include tokens-light; }
+//   dark.scss  → :root { @include tokens-dark; }
+
+@mixin tokens-base {
+  // Type — a printed-packet serif for reading, a tight sans for UI, mono for figures.
+  --font-serif: 'Source Serif 4', 'Source Serif Pro', Georgia, 'Times New Roman', serif;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-display: var(--font-serif);
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, 'Courier New', monospace;
+
+  // Type scale
+  --t-2xs: 0.65rem;    // 10.4px — smallest label size
+  --t-xs: 0.6875rem;   // 11px
+  --t-sm: 0.75rem;     // 12px
+  --t-base: 0.8125rem; // 13px
+  --t-md: 0.875rem;    // 14px
+  --t-lg: 1rem;        // 16px
+  --t-xl: 1.375rem;    // 22px
+  --t-2xl: 1.625rem;   // 26px
+  --t-3xl: 2.125rem;   // 34px
+
+  --lh-tight: 1.1;
+  --lh-snug: 1.28;
+  --lh-body: 1.55;
+  --lh-reading: 1.62;
+  --tracking-tight: -0.018em;
+  --tracking-snug: -0.008em;
+
+  // Spacing
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+
+  // Rules and corners: 1px hairlines, 2px corners at most, no elevation.
+  --bw-hair: 1px;
+  --bw: 1px;
+  --bw-strong: 2px;
+  --r-xs: 2px;
+  --r-sm: 2px;
+  --r-md: 2px;
+  --r-lg: 2px;
+  --r-xl: 2px;
+  --r-pill: 2px;
+  --radius: 2px;
+  --radius-lg: 2px;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --shadow-4: none;
+
+  // Motion — short, linear-ish, no bounce.
+  --dur-1: 110ms;
+  --dur-2: 160ms;
+  --dur-3: 220ms;
+  --dur-exit: 120ms;
+  --ease-out: ease-out;
+  --ease-standard: ease;
+  --ease-in: ease-in;
+
+  // Layout
+  --measure: 65ch;
+  --page-max: 1140px;
+  --page-margin: 32px;
+  --control: 38px;
+  --tap: 44px;
+  --pad-x: 2rem;
+  --pad-y: 2rem;
+
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-nav: 20;
+  --z-dropdown: 40;
+  --z-overlay: 100;
+  --z-modal: 200;
+  --z-toast: 300;
+
+  // Subject colours for tags and thin rules (shared by both themes).
+  --sb-grid: transparent;
+  --sb-grid-size: 28px;
+
+  // Charts use ink and muted ink only; the accent is for the live question.
+  --chart-1: var(--ink);
+  --chart-2: var(--ink-muted);
+}
+
+@mixin theme-light {
+  --accent: #b8371c;
+  --accent-soft: #f3e2da;
+  --accent-glow: transparent;
+  --accent-ink: #fbf8f0;
+  --accent-line: #d5a797;
+  --focus-ring: #191813;
+
+  --sb-buzz: #b8371c;
+  --sb-buzz-ink: #fbf8f0;
+  --sb-navy: #f3efe4;
+  --sb-navy-ink: #191813;
+  --sb-navy-ink-dim: #4a473e;
+
+  --ed-bg: #f3efe4;
+  --ed-bg-raised: #fbf8f0;
+  --ed-bg-card: #fbf8f0;
+  --ed-bg-sunken: #eae4d5;
+
+  --ed-border: #cbc2ae;
+  --ed-border-soft: #ded6c6;
+  --ed-border-strong: #918874;
+
+  --ed-ink: #191813;
+  --ed-ink-dim: #37352d;
+  --ed-ink-muted: #5b574b;
+  --ed-ink-faint: #5f5a4d;
+
+  --ahead: #7a7463;
+  --track: #c2b9a6;
+
+  --c-biology: #1b6a44;
+  --c-chemistry: #8c2f5c;
+  --c-physics: #1f4d8c;
+  --c-math: #5b3590;
+  --c-earth-space: #77540e;
+  --c-energy: #a64210;
+
+  --cat-chip-ink: #fbf8f0;
+  --correct: #1b6a44;
+  --incorrect: #a82a1a;
+  --power: #7d5500;
+}
+
+@mixin theme-dark {
+  --accent: #f0714c;
+  --accent-soft: #37211a;
+  --accent-glow: transparent;
+  --accent-ink: #1a0d08;
+  --accent-line: #7d4839;
+  --focus-ring: #ece7d8;
+
+  --sb-buzz: #f0714c;
+  --sb-buzz-ink: #1a0d08;
+  --sb-navy: #121310;
+  --sb-navy-ink: #ece7d8;
+  --sb-navy-ink-dim: #b9b3a4;
+
+  --ed-bg: #121310;
+  --ed-bg-raised: #181914;
+  --ed-bg-card: #181914;
+  --ed-bg-sunken: #0c0d0b;
+
+  --ed-border: #37362e;
+  --ed-border-soft: #26261f;
+  --ed-border-strong: #5e5c4f;
+
+  --ed-ink: #ece7d8;
+  --ed-ink-dim: #d4cfc0;
+  --ed-ink-muted: #aaa495;
+  --ed-ink-faint: #989283;
+
+  --ahead: #858072;
+  --track: #45443a;
+
+  --c-biology: #78c99e;
+  --c-chemistry: #e794b5;
+  --c-physics: #86b7ee;
+  --c-math: #be9fec;
+  --c-earth-space: #ddb768;
+  --c-energy: #ee9b67;
+
+  --cat-chip-ink: #121310;
+  --correct: #72c99b;
+  --incorrect: #f18c7d;
+  --power: #e3b35c;
+}
+
+@mixin tokens-light {
+  @include tokens-base;
+  @include theme-light;
+
+  --bg: var(--ed-bg);
+  --bg-raised: var(--ed-bg-raised);
+  --bg-card: var(--ed-bg-card);
+  --bg-sunken: var(--ed-bg-sunken);
+  --border: var(--ed-border);
+  --border-soft: var(--ed-border-soft);
+  --border-strong: var(--ed-border-strong);
+  --rule-soft: var(--ed-border-soft);
+  --ink: var(--ed-ink);
+  --ink-dim: var(--ed-ink-dim);
+  --ink-muted: var(--ed-ink-muted);
+  --ink-faint: var(--ed-ink-faint);
+}
+
+@mixin tokens-dark {
+  @include tokens-base;
+  @include theme-dark;
+
+  --bg: var(--ed-bg);
+  --bg-raised: var(--ed-bg-raised);
+  --bg-card: var(--ed-bg-card);
+  --bg-sunken: var(--ed-bg-sunken);
+  --border: var(--ed-border);
+  --border-soft: var(--ed-border-soft);
+  --border-strong: var(--ed-border-strong);
+  --rule-soft: var(--ed-border-soft);
+  --ink: var(--ed-ink);
+  --ink-dim: var(--ed-ink-dim);
+  --ink-muted: var(--ed-ink-muted);
+  --ink-faint: var(--ed-ink-faint);
+}

@@ -4,6 +4,8 @@ import { assert } from 'chai';
 import { JSDOM } from 'jsdom';
 import mocha from 'mocha';
 
+const nativeFetch = globalThis.fetch;
+
 function createSessionStorage (initial = {}) {
   const values = new Map(Object.entries(initial));
   return {
@@ -17,7 +19,7 @@ mocha.describe('account auth cache', () => {
   mocha.afterEach(() => {
     delete global.window;
     delete global.document;
-    delete global.fetch;
+    globalThis.fetch = nativeFetch;
   });
 
   mocha.it('revalidates an expired signed-in cache entry with the server', async () => {
