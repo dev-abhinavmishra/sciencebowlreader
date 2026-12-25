@@ -3,7 +3,7 @@ import api from '../api/index.js';
 import { formatAnswerline, formatAnswerList, removeParentheses } from './strings.js';
 import { roundLabel, roundPageUrl } from './rounds.js';
 
-const SCIENCE_BOWL_CATEGORIES = ['Life Science', 'Physical Science', 'Earth and Space Science', 'Energy', 'Mathematics', 'Mixed'];
+const SCIENCE_BOWL_CATEGORIES = ['Biology', 'Chemistry', 'Physics', 'Mathematics', 'Earth and Space Science', 'Energy'];
 
 // Constants and functions useful for science bowl packet reading.
 

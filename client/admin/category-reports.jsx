@@ -2,23 +2,22 @@ import { getBonusPartLabel } from '../utilities/index.js';
 import { sanitizeHTML } from '../utilities/strings.js';
 
 const ALTERNATE_SUBCATEGORIES = {
-  'Life Science': ['Biology'],
-  'Physical Science': ['Chemistry', 'Physics'],
-  'Earth and Space Science': ['Earth Science', 'Astronomy'],
-  Energy: ['Energy'],
+  Biology: ['Biology'],
+  Chemistry: ['Chemistry'],
+  Physics: ['Physics'],
   Mathematics: ['Computation'],
-  Mixed: []
+  'Earth and Space Science': ['Earth Science', 'Astronomy'],
+  Energy: ['Energy']
 };
 
 const SUBCATEGORY_TO_CATEGORY = {
-  Biology: 'Life Science',
-  Chemistry: 'Physical Science',
-  Physics: 'Physical Science',
+  Biology: 'Biology',
+  Chemistry: 'Chemistry',
+  Physics: 'Physics',
   'Earth Science': 'Earth and Space Science',
   Astronomy: 'Earth and Space Science',
   Energy: 'Energy',
-  Computation: 'Mathematics',
-  'General Science': 'Mixed'
+  Computation: 'Mathematics'
 };
 
 function TossupCard ({ tossup }) {

@@ -28,14 +28,20 @@ export const PERMANENT_ROOMS = [
   // Room names travel in the URL path and are validated by hasValidCharacters,
   // so they use hyphens even though the categories they select have spaces.
   {
-    name: 'Life-Science',
-    categories: ['Life Science'],
+    name: 'Biology',
+    categories: ['Biology'],
     subcategories: [],
     difficulties: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   },
   {
-    name: 'Physical-Science',
-    categories: ['Physical Science'],
+    name: 'Chemistry',
+    categories: ['Chemistry'],
+    subcategories: [],
+    difficulties: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  },
+  {
+    name: 'Physics',
+    categories: ['Physics'],
     subcategories: [],
     difficulties: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   },
@@ -54,12 +60,6 @@ export const PERMANENT_ROOMS = [
   {
     name: 'Mathematics',
     categories: ['Mathematics'],
-    subcategories: [],
-    difficulties: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-  },
-  {
-    name: 'Mixed',
-    categories: ['Mixed'],
     subcategories: [],
     difficulties: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   }

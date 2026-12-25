@@ -64,5 +64,5 @@ initSegmented(tabsEl, (category) => {
   load(category);
 });
 
-const initial = tabsEl?.querySelector('.m-segmented__btn[aria-selected="true"]')?.dataset.value || 'Life Science';
+const initial = tabsEl?.querySelector('.m-segmented__btn[aria-selected="true"]')?.dataset.value || 'Biology';
 load(initial);

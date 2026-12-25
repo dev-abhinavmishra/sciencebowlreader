@@ -14,7 +14,7 @@ export const GUEST_QUESTIONS = [
     question_sanitized: 'What metal has the chemical symbol W?',
     answer: 'Tungsten (accept wolfram)',
     answer_sanitized: 'tungsten',
-    category: 'Physical Science',
+    category: 'Chemistry',
     subcategory: 'Chemistry',
     difficulty: 4,
     questionType: 'short-answer'
@@ -53,7 +53,7 @@ export const GUEST_QUESTIONS = [
     question_sanitized: 'What organelle is known as the powerhouse of the cell because it produces most of its ATP?',
     answer: 'Mitochondria (accept mitochondrion)',
     answer_sanitized: 'mitochondria',
-    category: 'Life Science',
+    category: 'Biology',
     subcategory: 'Biology',
     difficulty: 4,
     questionType: 'short-answer'
@@ -75,7 +75,7 @@ export const GUEST_QUESTIONS = [
     question_sanitized: 'Which gas do plants absorb from the atmosphere for photosynthesis? W) Oxygen X) Carbon dioxide Y) Nitrogen Z) Hydrogen',
     answer: 'X) CARBON DIOXIDE',
     answer_sanitized: 'carbon dioxide',
-    category: 'Life Science',
+    category: 'Biology',
     subcategory: 'Biology',
     difficulty: 4,
     questionType: 'multiple-choice',
@@ -114,7 +114,7 @@ export const GUEST_QUESTIONS = [
     question_sanitized: 'What is the SI unit of electric current?',
     answer: 'Ampere (accept amp or A)',
     answer_sanitized: 'ampere',
-    category: 'Mixed',
+    category: 'Physics',
     subcategory: 'Physics',
     difficulty: 4,
     questionType: 'short-answer'

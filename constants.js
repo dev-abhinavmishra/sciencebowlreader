@@ -17,27 +17,27 @@ const DEFAULT_MAX_YEAR = null;
 
 const DIFFICULTIES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-// Science Bowl subject areas. Must match what server/parser.js tags questions
-// with: Life Science, Physical Science (chemistry and physics), Earth and
-// Space Science, Energy, Mathematics, and the general Mixed set.
-const CATEGORIES = ['Life Science', 'Physical Science', 'Earth and Space Science', 'Energy', 'Mathematics', 'Mixed'];
+// Science Bowl subject areas from rule 3-1 of the 2027 Official National
+// Science Bowl Rules (page 3): Biology, Chemistry, Physics, Mathematics,
+// Earth and Space Science, and Energy.
+const CATEGORIES = ['Biology', 'Chemistry', 'Physics', 'Mathematics', 'Earth and Space Science', 'Energy'];
 const SUBCATEGORY_TO_CATEGORY = {
-  Biology: 'Life Science',
-  Botany: 'Life Science',
-  Zoology: 'Life Science',
-  Genetics: 'Life Science',
-  Anatomy: 'Life Science',
-  Physiology: 'Life Science',
-  Ecology: 'Life Science',
-  Microbiology: 'Life Science',
-  'Life Science': 'Life Science',
-  Chemistry: 'Physical Science',
-  'Organic Chemistry': 'Physical Science',
-  Physics: 'Physical Science',
-  Mechanics: 'Physical Science',
-  Electromagnetism: 'Physical Science',
-  Optics: 'Physical Science',
-  'Physical Science': 'Physical Science',
+  Biology: 'Biology',
+  Botany: 'Biology',
+  Zoology: 'Biology',
+  Genetics: 'Biology',
+  Anatomy: 'Biology',
+  Physiology: 'Biology',
+  Ecology: 'Biology',
+  Microbiology: 'Biology',
+  'Life Science': 'Biology',
+  Chemistry: 'Chemistry',
+  'Organic Chemistry': 'Chemistry',
+  Physics: 'Physics',
+  Mechanics: 'Physics',
+  Electromagnetism: 'Physics',
+  Optics: 'Physics',
+  Thermodynamics: 'Physics',
   'Earth Science': 'Earth and Space Science',
   Geology: 'Earth and Space Science',
   Meteorology: 'Earth and Space Science',
@@ -55,19 +55,17 @@ const SUBCATEGORY_TO_CATEGORY = {
   Calculus: 'Mathematics',
   'Number Theory': 'Mathematics',
   Computation: 'Mathematics',
-  'Computer Science': 'Mathematics',
-  'General Science': 'Mixed',
-  Mixed: 'Mixed'
+  'Computer Science': 'Mathematics'
 };
 const SUBCATEGORIES_FLATTENED = Object.keys(SUBCATEGORY_TO_CATEGORY);
 
 const ALTERNATE_SUBCATEGORY_TO_CATEGORY = {
-  'Life Science': 'Life Science',
-  'Physical Science': 'Physical Science',
-  'Earth and Space Science': 'Earth and Space Science',
-  Energy: 'Energy',
+  Biology: 'Biology',
+  Chemistry: 'Chemistry',
+  Physics: 'Physics',
   Mathematics: 'Mathematics',
-  Mixed: 'Mixed'
+  'Earth and Space Science': 'Earth and Space Science',
+  Energy: 'Energy'
 };
 const ALTERNATE_SUBCATEGORIES_FLATTENED = Object.keys(ALTERNATE_SUBCATEGORY_TO_CATEGORY);
 

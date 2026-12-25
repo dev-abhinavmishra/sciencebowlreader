@@ -90,11 +90,7 @@ function createAiPlan (tossup, levelKey) {
     return { buzzWordIndex: null, atEnd: false, correct: false };
   }
 
-  // Language questions (translation, grammar, passages) aren't pyramidal —
-  // they're only answerable once the whole thing has been read.
-  const frac = tossup.category === 'Language'
-    ? 1
-    : clamp(gauss(level.buzzMean, level.buzzSpread), 0, 1);
+  const frac = clamp(gauss(level.buzzMean, level.buzzSpread), 0, 1);
 
   // Buzzing later is safer: small accuracy bonus the deeper into the question.
   const accuracy = Math.min(0.95, level.accuracy + frac * 0.12);

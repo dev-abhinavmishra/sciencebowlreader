@@ -92,7 +92,7 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
     const { tossups, bonuses } = getBuiltInPacket({ setName, packetNumber: 1 });
     const tossup = tossups.find(q => q.number === 2);
     assert.equal(tossup.questionType, 'multiple-choice');
-    assert.equal(tossup.category, 'Physical Science');
+    assert.equal(tossup.category, 'Chemistry');
     assert.equal(tossup.subcategory, 'Chemistry');
     assert.equal(tossup.answer, 'W) BASIC');
     assert.deepEqual(tossup.choices.map(choice => choice.letter), ['W', 'X', 'Y', 'Z']);
@@ -166,9 +166,9 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
     // Built-ins have no alternate subcategory, so an alternate filter keeps them.
     assert.lengthOf(getBuiltInRandomTossups({ alternateSubcategories: ['Some alternate'], number: 5 }), 5);
 
-    const biology = getBuiltInRandomBonuses({ categories: ['Life Science'], number: 10 });
+    const biology = getBuiltInRandomBonuses({ categories: ['Biology'], number: 10 });
     assert.lengthOf(biology, 10);
-    assert.isTrue(biology.every(q => q.category === 'Life Science'));
+    assert.isTrue(biology.every(q => q.category === 'Biology'));
 
     const matches = getBuiltInQueryMatches('tossup', { words: ['photosynthesis'], searchType: 'all' });
     assert.isAbove(matches.length, 0);
@@ -205,13 +205,13 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
     const reversed = getBuiltInSet({
       setName,
       packetNumbers: [1, 2],
-      categories: ['Life Science'],
+      categories: ['Biology'],
       subcategories: ['Biology'],
       rounds: [],
       questionType: 'tossup',
       reverse: true
     });
-    assert.isTrue(reversed.every(q => q.category === 'Life Science' && q.subcategory === 'Biology'));
+    assert.isTrue(reversed.every(q => q.category === 'Biology' && q.subcategory === 'Biology'));
     if (reversed.length > 1) assert.isTrue(reversed[0].packet.number >= reversed.at(-1).packet.number);
 
     const bonuses = getBuiltInSet({

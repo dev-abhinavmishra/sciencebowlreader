@@ -9,21 +9,27 @@ const RANKED_TYPING_ANSWER_SECONDS = 12;
 const RANKED_MODES = {
   all: {
     id: 'all',
-    label: 'Mixed Set',
-    categories: ['Life Science', 'Physical Science', 'Earth and Space Science', 'Energy', 'Mathematics', 'Mixed'],
-    distribution: ['Life Science', 'Physical Science', 'Earth and Space Science', 'Energy', 'Mathematics', 'Mixed', 'Life Science', 'Physical Science', 'Earth and Space Science', 'Mathematics']
+    label: 'All Categories',
+    categories: ['Biology', 'Chemistry', 'Physics', 'Mathematics', 'Earth and Space Science', 'Energy'],
+    distribution: ['Biology', 'Chemistry', 'Physics', 'Mathematics', 'Earth and Space Science', 'Energy', 'Biology', 'Chemistry', 'Physics', 'Mathematics']
   },
-  life: {
-    id: 'life',
-    label: 'Life Science',
-    categories: ['Life Science'],
-    distribution: Array(RANKED_QUESTION_COUNT).fill('Life Science')
+  biology: {
+    id: 'biology',
+    label: 'Biology',
+    categories: ['Biology'],
+    distribution: Array(RANKED_QUESTION_COUNT).fill('Biology')
   },
-  physical: {
-    id: 'physical',
-    label: 'Physical Science',
-    categories: ['Physical Science'],
-    distribution: Array(RANKED_QUESTION_COUNT).fill('Physical Science')
+  chemistry: {
+    id: 'chemistry',
+    label: 'Chemistry',
+    categories: ['Chemistry'],
+    distribution: Array(RANKED_QUESTION_COUNT).fill('Chemistry')
+  },
+  physics: {
+    id: 'physics',
+    label: 'Physics',
+    categories: ['Physics'],
+    distribution: Array(RANKED_QUESTION_COUNT).fill('Physics')
   },
   earth: {
     id: 'earth',

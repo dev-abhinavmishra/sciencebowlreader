@@ -3,12 +3,12 @@ import { packetMatchesRounds, sanitizeRounds } from './rounds.js';
 // Subcategories are left empty so a category filter matches every question
 // in that Science Bowl subject area, whatever finer subcategory it carries.
 const SUBCATEGORIES = {
-  'Life Science': [],
-  'Physical Science': [],
-  'Earth and Space Science': [],
-  Energy: [],
+  Biology: [],
+  Chemistry: [],
+  Physics: [],
   Mathematics: [],
-  Mixed: []
+  'Earth and Space Science': [],
+  Energy: []
 };
 
 export default class CategoryManager {

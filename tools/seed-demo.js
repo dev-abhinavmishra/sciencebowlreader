@@ -47,23 +47,23 @@ const SA = 'short-answer';
 const CQ = 'computation';
 
 const Q = [
-  // Life Science
-  ['Life Science', 'Biology', 'What organelle is known as the powerhouse of the cell because it produces most of its ATP?', 'Mitochondria (accept mitochondrion)', 'mitochondria', SA],
-  ['Life Science', 'Biology', 'In DNA, adenine pairs with which nitrogenous base? W) Cytosine X) Guanine Y) Thymine Z) Uracil', 'Y) THYMINE', 'thymine', MC,
+  // Biology
+  ['Biology', 'Biology', 'What organelle is known as the powerhouse of the cell because it produces most of its ATP?', 'Mitochondria (accept mitochondrion)', 'mitochondria', SA],
+  ['Biology', 'Biology', 'In DNA, adenine pairs with which nitrogenous base? W) Cytosine X) Guanine Y) Thymine Z) Uracil', 'Y) THYMINE', 'thymine', MC,
     [{ letter: 'W', text: 'Cytosine' }, { letter: 'X', text: 'Guanine' }, { letter: 'Y', text: 'Thymine' }, { letter: 'Z', text: 'Uracil' }]],
-  ['Life Science', 'Biology', 'Which blood cells carry oxygen from the lungs to the rest of the body? W) Platelets X) Red blood cells Y) White blood cells Z) Plasma cells', 'X) RED BLOOD CELLS', 'red blood cells', MC,
+  ['Biology', 'Biology', 'Which blood cells carry oxygen from the lungs to the rest of the body? W) Platelets X) Red blood cells Y) White blood cells Z) Plasma cells', 'X) RED BLOOD CELLS', 'red blood cells', MC,
     [{ letter: 'W', text: 'Platelets' }, { letter: 'X', text: 'Red blood cells' }, { letter: 'Y', text: 'White blood cells' }, { letter: 'Z', text: 'Plasma cells' }]],
-  ['Life Science', 'Biology', 'What process do plants use to convert sunlight, water and carbon dioxide into glucose and oxygen?', 'Photosynthesis', 'photosynthesis', SA],
-  ['Life Science', 'Biology', 'What is the largest organ of the human body? W) Liver X) Brain Y) Skin Z) Lungs', 'Y) SKIN', 'skin', MC,
+  ['Biology', 'Biology', 'What process do plants use to convert sunlight, water and carbon dioxide into glucose and oxygen?', 'Photosynthesis', 'photosynthesis', SA],
+  ['Biology', 'Biology', 'What is the largest organ of the human body? W) Liver X) Brain Y) Skin Z) Lungs', 'Y) SKIN', 'skin', MC,
     [{ letter: 'W', text: 'Liver' }, { letter: 'X', text: 'Brain' }, { letter: 'Y', text: 'Skin' }, { letter: 'Z', text: 'Lungs' }]],
 
-  // Physical Science
-  ['Physical Science', 'Chemistry', 'What metal has the chemical symbol W?', 'Tungsten (accept wolfram)', 'tungsten', SA],
-  ['Physical Science', 'Chemistry', 'Which of these elements is a noble gas? W) Oxygen X) Nitrogen Y) Argon Z) Hydrogen', 'Y) ARGON', 'argon', MC,
+  // Chemistry and Physics
+  ['Chemistry', 'Chemistry', 'What metal has the chemical symbol W?', 'Tungsten (accept wolfram)', 'tungsten', SA],
+  ['Chemistry', 'Chemistry', 'Which of these elements is a noble gas? W) Oxygen X) Nitrogen Y) Argon Z) Hydrogen', 'Y) ARGON', 'argon', MC,
     [{ letter: 'W', text: 'Oxygen' }, { letter: 'X', text: 'Nitrogen' }, { letter: 'Y', text: 'Argon' }, { letter: 'Z', text: 'Hydrogen' }]],
-  ['Physical Science', 'Chemistry', 'What is the pH of a neutral aqueous solution at 25 degrees Celsius?', '7 (accept seven)', '7', CQ],
-  ['Physical Science', 'Chemistry', 'What is the molar mass of sulfuric acid, H2SO4, in grams per mole?', '98 (accept ninety-eight)', '98', CQ],
-  ['Physical Science', 'Physics', 'Which subatomic particle carries no electric charge? W) Proton X) Neutron Y) Electron Z) Positron', 'X) NEUTRON', 'neutron', MC,
+  ['Chemistry', 'Chemistry', 'What is the pH of a neutral aqueous solution at 25 degrees Celsius?', '7 (accept seven)', '7', CQ],
+  ['Chemistry', 'Chemistry', 'What is the molar mass of sulfuric acid, H2SO4, in grams per mole?', '98 (accept ninety-eight)', '98', CQ],
+  ['Physics', 'Physics', 'Which subatomic particle carries no electric charge? W) Proton X) Neutron Y) Electron Z) Positron', 'X) NEUTRON', 'neutron', MC,
     [{ letter: 'W', text: 'Proton' }, { letter: 'X', text: 'Neutron' }, { letter: 'Y', text: 'Electron' }, { letter: 'Z', text: 'Positron' }]],
 
   // Earth and Space Science
@@ -89,19 +89,19 @@ const Q = [
   ['Mathematics', 'Computation', 'What is the perimeter of a square whose side length is 7 centimeters?', '28 centimeters (accept 28 cm)', '28', CQ],
   ['Mathematics', 'Computation', 'What is the greatest common divisor of 36 and 48?', '12 (accept twelve)', '12', CQ],
 
-  // Mixed
-  ['Mixed', 'Physics', 'Which scientist proposed the theory of general relativity? W) Isaac Newton X) Albert Einstein Y) Niels Bohr Z) Galileo Galilei', 'X) ALBERT EINSTEIN', 'albert einstein', MC,
+  // Physics, Biology and Mathematics mixed into the practice pool
+  ['Physics', 'Physics', 'Which scientist proposed the theory of general relativity? W) Isaac Newton X) Albert Einstein Y) Niels Bohr Z) Galileo Galilei', 'X) ALBERT EINSTEIN', 'albert einstein', MC,
     [{ letter: 'W', text: 'Isaac Newton' }, { letter: 'X', text: 'Albert Einstein' }, { letter: 'Y', text: 'Niels Bohr' }, { letter: 'Z', text: 'Galileo Galilei' }]],
-  ['Mixed', 'Physics', 'What is the SI unit of electric current?', 'Ampere (accept amp or A)', 'ampere', SA],
-  ['Mixed', 'Biology', 'Which gas do plants absorb from the atmosphere for photosynthesis? W) Oxygen X) Carbon dioxide Y) Nitrogen Z) Hydrogen', 'X) CARBON DIOXIDE', 'carbon dioxide', MC,
+  ['Physics', 'Physics', 'What is the SI unit of electric current?', 'Ampere (accept amp or A)', 'ampere', SA],
+  ['Biology', 'Biology', 'Which gas do plants absorb from the atmosphere for photosynthesis? W) Oxygen X) Carbon dioxide Y) Nitrogen Z) Hydrogen', 'X) CARBON DIOXIDE', 'carbon dioxide', MC,
     [{ letter: 'W', text: 'Oxygen' }, { letter: 'X', text: 'Carbon dioxide' }, { letter: 'Y', text: 'Nitrogen' }, { letter: 'Z', text: 'Hydrogen' }]],
-  ['Mixed', 'Physics', 'What is the SI unit of power, equal to one joule per second?', 'Watt (accept W)', 'watt', SA],
-  ['Mixed', 'Computation', 'A car travels 120 kilometers in 2 hours. What is its average speed in kilometers per hour?', '60 kilometers per hour (accept 60 km/h)', '60', CQ]
+  ['Physics', 'Physics', 'What is the SI unit of power, equal to one joule per second?', 'Watt (accept W)', 'watt', SA],
+  ['Mathematics', 'Computation', 'A car travels 120 kilometers in 2 hours. What is its average speed in kilometers per hour?', '60 kilometers per hour (accept 60 km/h)', '60', CQ]
 ];
 
 // Single-part Science Bowl bonuses (10 points, no leadin), one pool per area.
 const BONUSES = {
-  'Life Science': [
+  Biology: [
     ['What organelle is the site of protein synthesis in a cell?', 'Ribosome (accept ribosomes)', 'ribosome', SA],
     ['Which base pairs with cytosine in a molecule of DNA? W) Adenine X) Guanine Y) Thymine Z) Uracil', 'X) GUANINE', 'guanine', MC,
       [{ letter: 'W', text: 'Adenine' }, { letter: 'X', text: 'Guanine' }, { letter: 'Y', text: 'Thymine' }, { letter: 'Z', text: 'Uracil' }]],
@@ -109,16 +109,24 @@ const BONUSES = {
     ['Which vascular tissue transports water and minerals from the roots to the rest of a plant?', 'Xylem', 'xylem', SA],
     ['What is the name of the process by which a cell divides to produce two genetically identical daughter cells?', 'Mitosis', 'mitosis', SA]
   ],
-  'Physical Science': [
+  Chemistry: [
     ['Which subatomic particle determines the atomic number of an element? W) Neutron X) Proton Y) Electron Z) Photon', 'X) PROTON', 'proton', MC,
       [{ letter: 'W', text: 'Neutron' }, { letter: 'X', text: 'Proton' }, { letter: 'Y', text: 'Electron' }, { letter: 'Z', text: 'Photon' }]],
     ['What is the chemical formula for table salt?', 'NaCl (accept sodium chloride)', 'nacl', SA],
-    ['What is the SI unit of electrical resistance?', 'Ohm (accept omega)', 'ohm', SA],
     ['Which of these elements is a halogen? W) Sodium X) Chlorine Y) Argon Z) Calcium', 'X) CHLORINE', 'chlorine', MC,
       [{ letter: 'W', text: 'Sodium' }, { letter: 'X', text: 'Chlorine' }, { letter: 'Y', text: 'Argon' }, { letter: 'Z', text: 'Calcium' }]],
-    ['What type of reaction occurs when an acid and a base react to form water and a salt?', 'Neutralization (accept neutralization reaction)', 'neutralization', SA]
+    ['What type of reaction occurs when an acid and a base react to form water and a salt?', 'Neutralization (accept neutralization reaction)', 'neutralization', SA],
+    ['What is the chemical symbol for gold?', 'Au', 'au', SA]
+  ],
+  Physics: [
+    ['What is the SI unit of electrical resistance?', 'Ohm (accept omega)', 'ohm', SA],
+    ['What is the SI unit of force?', 'Newton (accept N)', 'newton', SA],
+    ['What is the SI unit of power, equal to one joule per second?', 'Watt (accept W)', 'watt', SA]
   ],
   'Earth and Space Science': [
+    ['Which planet is closest to the Sun? W) Venus X) Mercury Y) Earth Z) Mars', 'X) MERCURY', 'mercury', MC,
+      [{ letter: 'W', text: 'Venus' }, { letter: 'X', text: 'Mercury' }, { letter: 'Y', text: 'Earth' }, { letter: 'Z', text: 'Mars' }]],
+    ['What element makes up most of the Sun by mass?', 'Hydrogen', 'hydrogen', SA],
     ['What is the name of the galaxy that contains Earth?', 'Milky Way (accept Milky Way Galaxy)', 'milky way', SA],
     ['What is molten rock beneath Earth\'s surface called?', 'Magma', 'magma', SA],
     ['Which layer of Earth is liquid and generates the planet\'s magnetic field? W) Crust X) Mantle Y) Outer core Z) Inner core', 'Y) OUTER CORE', 'outer core', MC,
@@ -135,20 +143,14 @@ const BONUSES = {
     ['What law states that energy can be neither created nor destroyed, only transformed?', 'Conservation of energy (accept first law of thermodynamics)', 'conservation of energy', SA]
   ],
   Mathematics: [
+    ['What is 100 divided by 4?', '25 (accept twenty-five)', '25', CQ],
     ['What is 15 percent of 200?', '30 (accept thirty)', '30', CQ],
     ['What is the value of 2 to the fifth power?', '32 (accept thirty-two)', '32', CQ],
     ['What is the sum of the interior angles of a triangle, in degrees?', '180 degrees (accept 180)', '180', CQ],
     ['What is the slope of the line y = 3x - 2?', '3 (accept three)', '3', CQ],
     ['What is the square root of 144?', '12 (accept twelve)', '12', CQ]
   ],
-  Mixed: [
-    ['What is the SI unit of force?', 'Newton (accept N)', 'newton', SA],
-    ['Which planet is closest to the Sun? W) Venus X) Mercury Y) Earth Z) Mars', 'X) MERCURY', 'mercury', MC,
-      [{ letter: 'W', text: 'Venus' }, { letter: 'X', text: 'Mercury' }, { letter: 'Y', text: 'Earth' }, { letter: 'Z', text: 'Mars' }]],
-    ['What element makes up most of the Sun by mass?', 'Hydrogen', 'hydrogen', SA],
-    ['What is 100 divided by 4?', '25 (accept twenty-five)', '25', CQ],
-    ['What is the chemical symbol for gold?', 'Au', 'au', SA]
-  ]
+
 };
 
 const SETS = [
