@@ -12,7 +12,6 @@ import { allowGuestRequest } from './server/guest-access.js';
 import { maintenanceMiddleware } from './server/maintenance.js';
 import { pagesMiddleware, SPECULATION_RULES } from './server/pages.js';
 import { securityHeaders } from './server/security-headers.js';
-import passport from 'passport';
 
 import compression from 'compression';
 import cookieSession from 'cookie-session';
@@ -117,19 +116,16 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(passport.initialize());
-
 app.use(ipFilterMiddleware);
 app.use(ipFilterError);
 
 // Lock the entire site behind authentication.
-// Exempt: login page, Google OAuth routes, and static assets.
+// Exempt: login and signup pages, and static assets.
 function isAuthExempt (path) {
   return (
     path === '/' ||
     path === '/user/login' ||
     path === '/user/signup' ||
-    path === '/user/reset-password' ||
     // Internal design review — reviewers on a local dev build have no account.
     path === '/review' ||
     path === '/api/set-list' ||

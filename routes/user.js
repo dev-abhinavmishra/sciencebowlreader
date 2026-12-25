@@ -27,9 +27,7 @@ function getPageSecurely (htmlFile) {
   };
 }
 
-// One page for every way in: log in or create an account, by email and
-// password or with Google. (It used to bounce returning users straight into
-// Google, which no longer works now that there's more than one way to sign in.)
+// Log in or create an account with a username and password.
 router.get('/login', async (req, res) => {
   if (req.session && checkToken(req.session.username, req.session.token)) {
     res.redirect('/');
@@ -42,11 +40,6 @@ router.get('/signup', (req, res) => {
   const params = new URLSearchParams({ mode: 'signup' });
   if (typeof req.query.redirect === 'string') params.set('redirect', req.query.redirect);
   res.redirect('/user/login?' + params);
-});
-
-// Landing page for the link in a password-reset email.
-router.get('/reset-password', (req, res) => {
-  res.sendFile('reset-password.html', { root: './client/user' });
 });
 
 // The profile is the signed-in home page now. Keep the old URL (and any query)

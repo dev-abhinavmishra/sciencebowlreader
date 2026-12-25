@@ -115,10 +115,15 @@ router.post('/', appleLimiter, async (req, res) => {
       user = { ...user, ...updates };
     } else if (rawEmail && emailVerified) {
       // Link to an existing account with the same verified email instead of
-      // creating a duplicate account (same policy as Google OAuth).
+      // creating a duplicate account. Only an account whose email was already
+      // verified can be linked: password sign-up sends no email, so anyone
+      // could have typed this address.
       const key = emailKey(rawEmail);
       const existing = await users.findOne({ $or: [{ emailKey: key }, { email: rawEmail }] });
       if (existing) {
+        if (existing.verifiedEmail !== true) {
+          return res.status(409).json({ error: 'An account already uses this email. Log in with your username and password.' });
+        }
         const updates = { appleId, verifiedEmail: true, lastAppleLoginAt: new Date() };
         if (!existing.emailKey) updates.emailKey = key;
         await users.updateOne(

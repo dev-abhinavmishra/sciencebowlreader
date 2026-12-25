@@ -15,6 +15,7 @@ const OPERATORS = {
 
 function matches (doc, filter) {
   return Object.entries(filter).every(([path, wanted]) => {
+    if (path === '$or') return wanted.some(sub => matches(doc, sub));
     const value = at(doc, path);
     if (wanted === null || typeof wanted !== 'object' || isId(wanted)) {
       return Array.isArray(value) ? value.includes(wanted) : same(value, wanted);
@@ -36,6 +37,13 @@ class Collection {
   docs = [];
 
   async createIndex () {}
+
+  async insertOne (doc) {
+    const _id = doc._id ?? new ObjectId();
+    this.docs.push({ ...doc, _id });
+    return { insertedId: _id };
+  }
+
   find (filter = {}) { return { toArray: async () => this.docs.filter(doc => matches(doc, filter)).map(doc => ({ ...doc })) }; }
   async findOne (filter) { return (await this.find(filter).toArray())[0] ?? null; }
 

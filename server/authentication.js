@@ -1,21 +1,14 @@
 import { isTokenRevoked } from '../database/account-info/session-revocation.js';
-import getUserByGoogleId from '../database/account-info/get-user-by-google-id.js';
-import createUser from '../database/account-info/create-user.js';
-import { users } from '../database/account-info/collections.js';
 import hasValidCharacters from './moderation/has-valid-characters.js';
 import isAppropriateString from './moderation/is-appropriate-string.js';
-import { emailKey } from './email-address.js';
 import { COOKIE_MAX_AGE } from '../constants.js';
 
 import jsonwebtoken from 'jsonwebtoken';
-import passport from 'passport';
-import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 
 import crypto from 'crypto';
 
 const { sign, verify } = jsonwebtoken;
 
-const baseURL = process.env.BASE_URL ?? (process.env.NODE_ENV === 'production' ? 'https://www.sciencebowlreader.org' : 'http://localhost:3000');
 const secret = process.env.SECRET ? process.env.SECRET : 'secret';
 
 /**
@@ -154,56 +147,7 @@ function getVerifiedUsernameFromCookie (cookieHeader) {
   }
 }
 
-// Configure Passport Google OAuth strategy
-passport.use(new GoogleStrategy({
-  clientID: process.env.GOOGLE_CLIENT_ID,
-  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-  callbackURL: `${baseURL}/auth/google/callback`
-}, async (accessToken, refreshToken, profile, done) => {
-  try {
-    const googleId = profile.id;
-    const email = profile.emails[0].value;
-    const name = profile.displayName;
-    const photo = profile.photos?.[0]?.value;
-
-    let user = await getUserByGoogleId(googleId);
-
-    if (user) {
-      await users.updateOne(
-        { _id: user._id },
-        { $set: { email, name, photo, verifiedEmail: true, lastGoogleLoginAt: new Date() } }
-      );
-      // Backfill the duplicate-check key for accounts made before it existed.
-      // Best effort: an older duplicate holding the same key must not break sign-in.
-      if (!user.emailKey) {
-        await users.updateOne({ _id: user._id }, { $set: { emailKey: emailKey(email) } }).catch(() => {});
-      }
-      user = { ...user, email, name, photo, verifiedEmail: true };
-    } else {
-      // An email/password account with this address becomes the same account
-      // rather than a duplicate. Google has verified the address, so it counts
-      // as verified here too.
-      const existing = await users.findOne({ emailKey: emailKey(email) });
-      if (existing) {
-        await users.updateOne(
-          { _id: existing._id },
-          { $set: { googleId, photo, verifiedEmail: true, lastGoogleLoginAt: new Date() }, $unset: { verifyTokenHash: '', verifyTokenExpires: '' } }
-        );
-        user = { ...existing, googleId, photo, verifiedEmail: true };
-      } else {
-        const result = await createUser(googleId, email, name, photo);
-        user = { _id: result.insertedId, googleId, username: email, email, name, photo, usernameSet: false, admin: false };
-      }
-    }
-
-    done(null, user);
-  } catch (err) {
-    done(err, null);
-  }
-}));
-
 export {
-  baseURL,
   checkToken,
   generateToken,
   refreshToken,
