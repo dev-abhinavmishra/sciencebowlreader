@@ -12,6 +12,7 @@ import { formatAnswerline, formatAnswerList } from '../utilities/strings.js';
 import {
   scoreTossup,
   scoreBonus,
+  scoreboardTotals,
   resolveTimings,
   isBonusWarningDue,
   DEFAULT_TIMINGS,
@@ -40,7 +41,8 @@ function categoryClassName (category) {
 }
 
 function categoryLabel (tossup, category = tossup?.category) {
-  return tossup?.subcategory ? `${category} · ${tossup.subcategory}` : category;
+  const sub = tossup?.subcategory && tossup.subcategory !== category ? tossup.subcategory : '';
+  return sub ? `${category} · ${sub}` : category;
 }
 
 function renderQuestionCategoryBadge (tossup, { adminClickable = false } = {}) {
@@ -207,21 +209,53 @@ const previous = {
 
 const stats = (() => {
   const cached = window.sessionStorage.getItem('tossup-stats');
-  const base = { tens: 0, dead: 0, points: 0, opponentPoints: 0, bonusCorrect: 0, bonusTotal: 0, totalCorrectCelerity: 0 };
+  const base = {
+    tens: 0,
+    dead: 0,
+    points: 0,
+    opponentPoints: 0,
+    tossupPoints: 0,
+    opponentTossupPoints: 0,
+    bonusPoints: 0,
+    bonusCorrect: 0,
+    bonusTotal: 0,
+    totalCorrectCelerity: 0
+  };
   if (!cached) return base;
   try {
     const parsed = JSON.parse(cached);
+    const bonusPoints = parsed.bonusPoints ?? 0;
+    const tossupPoints = parsed.tossupPoints ?? Math.max(0, (parsed.points ?? 0) - bonusPoints);
+    const opponentTossupPoints = parsed.opponentTossupPoints ?? parsed.opponentPoints ?? 0;
     return {
       tens: (parsed.tens ?? 0) + (parsed.powers ?? 0),
       dead: parsed.dead ?? 0,
-      points: parsed.points ?? 0,
-      opponentPoints: parsed.opponentPoints ?? 0,
+      points: tossupPoints + bonusPoints,
+      opponentPoints: opponentTossupPoints,
+      tossupPoints,
+      opponentTossupPoints,
+      bonusPoints,
       bonusCorrect: parsed.bonusCorrect ?? 0,
       bonusTotal: parsed.bonusTotal ?? 0,
       totalCorrectCelerity: parsed.totalCorrectCelerity ?? 0
     };
   } catch {
     return base;
+  }
+})();
+
+// Team names for the two-team scoreboard, kept between sessions.
+const TEAM_NAMES_KEY = 'singleplayer-team-names';
+const DEFAULT_TEAM_NAMES = { a: 'You', b: 'Opponent' };
+const teamNames = (() => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(TEAM_NAMES_KEY) || '{}');
+    return {
+      a: typeof saved.a === 'string' && saved.a.trim() ? saved.a.trim().slice(0, 24) : DEFAULT_TEAM_NAMES.a,
+      b: typeof saved.b === 'string' && saved.b.trim() ? saved.b.trim().slice(0, 24) : DEFAULT_TEAM_NAMES.b
+    };
+  } catch {
+    return { ...DEFAULT_TEAM_NAMES };
   }
 })();
 
@@ -700,6 +734,8 @@ function updateReaderHeader (tossup) {
   const lvlBadge = document.getElementById('question-level');
 
   document.getElementById('reader-hdr').hidden = !tossup;
+  const celerityMeter = document.getElementById('celerity-meter');
+  if (celerityMeter) celerityMeter.hidden = !tossup;
   if (setSpan) setSpan.textContent = tossup?.set?.name || query.setName || '';
 
   const packet = tossup?.packet ?? (query.packetNumbers?.[0] ? { number: query.packetNumbers[0] } : null);
@@ -1057,7 +1093,10 @@ async function advanceQuestion () {
       questionNumber++;
 
       if (questionNumber > tossups.length) {
-        activePacketQueue.shift();
+        // Drop the finished packet, but keep the next one at the front until
+        // it loads. On failure, an empty tossups list makes Try again re-enter
+        // this block without shifting the failed packet away.
+        if (tossups.length > 0) activePacketQueue.shift();
         if (activePacketQueue.length === 0) {
           ensureQuestionElement();
           showToast('Reached the end of the selected rounds.', { type: 'info' });
@@ -1067,10 +1106,13 @@ async function advanceQuestion () {
         }
 
         showStageLoading('Loading next round…');
+        const nextPacket = activePacketQueue[0];
         try {
-          tossups = await api.getPacketTossups(query.setName, activePacketQueue[0]);
+          tossups = await api.getPacketTossups(query.setName, nextPacket);
         } catch {
-          showStageError('Could not load next round', 'Check your connection and try again.');
+          tossups = [];
+          questionNumber = 1;
+          showStageError('Could not load the packet', 'Check your connection, then try again.');
           return false;
         }
         questionNumber = 1;
@@ -1115,7 +1157,7 @@ async function advanceQuestion () {
 function answerPlaceholderFor (questionText, category, { bonus = false, partNum = 1 } = {}) {
   const type = detectQuestionType(questionText, category);
   if (type === 'multiple-choice') {
-    return bonus ? `Bonus B${partNum}: answer W, X, Y or Z, or the choice…` : 'Answer W, X, Y or Z, or the choice text…';
+    return bonus ? `Bonus B${partNum}: W, X, Y, Z or text…` : 'Answer W, X, Y, Z or text…';
   }
   if (type === 'computation') {
     return bonus ? `Bonus B${partNum} numeric answer…` : 'Type your numeric answer…';
@@ -1220,10 +1262,34 @@ function buzz () {
       choices: tossupChoices(tossup)
     });
     startAnswerTimer();
+    scrollQuestionAboveBar();
   } else {
     setBarPhase('self-grade-await');
     startAnswerTimer();
+    scrollQuestionAboveBar();
   }
+}
+
+// The buzz bar grows upward on phones (answer field, choices, self-grade),
+// so keep the toss-up that is being answered visible above it.
+function scrollQuestionAboveBar () {
+  const stage = document.getElementById('question-stage') || document.getElementById('question');
+  const bar = document.getElementById('buzz-bar');
+  if (!stage || !bar) return;
+  const align = () => {
+    const barRect = bar.getBoundingClientRect();
+    const rect = stage.getBoundingClientRect();
+    const visibleTop = 72;
+    const visibleBottom = window.innerHeight - barRect.height - 16;
+    if (visibleBottom <= visibleTop) return;
+    const fits = rect.height <= (visibleBottom - visibleTop);
+    const delta = fits ? (rect.bottom - visibleBottom) : (rect.top - visibleTop);
+    if (delta > 2) window.scrollBy({ top: delta, behavior: 'smooth' });
+  };
+  window.requestAnimationFrame(() => {
+    window.setTimeout(align, 120);
+    window.setTimeout(align, 360);
+  });
 }
 
 function clearStats () {
@@ -1231,6 +1297,9 @@ function clearStats () {
   stats.dead = 0;
   stats.points = 0;
   stats.opponentPoints = 0;
+  stats.tossupPoints = 0;
+  stats.opponentTossupPoints = 0;
+  stats.bonusPoints = 0;
   stats.bonusCorrect = 0;
   stats.bonusTotal = 0;
   stats.totalCorrectCelerity = 0;
@@ -1662,6 +1731,7 @@ async function revealQuestion ({ verdict = '', recordNow = true, awaitSelfGrade 
 
   if (awaitSelfGrade) {
     setBarPhase('self-grade-tossup');
+    scrollAnswerIntoView();
     return;
   }
 
@@ -1669,10 +1739,33 @@ async function revealQuestion ({ verdict = '', recordNow = true, awaitSelfGrade 
     await recordAndRenderPP(t);
   }
 
+  scrollAnswerIntoView();
   const startedBonus = await startBonusPhase(previous.isCorrect);
   if (!startedBonus) {
     setBarPhase('resolved');
+    scrollAnswerIntoView();
   }
+}
+
+// Keep the revealed answer card above the fixed buzz bar on small screens.
+function scrollAnswerIntoView () {
+  const bar = buzzBarEl || document.getElementById('buzz-bar');
+  if (!answerRevealEl || !bar) return;
+  const align = () => {
+    const barRect = bar.getBoundingClientRect();
+    const rect = answerRevealEl.getBoundingClientRect();
+    if (rect.height === 0) return;
+    const visibleTop = 72;
+    const visibleBottom = window.innerHeight - barRect.height - 16;
+    if (visibleBottom <= visibleTop) return;
+    const fits = rect.height <= (visibleBottom - visibleTop);
+    const delta = fits ? (rect.bottom - visibleBottom) : (rect.top - visibleTop);
+    if (Math.abs(delta) > 2) window.scrollBy({ top: delta, behavior: 'smooth' });
+  };
+  window.requestAnimationFrame(() => {
+    window.setTimeout(align, 120);
+    window.setTimeout(align, 380);
+  });
 }
 
 // ── Bonus Handling (Dynamic Part Chips + Unified Morph Bar) ─────────────────
@@ -1867,6 +1960,7 @@ async function giveBonusAnswer (givenAnswer) {
   if (wasCorrect) {
     bonusCorrect++;
     bonusPointsPerPart[currentBonusPart] = scoreBonus({ correct: true }).team;
+    stats.bonusPoints += scoreBonus({ correct: true }).team;
     stats.points += scoreBonus({ correct: true }).team;
     updateStatDisplay();
     persistStats();
@@ -1920,6 +2014,7 @@ function markBonusPart (wasCorrect) {
   if (wasCorrect) {
     bonusCorrect++;
     bonusPointsPerPart[currentBonusPart] = scoreBonus({ correct: true }).team;
+    stats.bonusPoints += scoreBonus({ correct: true }).team;
     stats.points += scoreBonus({ correct: true }).team;
     updateStatDisplay();
     persistStats();
@@ -2189,8 +2284,14 @@ function updateScore (isCorrect, { interrupted = false } = {}) {
   } else {
     stats.dead += 1;
   }
-  stats.points += result.team;
-  stats.opponentPoints += result.opponent;
+  if (result.team) {
+    stats.tossupPoints += result.team;
+    stats.points += result.team;
+  }
+  if (result.opponent) {
+    stats.opponentTossupPoints += result.opponent;
+    stats.opponentPoints += result.opponent;
+  }
 
   previous.celerity = celerity;
   previous.isCorrect = isCorrect;
@@ -2202,15 +2303,67 @@ function updateScore (isCorrect, { interrupted = false } = {}) {
   return result.team;
 }
 
+function teamNameInput (side) {
+  return document.getElementById(side === 'a' ? 'team-name-a' : 'team-name-b');
+}
+
+function teamDisplayName (side) {
+  const value = teamNameInput(side)?.value.trim();
+  return value || DEFAULT_TEAM_NAMES[side];
+}
+
+function syncTeamNameInputs () {
+  for (const side of ['a', 'b']) {
+    const input = teamNameInput(side);
+    if (input) input.value = teamNames[side];
+  }
+}
+
 function updateStatDisplay () {
-  const { tens, dead, points, opponentPoints, bonusCorrect, bonusTotal } = stats;
+  const { tens, dead, bonusCorrect, bonusTotal } = stats;
   const numTossups = tens + dead;
   const includePlural = (numTossups === 1) ? '' : 's';
+  const totals = scoreboardTotals(stats);
+  const { team, opponent } = totals;
+  const setScore = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(value);
+  };
+  setScore('score-a-tossup', team.tossup);
+  setScore('score-a-bonus', team.bonus);
+  setScore('score-a-total', team.total);
+  setScore('score-b-tossup', opponent.tossup);
+  setScore('score-b-bonus', opponent.bonus);
+  setScore('score-b-total', opponent.total);
+  const scoreboard = document.getElementById('scoreboard');
+  if (scoreboard) {
+    scoreboard.setAttribute('aria-label', `Match scoreboard: ${teamDisplayName('a')} ${team.total}, ${teamDisplayName('b')} ${opponent.total}`);
+  }
   const statlineEl = document.getElementById('statline');
-  statlineEl.textContent =
-    `You ${points} · Opponent ${opponentPoints} · ${tens}/${numTossups} toss-up${includePlural} · ${bonusCorrect}/${bonusTotal} bonuses`;
-  document.getElementById('clear-stats').disabled = (numTossups === 0 && bonusTotal === 0);
+  if (statlineEl) {
+    statlineEl.textContent = `${tens}/${numTossups} toss-up${includePlural} · ${bonusCorrect}/${bonusTotal} bonuses`;
+  }
+  const clearBtn = document.getElementById('clear-stats');
+  if (clearBtn) clearBtn.disabled = (numTossups === 0 && bonusTotal === 0);
 }
+
+syncTeamNameInputs();
+for (const side of ['a', 'b']) {
+  const input = teamNameInput(side);
+  if (!input) continue;
+  input.addEventListener('input', () => {
+    const value = input.value.trim().slice(0, 24);
+    teamNames[side] = value || DEFAULT_TEAM_NAMES[side];
+    try {
+      window.localStorage.setItem(TEAM_NAMES_KEY, JSON.stringify(teamNames));
+    } catch { /* keep the scoreboard working without storage */ }
+    updateStatDisplay();
+  });
+  input.addEventListener('blur', () => {
+    input.value = teamDisplayName(side);
+  });
+}
+updateStatDisplay();
 
 // ── Event Listeners ─────────────────────────────────────────────────────────
 buzzBtn.addEventListener('click', () => {
@@ -2437,6 +2590,9 @@ document.addEventListener('keydown', (event) => {
   }
 
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+  // Let Space/Enter activate a focused button or link normally (for example the
+  // set picker trigger after closing the dialog) instead of also running a shortcut.
+  if ((event.key === ' ' || event.key === 'Enter') && ['BUTTON', 'A', 'SUMMARY'].includes(document.activeElement?.tagName)) return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
 
   const key = event.key.toLowerCase();

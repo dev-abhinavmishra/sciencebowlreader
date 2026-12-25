@@ -1,24 +1,29 @@
 // Science Bowl rules, categories and question-type helpers.
 //
-// Rules follow the 2027 Official National Science Bowl Rules for in-person
-// competition (U.S. Department of Energy), rules 3-1, 3-8, 5-2 to 5-5, 6-1 to
-// 6-3:
-//   - Toss-up: worth 4 points. Teams have 5 seconds to buzz after the question
-//     is read. The recognised player must answer after a natural pause of up
-//     to 2 seconds.
-//   - Bonus: worth 10 points. The team has 20 seconds to confer and begin the
-//     answer; the timekeeper calls "5 SECONDS" after 15 seconds and "TIME" at
-//     20. A wrong bonus answer scores 0 and never passes to the other team.
+// Values come from the 2027 Official National Science Bowl Rules for in-person
+// competition (U.S. Department of Energy, dated 10-04-2026), rules 3-1, 3-8,
+// 5-2 to 5-5, 6-1 to 6-3, and pages 6-8:
+//   - Toss-up: worth 4 points. After the moderator finishes reading the
+//     question (including all choices), teams have 5 seconds to buzz (rule
+//     5-2, page 6). The recognised player must begin within a natural pause of
+//     up to 2 seconds (rule 5-3, page 6; page 7 summary).
+//   - Bonus: worth 10 points. After the moderator finishes reading the bonus,
+//     the team has 20 seconds for its captain to begin the answer; the
+//     timekeeper calls "5 SECONDS" after 15 seconds and "TIME" at 20 (rules
+//     5-4 and 5-5, page 6). A wrong bonus scores 0 and never passes.
 //   - A wrong answer on a toss-up that was completely read scores 0. The other
-//     team gets a fresh 5 seconds to buzz.
-//   - An interrupted toss-up answers wrong (or a blurt / audible communication
-//     on an interrupted question): the opposing team gets 4 points.
+//     team gets a fresh 5 seconds to buzz (rule 3-8, page 4).
+//   - An interrupted toss-up answered wrong (or a blurt / audible communication
+//     on an interrupted question): the opposing team gets 4 points (rule 6-2,
+//     page 7; summary page 8).
 //   - A correct interrupted toss-up still scores 4 and earns the bonus.
 //   - The "double interrupt": both teams interrupt and miss on the re-read;
-//     each penalty goes to the other team (handled by applying scoreTossup
-//     once for each team's attempt).
+//     each penalty goes to the other team.
 //
-// The timing values are defaults only. Practice settings can change them.
+// The official rules do not set a fixed 10-second toss-up reading window or a
+// 4/5-second answer window. Reading is moderator-paced and the toss-up answer
+// window is a natural pause of up to 2 seconds. The values below are defaults
+// only; Singleplayer practice settings can change the timed windows.
 
 export const TIMING = Object.freeze({
   LOCKOUT_SECONDS: 5,
@@ -44,6 +49,23 @@ export const DEFAULT_TIMINGS = Object.freeze({
   answerSeconds: TIMING.ANSWER_SECONDS,
   bonusSeconds: TIMING.BONUS_SECONDS
 });
+
+/**
+ * Turn the raw point buckets into two-team scoreboard totals. Opponent bonus
+ * points stay at 0 in solo practice because the reader only asks the user's
+ * team for bonuses.
+ * @param {{tossupPoints?: number, bonusPoints?: number, opponentTossupPoints?: number, opponentBonusPoints?: number}} [stats]
+ */
+export function scoreboardTotals (stats = {}) {
+  const ownTossup = Math.max(0, Number(stats.tossupPoints) || 0);
+  const ownBonus = Math.max(0, Number(stats.bonusPoints) || 0);
+  const oppTossup = Math.max(0, Number(stats.opponentTossupPoints) || 0);
+  const oppBonus = Math.max(0, Number(stats.opponentBonusPoints) || 0);
+  return {
+    team: { tossup: ownTossup, bonus: ownBonus, total: ownTossup + ownBonus },
+    opponent: { tossup: oppTossup, bonus: oppBonus, total: oppTossup + oppBonus }
+  };
+}
 
 function clampNumber (value, min, max, fallback) {
   if (value === null || value === undefined || value === '') return fallback;
@@ -160,29 +182,42 @@ export function scoreBonus ({ correct = false } = {}) {
 
 // ── Categories ───────────────────────────────────────────────────────────────
 
-// The DOE National Science Bowl subject areas, plus a general mixed set for
-// questions that span areas or do not name one.
+// The six official National Science Bowl subject areas (rule 3-1, page 3, and
+// the question format on page 5): Biology, Chemistry, Earth and Space Science,
+// Energy, Mathematics, and Physics.
 export const SCIENCE_BOWL_CATEGORIES = Object.freeze([
-  'Life Science',
-  'Physical Science',
-  'Earth and Space Science',
-  'Energy',
+  'Biology',
+  'Chemistry',
+  'Physics',
   'Mathematics',
-  'Mixed'
+  'Earth and Space Science',
+  'Energy'
 ]);
 
-export const MIXED_CATEGORY = 'Mixed';
+// Questions that carry no subject label at all need a home in one of the six
+// areas. Physics is the fallback for general physical-science questions.
+export const FALLBACK_CATEGORY = 'Physics';
 
 export const CATEGORY_INFO = Object.freeze({
-  'Life Science': {
-    short: 'Life',
-    blurb: 'Biology, genetics, ecology, anatomy and physiology.',
-    tone: 'life'
+  Biology: {
+    short: 'Biology',
+    blurb: 'Cells, genetics, anatomy, ecology, evolution and the diversity of life.',
+    tone: 'biology'
   },
-  'Physical Science': {
-    short: 'Physical',
-    blurb: 'Chemistry and physics: reactions, matter, forces and waves.',
-    tone: 'physical'
+  Chemistry: {
+    short: 'Chemistry',
+    blurb: 'Atoms, bonding, reactions, stoichiometry, acids and organic chemistry.',
+    tone: 'chemistry'
+  },
+  Physics: {
+    short: 'Physics',
+    blurb: 'Forces, motion, waves, electricity, optics, thermodynamics and modern physics.',
+    tone: 'physics'
+  },
+  Mathematics: {
+    short: 'Math',
+    blurb: 'Arithmetic, algebra, geometry, trigonometry, calculus and number theory.',
+    tone: 'math'
   },
   'Earth and Space Science': {
     short: 'Earth & Space',
@@ -191,53 +226,46 @@ export const CATEGORY_INFO = Object.freeze({
   },
   Energy: {
     short: 'Energy',
-    blurb: 'Energy sources, transfer, electricity and conservation.',
+    blurb: 'Energy sources, conversion, electricity generation, efficiency and storage.',
     tone: 'energy'
-  },
-  Mathematics: {
-    short: 'Math',
-    blurb: 'Arithmetic, algebra, geometry, number theory and computation.',
-    tone: 'math'
-  },
-  Mixed: {
-    short: 'Mixed',
-    blurb: 'A general mix from every subject area.',
-    tone: 'mixed'
   }
 });
 
-// Raw labels used by packets, DOE score sheets and older question banks.
+// Raw labels used by packets, DOE score sheets and older question banks. Labels
+// such as "Physical Science" and "General Science" are intentionally absent:
+// they span several official areas, so classifyScienceQuestion() examines the
+// question text to pick Chemistry, Physics, or the best-fitting area.
 const CATEGORY_ALIASES = {
-  'life science': 'Life Science',
-  'life sciences': 'Life Science',
-  biology: 'Life Science',
-  'biology / life science': 'Life Science',
-  'general biology': 'Life Science',
-  botany: 'Life Science',
-  zoology: 'Life Science',
-  genetics: 'Life Science',
-  anatomy: 'Life Science',
-  physiology: 'Life Science',
-  ecology: 'Life Science',
-  microbiology: 'Life Science',
-  biochemistry: 'Life Science',
-  'cell biology': 'Life Science',
-  'molecular biology': 'Life Science',
+  'life science': 'Biology',
+  'life sciences': 'Biology',
+  biology: 'Biology',
+  'biology / life science': 'Biology',
+  'general biology': 'Biology',
+  botany: 'Biology',
+  zoology: 'Biology',
+  genetics: 'Biology',
+  anatomy: 'Biology',
+  physiology: 'Biology',
+  ecology: 'Biology',
+  microbiology: 'Biology',
+  biochemistry: 'Chemistry',
+  'cell biology': 'Biology',
+  'molecular biology': 'Biology',
 
-  'physical science': 'Physical Science',
-  'physical sciences': 'Physical Science',
-  chemistry: 'Physical Science',
-  physics: 'Physical Science',
-  'chemistry / physics': 'Physical Science',
-  'chemistry and physics': 'Physical Science',
-  'organic chemistry': 'Physical Science',
-  'general chemistry': 'Physical Science',
-  'general physics': 'Physical Science',
-  mechanics: 'Physical Science',
-  thermodynamics: 'Physical Science',
-  electromagnetism: 'Physical Science',
-  optics: 'Physical Science',
-  'quantum physics': 'Physical Science',
+  chemistry: 'Chemistry',
+  'organic chemistry': 'Chemistry',
+  'general chemistry': 'Chemistry',
+  'analytical chemistry': 'Chemistry',
+  'physical chemistry': 'Chemistry',
+
+  physics: 'Physics',
+  'general physics': 'Physics',
+  mechanics: 'Physics',
+  thermodynamics: 'Physics',
+  electromagnetism: 'Physics',
+  optics: 'Physics',
+  'quantum physics': 'Physics',
+  astrophysics: 'Earth and Space Science',
 
   'earth and space science': 'Earth and Space Science',
   'earth & space science': 'Earth and Space Science',
@@ -245,7 +273,6 @@ const CATEGORY_ALIASES = {
   'earth science': 'Earth and Space Science',
   'earth sciences': 'Earth and Space Science',
   astronomy: 'Earth and Space Science',
-  astrophysics: 'Earth and Space Science',
   geology: 'Earth and Space Science',
   meteorology: 'Earth and Space Science',
   oceanography: 'Earth and Space Science',
@@ -269,18 +296,13 @@ const CATEGORY_ALIASES = {
   'number theory': 'Mathematics',
   calculus: 'Mathematics',
   'computer science': 'Mathematics',
-  statistics: 'Mathematics',
-
-  mixed: 'Mixed',
-  general: 'Mixed',
-  'general science': 'Mixed',
-  'general knowledge': 'Mixed',
-  'all science': 'Mixed',
-  interdisciplinary: 'Mixed'
+  statistics: 'Mathematics'
 };
 
 /**
- * Map a raw subject label to a Science Bowl category.
+ * Map a raw subject label to a Science Bowl category. Ambiguous labels such as
+ * "Physical Science" return null so the text classifier can split Chemistry
+ * from Physics.
  * @param {string} label
  * @returns {string|null}
  */
@@ -291,39 +313,29 @@ export function categoryForLabel (label) {
 }
 
 /**
- * Normalize any stored category name to a Science Bowl category. Unknown
- * names become the mixed set.
+ * Normalize any stored category name to one of the six Science Bowl areas.
  * @param {string} category
  * @returns {string}
  */
 export function normalizeCategory (category) {
-  return categoryForLabel(category) || MIXED_CATEGORY;
+  return categoryForLabel(category) || FALLBACK_CATEGORY;
 }
 
-// Old question-bank category names from the Certamen-era site. Kept so old
-// plays and saved filters still land in a real Science Bowl area.
+// Legacy stored names kept only so old plays and saved filters still land in a
+// current Science Bowl area. No legacy label is shown in the interface.
 const LEGACY_CATEGORIES = {
-  'Roman History': 'Mixed',
-  Mythology: 'Mixed',
-  'Latin Literature': 'Mixed',
-  Language: 'Mixed',
-  Culture: 'Mixed',
-  History: 'Mixed',
-  Literature: 'Mixed',
-  Science: 'Mixed',
-  Biology: 'Life Science',
-  Chemistry: 'Physical Science',
-  Physics: 'Physical Science',
+  'Life Science': 'Biology',
+  'Physical Science': 'Physics',
   'Earth Science': 'Earth and Space Science',
   Astronomy: 'Earth and Space Science',
   Math: 'Mathematics',
-  Engineering: 'Physical Science',
-  Energy: 'Energy'
+  Engineering: 'Physics',
+  'General Science': FALLBACK_CATEGORY
 };
 
 export function mapLegacyCategory (category) {
   if (SCIENCE_BOWL_CATEGORIES.includes(category)) return category;
-  return LEGACY_CATEGORIES[category] || CATEGORY_ALIASES[String(category || '').trim().toLowerCase()] || MIXED_CATEGORY;
+  return LEGACY_CATEGORIES[category] || categoryForLabel(category) || FALLBACK_CATEGORY;
 }
 
 // ── Question types ───────────────────────────────────────────────────────────

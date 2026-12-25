@@ -33,7 +33,7 @@ const SETTINGS_DEFAULTS = {
 // `store` says which localStorage object the flag lives in — "Standard format
 // only" is a query filter, not a setting, which is easy to get wrong.
 const READER_TOGGLES = [
-  { key: 'tossupTimer', store: 'settings', label: 'Science Bowl timers', hint: 'Show the 5-second lockout, 2-second answer window and 20-second bonus clock.' },
+  { key: 'tossupTimer', store: 'settings', label: 'Science Bowl timers', hint: 'Show the 5-second lockout, up-to-2-second answer pause and 20-second bonus clock.' },
   { key: 'standardOnly', store: 'query', label: 'Standard format only', hint: 'Skip questions that do not follow the standard toss-up / bonus format.' },
   { key: 'showHistory', store: 'settings', label: 'Show question history' },
   { key: 'typeToAnswer', store: 'settings', label: 'Type to answer', hint: 'Type your answer after buzzing instead of self-grading.' },

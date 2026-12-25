@@ -11,9 +11,10 @@ import {
   isBonusWarningDue,
   scoreTossup,
   scoreBonus,
+  scoreboardTotals,
   SCIENCE_BOWL_CATEGORIES,
   CATEGORY_INFO,
-  MIXED_CATEGORY,
+  FALLBACK_CATEGORY,
   categoryForLabel,
   normalizeCategory,
   mapLegacyCategory,
@@ -162,67 +163,85 @@ mocha.describe('Science Bowl rules', () => {
     mocha.it('exposes the point values as constants', () => {
       assert.deepEqual(SCORING, { TOSS_UP: 4, BONUS: 10, INTERRUPT_PENALTY: 4 });
     });
+
+    mocha.it('builds two-team scoreboard totals from toss-up and bonus buckets', () => {
+      assert.deepEqual(scoreboardTotals({ tossupPoints: 8, bonusPoints: 20, opponentTossupPoints: 4 }), {
+        team: { tossup: 8, bonus: 20, total: 28 },
+        opponent: { tossup: 4, bonus: 0, total: 4 }
+      });
+      assert.deepEqual(scoreboardTotals({ tossupPoints: -4, bonusPoints: '10', opponentTossupPoints: null }), {
+        team: { tossup: 0, bonus: 10, total: 10 },
+        opponent: { tossup: 0, bonus: 0, total: 0 }
+      });
+      assert.deepEqual(scoreboardTotals(), {
+        team: { tossup: 0, bonus: 0, total: 0 },
+        opponent: { tossup: 0, bonus: 0, total: 0 }
+      });
+    });
   });
 
   mocha.describe('subject areas', () => {
-    mocha.it('lists the six practise filters', () => {
+    mocha.it('lists the six official subject areas', () => {
       assert.deepEqual([...SCIENCE_BOWL_CATEGORIES], [
-        'Life Science', 'Physical Science', 'Earth and Space Science', 'Energy', 'Mathematics', 'Mixed'
+        'Biology', 'Chemistry', 'Physics', 'Mathematics', 'Earth and Space Science', 'Energy'
       ]);
-      assert.equal(MIXED_CATEGORY, 'Mixed');
+      assert.equal(FALLBACK_CATEGORY, 'Physics');
       for (const category of SCIENCE_BOWL_CATEGORIES) {
         assert.isString(CATEGORY_INFO[category].blurb);
       }
     });
 
     mocha.it('maps packet subject labels to areas', () => {
-      assert.equal(categoryForLabel('Biology'), 'Life Science');
-      assert.equal(categoryForLabel('Chemistry'), 'Physical Science');
-      assert.equal(categoryForLabel('Physics'), 'Physical Science');
+      assert.equal(categoryForLabel('Biology'), 'Biology');
+      assert.equal(categoryForLabel('Chemistry'), 'Chemistry');
+      assert.equal(categoryForLabel('Physics'), 'Physics');
       assert.equal(categoryForLabel('Astronomy'), 'Earth and Space Science');
       assert.equal(categoryForLabel('Earth Science'), 'Earth and Space Science');
       assert.equal(categoryForLabel('Energy'), 'Energy');
       assert.equal(categoryForLabel('Computation'), 'Mathematics');
-      assert.equal(categoryForLabel('General Science'), 'Mixed');
+      assert.isNull(categoryForLabel('Physical Science'));
+      assert.isNull(categoryForLabel('General Science'));
       assert.isNull(categoryForLabel('Underwater basket weaving'));
     });
 
-    mocha.it('normalizes unknown names to the mixed set', () => {
-      assert.equal(normalizeCategory('biology'), 'Life Science');
-      assert.equal(normalizeCategory('Physics'), 'Physical Science');
-      assert.equal(normalizeCategory('astrology'), 'Mixed');
+    mocha.it('normalizes unknown names to the Physics fallback', () => {
+      assert.equal(normalizeCategory('biology'), 'Biology');
+      assert.equal(normalizeCategory('Physics'), 'Physics');
+      assert.equal(normalizeCategory('astrology'), 'Physics');
     });
 
-    mocha.it('maps legacy categories into Science Bowl areas', () => {
-      assert.equal(mapLegacyCategory('Mythology'), 'Mixed');
-      assert.equal(mapLegacyCategory('Roman History'), 'Mixed');
-      assert.equal(mapLegacyCategory('Biology'), 'Life Science');
-      assert.equal(mapLegacyCategory('Chemistry'), 'Physical Science');
+    mocha.it('maps legacy category names into Science Bowl areas', () => {
+      assert.equal(mapLegacyCategory('Life Science'), 'Biology');
+      assert.equal(mapLegacyCategory('Physical Science'), 'Physics');
+      assert.equal(mapLegacyCategory('Biology'), 'Biology');
+      assert.equal(mapLegacyCategory('Chemistry'), 'Chemistry');
       assert.equal(mapLegacyCategory('Mathematics'), 'Mathematics');
-      assert.deepEqual(namesOf('Physical Science').includes('Chemistry'), true);
-      assert.deepEqual(namesOf('Life Science').includes('Biology'), true);
+      assert.equal(mapLegacyCategory('Unknown Subject'), 'Physics');
+      assert.isTrue(namesOf('Biology').includes('Life Science'));
+      assert.isTrue(namesOf('Physics').includes('Physical Science'));
       const { $switch } = groupKey('category');
-      assert.deepEqual($switch.branches.find(b => b.case.$eq[1] === 'Chemistry'), {
-        case: { $eq: ['$category', 'Chemistry'] }, then: 'Physical Science'
+      assert.deepEqual($switch.branches.find(b => b.case.$eq[1] === 'Life Science'), {
+        case: { $eq: ['$category', 'Life Science'] }, then: 'Biology'
       });
     });
 
     mocha.it('classifies unlabelled questions from their text', () => {
-      assert.equal(classifyScienceQuestion('Which organelle produces ATP during cellular respiration?'), 'Life Science');
-      assert.equal(classifyScienceQuestion('What is the molarity of a solution of sodium hydroxide?'), 'Physical Science');
+      assert.equal(classifyScienceQuestion('Which organelle produces ATP during cellular respiration?'), 'Biology');
+      assert.equal(classifyScienceQuestion('What is the molarity of a solution of sodium hydroxide?'), 'Chemistry');
       assert.equal(classifyScienceQuestion('Which planet has the largest volcano in the solar system?'), 'Earth and Space Science');
       assert.equal(classifyScienceQuestion('What renewable energy source uses photovoltaic cells?'), 'Energy');
       assert.equal(classifyScienceQuestion('What is the derivative of 3x squared plus 2x?'), 'Mathematics');
       assert.equal(classifyScienceQuestion('Which layer of Earth lies between the crust and the outer core?'), 'Earth and Space Science');
-      assert.equal(classifyScienceQuestion(''), 'Mixed');
+      assert.equal(classifyScienceQuestion('A ball accelerates at 4 meters per second squared under a net force.'), 'Physics');
+      assert.equal(classifyScienceQuestion(''), 'Physics');
       // A subject hint wins when it is recognised.
-      assert.equal(classifyScienceQuestion('What is the answer?', 'Chemistry'), 'Physical Science');
+      assert.equal(classifyScienceQuestion('What is the answer?', 'Chemistry'), 'Chemistry');
     });
 
     mocha.it('assigns finer subcategories for display', () => {
-      assert.equal(scienceSubcategory('What is the pH of this acid?', 'Physical Science', 'Chemistry'), 'Chemistry');
-      assert.equal(scienceSubcategory('What is the force on the mass?', 'Physical Science', 'Physics'), 'Physics');
-      assert.equal(scienceSubcategory('What organelle makes ATP?', 'Life Science', 'Biology'), 'Biology');
+      assert.equal(scienceSubcategory('What is the pH of this acid?', 'Chemistry', 'Chemistry'), 'Chemistry');
+      assert.equal(scienceSubcategory('What is the force on the mass?', 'Physics', 'Physics'), 'Physics');
+      assert.equal(scienceSubcategory('What organelle makes ATP?', 'Biology', 'Biology'), 'Biology');
       assert.equal(scienceSubcategory('What is the sum?', 'Mathematics', 'Computation'), 'Computation');
     });
   });
@@ -366,7 +385,7 @@ ANSWER: MITOCHONDRIA`;
     const [t1, t2] = result.tossups;
     assert.equal(t1.question, 'What metal has the chemical symbol W?');
     assert.equal(t1.answer, 'TUNGSTEN');
-    assert.equal(t1.category, 'Physical Science');
+    assert.equal(t1.category, 'Chemistry');
     assert.equal(t1.subcategory, 'Chemistry');
     assert.equal(t1.questionType, QUESTION_TYPES.SHORT_ANSWER);
     assert.equal(t2.question, 'What is 12 times 4?');
@@ -379,10 +398,10 @@ ANSWER: MITOCHONDRIA`;
     assert.deepEqual(b1.parts, ['Which process moves tectonic plates? W) Photosynthesis X) Plate tectonics Y) Osmosis Z) Fermentation']);
     assert.deepEqual(b1.answers, ['X) PLATE TECTONICS']);
     assert.deepEqual(b1.values, [10]);
-    assert.equal(b1.category, 'Physical Science');
+    assert.equal(b1.category, 'Earth and Space Science');
     assert.equal(b1.questionType, QUESTION_TYPES.MULTIPLE_CHOICE);
     assert.lengthOf(b1.choices, 4);
-    assert.equal(b2.category, 'Life Science');
+    assert.equal(b2.category, 'Biology');
     assert.deepEqual(b2.values, [10]);
   });
 

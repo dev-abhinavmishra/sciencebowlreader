@@ -154,7 +154,7 @@ export function initSetSelector (opts = {}) {
                     <span class="sb-active-tourney__text" id="sb-active-tourney-text"></span>
                     <span class="sb-active-tourney__x" aria-hidden="true">×</span>
                   </button>
-                  <input id="set-modal-search" type="search" class="sb-name-input" placeholder="Search tournaments or sets…" autocomplete="off" spellcheck="false" aria-label="Search tournaments or sets">
+                  <input id="set-modal-search" type="search" class="sb-name-input" placeholder="Search sets…" autocomplete="off" spellcheck="false" aria-label="Search sets">
                 </div>
               </div>
               <button type="button" class="sb-seg__clear" id="sb-name-clear" hidden aria-label="Clear search">×</button>
@@ -384,9 +384,6 @@ export function initSetSelector (opts = {}) {
   // Optional sidebar/trigger mirrors — prefer `#set-card-name` over `#set-name-info`
   // so Multiplayer's live question header (`#set-name-info`) is never overwritten.
   const opener = document.getElementById('open-set-modal');
-  // Bootstrap hands focus back to the set card when the picker closes. Drop it,
-  // so Space and Enter go to the reader instead of reopening the picker.
-  modal.addEventListener('hidden.bs.modal', () => window.setTimeout(() => opener?.blur()));
   const sidebarSetNameEl = document.getElementById('set-card-name') || document.getElementById('set-name-info');
   const sidebarDifficultyEl = document.getElementById('set-card-difficulty');
   const sidebarPacketsEl = document.getElementById('set-card-packets');
@@ -526,7 +523,7 @@ export function initSetSelector (opts = {}) {
       searchEl.placeholder = 'Filter sets…';
     } else {
       activeTourneyBtn.hidden = true;
-      searchEl.placeholder = 'Search tournaments or sets…';
+      searchEl.placeholder = 'Search sets…';
     }
     nameClearBtn.hidden = !activeTournament && searchEl.value.trim() === '';
 
@@ -1726,7 +1723,7 @@ export function initSetSelector (opts = {}) {
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (activeField !== null) {
+      if (activeField !== null && popoverEl.dataset.open === 'true') {
         closeActiveField();
         modal.focus({ preventScroll: true });
       } else {

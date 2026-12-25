@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <title>Singleplayer — Science Bowl Reader</title>
+    <title>Solo Reader — Science Bowl Reader</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A Science Bowl question reader for toss-ups and bonuses, with official timers, scoring and multiple-choice answers.">
@@ -10,10 +10,11 @@
     <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/apple-touch-icon-precomposed.png" rel="apple-touch-icon-precomposed">
     <link type="image/svg+xml" href="/science-bowl-mark.svg" rel="icon">
+    <link type="image/x-icon" href="/favicon.ico" rel="icon">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
     <!-- Load only the active theme's stylesheet. light.css and dark.css are
          ~348 KB each and near-identical, so linking both doubled the CSS
          payload to render one of them. Written with document.write so the link is
@@ -42,27 +43,27 @@
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link active" href="/singleplayer" aria-current="page">Singleplayer</a>
+                        <a class="nav-link active" href="/singleplayer" aria-current="page">Solo Reader</a>
                     </li>
                     <li class="nav-item dropdown nav-multiplayer">
-                        <a class="nav-link" href="/multiplayer">Multiplayer</a>
+                        <a class="nav-link" href="/multiplayer">Live Rooms</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/multiplayer">Solo</a></li>
-                            <li><a class="dropdown-item" href="/multiplayer/team">Team Mode</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer">Solo Rooms</a></li>
+                            <li><a class="dropdown-item" href="/multiplayer/team">Team Rooms</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown nav-database">
-                        <a class="nav-link" href="/db">Database</a>
+                        <a class="nav-link" href="/db">Question Bank</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/db">Search questions</a></li>
-                            <li><a class="dropdown-item" href="/db/sets">Browse sets</a></li>
+                            <li><a class="dropdown-item" href="/db">Search Questions</a></li>
+                            <li><a class="dropdown-item" href="/db/sets">Browse Sets</a></li>
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/source-check">Source Check</a>
+                        <a class="nav-link" href="/source-check">Source Finder</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/leaderboards">Leaderboards</a>
+                        <a class="nav-link" href="/leaderboards">Rankings</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/about">About</a>
@@ -155,12 +156,12 @@
                     <div class="m-reveal sb-sec-body" id="sb-body-categories" data-open="true">
                         <div class="m-reveal__inner">
                             <div class="cat-grid" id="category-chips">
-                                <button type="button" class="cat-chip" data-cat="Life Science" data-checkbox-id="life-science">Life Science</button>
-                                <button type="button" class="cat-chip" data-cat="Physical Science" data-checkbox-id="physical-science">Physical Science</button>
+                                <button type="button" class="cat-chip" data-cat="Biology" data-checkbox-id="biology">Biology</button>
+                                <button type="button" class="cat-chip" data-cat="Chemistry" data-checkbox-id="chemistry">Chemistry</button>
+                                <button type="button" class="cat-chip" data-cat="Physics" data-checkbox-id="physics">Physics</button>
+                                <button type="button" class="cat-chip" data-cat="Mathematics" data-checkbox-id="mathematics">Mathematics</button>
                                 <button type="button" class="cat-chip" data-cat="Earth and Space Science" data-checkbox-id="earth-space">Earth &amp; Space</button>
                                 <button type="button" class="cat-chip" data-cat="Energy" data-checkbox-id="energy">Energy</button>
-                                <button type="button" class="cat-chip" data-cat="Mathematics" data-checkbox-id="mathematics">Mathematics</button>
-                                <button type="button" class="cat-chip" data-cat="Mixed" data-checkbox-id="mixed">Mixed set</button>
                             </div>
                             <div class="d-flex gap-2 mt-1 sb-actions">
                                 <span style="flex:1"></span>
@@ -273,9 +274,30 @@
                 </div>
             </div>
 
-            <div class="statline-grid" id="statline">You 0 · Opponent 0 · 0/0 toss-ups · 0/0 bonuses</div>
+            <section class="sb-scoreboard" id="scoreboard" aria-label="Match scoreboard">
+                <div class="sb-team sb-team--a">
+                    <label class="visually-hidden" for="team-name-a">Team 1 name</label>
+                    <input class="sb-team__name" id="team-name-a" type="text" value="You" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Team 1">
+                    <div class="sb-team__cells">
+                        <div class="sb-team__cell"><span>Toss-ups</span><strong id="score-a-tossup">0</strong></div>
+                        <div class="sb-team__cell"><span>Bonuses</span><strong id="score-a-bonus">0</strong></div>
+                        <div class="sb-team__cell sb-team__cell--total"><span>Total</span><strong id="score-a-total">0</strong></div>
+                    </div>
+                </div>
+                <div class="sb-scoreboard__vs" aria-hidden="true">vs</div>
+                <div class="sb-team sb-team--b">
+                    <label class="visually-hidden" for="team-name-b">Team 2 name</label>
+                    <input class="sb-team__name" id="team-name-b" type="text" value="Opponent" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Team 2">
+                    <div class="sb-team__cells">
+                        <div class="sb-team__cell"><span>Toss-ups</span><strong id="score-b-tossup">0</strong></div>
+                        <div class="sb-team__cell"><span>Bonuses</span><strong id="score-b-bonus">0</strong></div>
+                        <div class="sb-team__cell sb-team__cell--total"><span>Total</span><strong id="score-b-total">0</strong></div>
+                    </div>
+                </div>
+            </section>
+            <div class="statline-grid" id="statline" aria-live="polite">0/0 toss-ups · 0/0 bonuses</div>
 
-            <div class="celerity" id="celerity-meter">
+            <div class="celerity" id="celerity-meter" hidden>
                 <span class="label">Question read</span>
                 <div class="celerity-track">
                     <div class="celerity-fill sp-celerity-fill" id="celerity-fill" style="transform: scaleX(0)"></div>
@@ -286,7 +308,7 @@
             <div class="set-context" id="set-context" hidden></div>
 
             <div class="sp-question-stage" id="question-stage">
-                <div class="tossup" id="question"></div>
+                <div class="tossup" id="question"><p class="reader-empty">Choose a set and press <b>Start</b> to read your first toss-up.</p></div>
             </div>
 
             <!-- Smooth Answer Reveal Card (.m-reveal) -->
@@ -439,23 +461,23 @@
                     <div class="row">
                         <div class="col-12 col-md-6" id="categories">
                             <h5 class="text-center">Subject area</h5>
-                            <input class="btn-check" id="life-science" data-category="Life Science" type="checkbox" autocomplete="off">
-                            <label class="btn btn-outline-primary w-100 text-start my-1" for="life-science">Life Science</label>
+                            <input class="btn-check" id="biology" data-category="Biology" type="checkbox" autocomplete="off">
+                            <label class="btn btn-outline-success w-100 text-start my-1" for="biology">Biology</label>
 
-                            <input class="btn-check" id="physical-science" data-category="Physical Science" type="checkbox" autocomplete="off">
-                            <label class="btn btn-outline-success w-100 text-start my-1" for="physical-science">Physical Science <span class="text-muted small">(chemistry &amp; physics)</span></label>
+                            <input class="btn-check" id="chemistry" data-category="Chemistry" type="checkbox" autocomplete="off">
+                            <label class="btn btn-outline-primary w-100 text-start my-1" for="chemistry">Chemistry</label>
+
+                            <input class="btn-check" id="physics" data-category="Physics" type="checkbox" autocomplete="off">
+                            <label class="btn btn-outline-info w-100 text-start my-1" for="physics">Physics</label>
+
+                            <input class="btn-check" id="mathematics" data-category="Mathematics" type="checkbox" autocomplete="off">
+                            <label class="btn btn-outline-danger w-100 text-start my-1" for="mathematics">Mathematics</label>
 
                             <input class="btn-check" id="earth-space" data-category="Earth and Space Science" type="checkbox" autocomplete="off">
                             <label class="btn btn-outline-warning w-100 text-start my-1" for="earth-space">Earth and Space Science</label>
 
                             <input class="btn-check" id="energy" data-category="Energy" type="checkbox" autocomplete="off">
-                            <label class="btn btn-outline-danger w-100 text-start my-1" for="energy">Energy</label>
-
-                            <input class="btn-check" id="mathematics" data-category="Mathematics" type="checkbox" autocomplete="off">
-                            <label class="btn btn-outline-info w-100 text-start my-1" for="mathematics">Mathematics</label>
-
-                            <input class="btn-check" id="mixed" data-category="Mixed" type="checkbox" autocomplete="off">
-                            <label class="btn btn-outline-secondary w-100 text-start my-1" for="mixed">Mixed set</label>
+                            <label class="btn btn-outline-secondary w-100 text-start my-1" for="energy">Energy</label>
                         </div>
                     </div>
                 </div>
