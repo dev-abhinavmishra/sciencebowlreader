@@ -116,8 +116,6 @@ function loadStore () {
   const allTossups = [];
   const allBonuses = [];
   const packetList = [];
-  const tossupPacket = new Map();
-  const bonusPacket = new Map();
 
   for (const setData of parsed.sets) {
     const divisionName = setData.division;
@@ -136,6 +134,7 @@ function loadStore () {
     };
     const setRecord = {
       info: {
+        _id: set._id,
         name: setName,
         division: divisionName,
         setNumber: setData.setNumber,
@@ -160,14 +159,8 @@ function loadStore () {
       const packetRecord = { packet, set, tossups: [], bonuses: [] };
       packetRecord.tossups = packetData.tossups.map(t => buildTossup(t, packet, set, difficulty));
       packetRecord.bonuses = packetData.bonuses.map(b => buildBonus(b, packet, set, difficulty));
-      for (const t of packetRecord.tossups) {
-        allTossups.push(t);
-        tossupPacket.set(t._id, packetRecord);
-      }
-      for (const b of packetRecord.bonuses) {
-        allBonuses.push(b);
-        bonusPacket.set(b._id, packetRecord);
-      }
+      for (const t of packetRecord.tossups) allTossups.push(t);
+      for (const b of packetRecord.bonuses) allBonuses.push(b);
       setRecord.packets.set(packetData.number, packetRecord);
       packetsByKey.set(`${setName}\u0000${packetData.number}`, packetRecord);
       packetList.push({ setName, name: packetName, number: packetData.number });
@@ -181,9 +174,7 @@ function loadStore () {
     allTossups,
     allBonuses,
     tossupById: new Map(allTossups.map(t => [t._id, t])),
-    bonusById: new Map(allBonuses.map(b => [b._id, b])),
-    tossupPacket,
-    bonusPacket
+    bonusById: new Map(allBonuses.map(b => [b._id, b]))
   };
   return store;
 }
@@ -201,6 +192,11 @@ export function getBuiltInSetList () {
 /** @param {string} setName */
 export function getBuiltInSetInfo (setName) {
   return loadStore().setsByName.get(setName)?.info ?? null;
+}
+
+/** The 24-hex id of a built-in set, or null. */
+export function getBuiltInSetId (setName) {
+  return getBuiltInSetInfo(setName)?._id ?? null;
 }
 
 /** @param {string} setName */
@@ -263,19 +259,15 @@ export function getBuiltInBonusById (id) {
   return loadStore().bonusById.get(String(id)) ?? null;
 }
 
-/** The packet record that owns a built-in tossup or bonus id (used for round context). */
-export function getBuiltInPacketForQuestion (kind, id) {
-  const data = loadStore();
-  return (kind === 'bonus' ? data.bonusPacket : data.tossupPacket).get(String(id)) ?? null;
-}
-
 function matchesCommonFilters (doc, options, kind) {
   const { difficulties, categories, subcategories, alternateSubcategories, rounds, setName, setNames, minYear, maxYear, standardOnly, bonusLength } = options;
 
   if (difficulties?.length && !difficulties.map(Number).includes(doc.difficulty)) return false;
 
   if (alternateSubcategories?.length) {
-    const list = alternateSubcategories;
+    // The Mongo filters always allow questions with no alternate subcategory
+    // (they append null), which includes every built-in question.
+    const list = alternateSubcategories.includes(null) ? alternateSubcategories : alternateSubcategories.concat([null]);
     const value = doc.alternate_subcategory ?? null;
     if (!list.includes(value)) return false;
   }
@@ -368,6 +360,11 @@ function sample (array, number) {
   return shuffle(array).slice(0, count);
 }
 
+/** All built-in questions matching the same filters as a random database query. */
+export function getBuiltInRandomPool (kind, options = {}) {
+  return builtInMatches(kind, options);
+}
+
 /** Random built-in tossups matching the same filters as getRandomTossups. */
 export function getBuiltInRandomTossups (options = {}) {
   return sample(builtInMatches('tossup', options), options.number ?? 1);
@@ -376,6 +373,40 @@ export function getBuiltInRandomTossups (options = {}) {
 /** Random built-in bonuses matching the same filters as getRandomBonuses. */
 export function getBuiltInRandomBonuses (options = {}) {
   return sample(builtInMatches('bonus', options), options.number ?? 1);
+}
+
+/**
+ * Draw a uniform random sample of `number` questions from the union of the
+ * database questions and the built-in pool. How many built-ins enter the sample
+ * follows the hypergeometric distribution, so a small built-in collection does
+ * not crowd out the much larger database.
+ * @param {object[]} databaseQuestions - a random database sample of at most `number` questions
+ * @param {number} databaseCount - total database questions matching the filters
+ * @param {object[]} builtInMatches - every built-in question matching the filters
+ * @param {number} number - how many questions to return
+ */
+export function mergeRandomQuestionSample (databaseQuestions, databaseCount, builtInMatches, number) {
+  const count = Math.max(0, parseInt(number, 10) || 0);
+  if (!builtInMatches.length) return databaseQuestions.slice(0, count);
+  const total = Math.max(0, databaseCount) + builtInMatches.length;
+  if (total === 0 || count === 0) return [];
+
+  const draws = Math.min(count, total);
+  let builtInTake = 0;
+  let remainingBuiltIn = builtInMatches.length;
+  let remainingTotal = total;
+  for (let i = 0; i < draws; i++) {
+    if (Math.random() < remainingBuiltIn / remainingTotal) {
+      builtInTake++;
+      remainingBuiltIn--;
+    }
+    remainingTotal--;
+  }
+
+  const databaseTake = draws - builtInTake;
+  const chosenDatabase = shuffle(databaseQuestions).slice(0, databaseTake);
+  const chosenBuiltIn = shuffle(builtInMatches).slice(0, builtInTake);
+  return shuffle([...chosenDatabase, ...chosenBuiltIn]);
 }
 
 function compareForQuery (a, b) {

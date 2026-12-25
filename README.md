@@ -28,7 +28,7 @@ play, plus the question database, Source Check, leaderboards and reader tools.
   offer **Next in set**.
 - **Built-in sample packets.** Official U.S. DOE National Science Bowl sample
   sets for High School (sets 1–17) and Middle School (sets 1–16) are included and
-  ready to play in Singleplayer and the rest of the site.
+  ready to play in Singleplayer, multiplayer, tournaments and database search.
 - **The rest of the site.** Question database, packet browser, starred
   questions, stats and performance points, Source Check, multiplayer rooms,
   tournaments, ranked play, profiles and an admin area.

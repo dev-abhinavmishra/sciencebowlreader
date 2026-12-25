@@ -687,7 +687,7 @@ function defaultStart () {
 
 async function openRoundModal (round) {
   const editing = !!round;
-  const loading = spinner('Loading your private sets…');
+  const loading = spinner('Loading sets…');
   const content = h('div', { class: 'tn-form' }, loading);
   let ready = false;
 
@@ -724,7 +724,7 @@ async function openRoundModal (round) {
   }
   if (!options.length) {
     clear(content,
-      h('p', { text: 'Tournaments can only use private sets, and you have none yet.' }),
+      h('p', { text: 'No built-in or private sets are available yet.' }),
       h('p', { class: 'tn-hint' }, h('a', { href: '/upload', text: 'Upload a set' })));
     return;
   }
@@ -734,6 +734,7 @@ async function openRoundModal (round) {
     options.map(s => {
       const parts = [s.name];
       if (s.year) parts.push(`(${s.year})`);
+      if (s.builtIn) parts.push('· built-in');
       if (s.owner && s.owner !== organizer) parts.push(`· ${s.owner}`);
       if (s.unavailable) parts.push('· no longer available');
       return h('option', { value: s.name, selected: editing && s.name === round.setName, text: parts.join(' ') });

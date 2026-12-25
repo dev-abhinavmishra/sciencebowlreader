@@ -12,7 +12,8 @@ import {
   getBuiltInRandomBonuses,
   getBuiltInQueryMatches,
   getBuiltInSet,
-  isBuiltInSet
+  isBuiltInSet,
+  mergeRandomQuestionSample
 } from '../server/nsb-packets.js';
 import { roundLabel } from '../client/utilities/rounds.js';
 import {
@@ -82,8 +83,8 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
         bonuses += result.bonuses.length;
       }
     }
-    assert.equal(tossups, 11751);
-    assert.equal(bonuses, 11741);
+    assert.equal(tossups, 11749);
+    assert.equal(bonuses, 11739);
   });
 
   mocha.it('parses a multiple-choice toss-up and keeps its bonus', () => {
@@ -111,19 +112,35 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
     for (const name of setNames) {
       for (const packet of getBuiltInPackets(name)) {
         const { tossups, bonuses } = getBuiltInPacket({ setName: name, packetNumber: packet.number });
+        for (let i = 1; i < tossups.length; i++) {
+          assert.isAbove(tossups[i].number, tossups[i - 1].number, `${name} R${packet.number} toss-up numbers`);
+        }
         for (const tossup of tossups) {
           assert.isAbove(tossup.question.length, 0);
-          assert.isAbove(tossup.answer.length, 0);
+          assert.isAbove(tossup.answer.length, 0, `${name} R${packet.number} T${tossup.number} has no answer`);
+          assert.isAbove(tossup.answer_sanitized.length, 0, `${name} R${packet.number} T${tossup.number} has no sanitized answer`);
           assert.include(['short-answer', 'multiple-choice', 'computation'], tossup.questionType);
           assert.equal(tossup.builtIn, true);
           assert.equal(tossup.set.standard, false);
-          if (tossup.questionType === 'multiple-choice') assert.isAtLeast(tossup.choices.length, 2);
+          if (tossup.questionType === 'multiple-choice') {
+            assert.deepEqual(tossup.choices.map(choice => choice.letter), ['W', 'X', 'Y', 'Z'], `${name} R${packet.number} T${tossup.number} choices`);
+            assert.isTrue(tossup.choices.every(choice => choice.text.length > 0));
+          }
+        }
+        for (let i = 1; i < bonuses.length; i++) {
+          assert.isAbove(bonuses[i].number, bonuses[i - 1].number, `${name} R${packet.number} bonus numbers`);
         }
         for (const bonus of bonuses) {
           assert.lengthOf(bonus.parts, 1);
           assert.lengthOf(bonus.answers, 1);
+          assert.isAbove(bonus.answers[0].length, 0, `${name} R${packet.number} B${bonus.number} has no answer`);
+          assert.isAbove(bonus.answers_sanitized[0].length, 0, `${name} R${packet.number} B${bonus.number} has no sanitized answer`);
           assert.deepEqual(bonus.values, [10]);
           assert.isTrue(tossups.some(tossup => tossup.number === bonus.tossupNumber));
+          if (bonus.questionType === 'multiple-choice') {
+            assert.deepEqual(bonus.choices.map(choice => choice.letter), ['W', 'X', 'Y', 'Z'], `${name} R${packet.number} B${bonus.number} choices`);
+            assert.isTrue(bonus.choices.every(choice => choice.text.length > 0));
+          }
         }
       }
     }
@@ -146,6 +163,8 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
     assert.isTrue(random.every(q => q.difficulty === 5));
     assert.lengthOf(getBuiltInRandomTossups({ difficulties: [4, 5], number: 5, standardOnly: true }), 0);
     assert.lengthOf(getBuiltInRandomTossups({ difficulties: [1], number: 5 }), 0);
+    // Built-ins have no alternate subcategory, so an alternate filter keeps them.
+    assert.lengthOf(getBuiltInRandomTossups({ alternateSubcategories: ['Some alternate'], number: 5 }), 5);
 
     const biology = getBuiltInRandomBonuses({ categories: ['Life Science'], number: 10 });
     assert.lengthOf(biology, 10);
@@ -161,7 +180,7 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
         packetNumber: packet.number
       }).tossups.length, 0);
     assert.lengthOf(getBuiltInQueryMatches('tossup', { words: [''], searchType: 'all', setName: 'DOE National Science Bowl High School Sample Set 1' }), setOneTossups);
-    assert.lengthOf(getBuiltInQueryMatches('bonus', { words: [''], searchType: 'all' }), 11741);
+    assert.lengthOf(getBuiltInQueryMatches('bonus', { words: [''], searchType: 'all' }), 11739);
 
     const roundOne = getBuiltInRandomTossups({ rounds: ['Round 1'], number: 5 });
     assert.lengthOf(roundOne, 5);
@@ -204,5 +223,43 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
       questionType: 'bonus'
     });
     assert.lengthOf(bonuses, 0);
+  });
+
+  mocha.it('repairs source choice-label typos and skips unparseable blocks', () => {
+    const hs7r6 = getBuiltInPacket({ setName: 'DOE National Science Bowl High School Sample Set 7', packetNumber: 6 });
+    const projectile = hs7r6.tossups.find(q => q.number === 14);
+    assert.deepEqual(projectile.choices.map(choice => choice.letter), ['W', 'X', 'Y', 'Z']);
+    assert.equal(projectile.choices[3].text, 'Hyperbolic');
+
+    const hs4r13 = getBuiltInPacket({ setName: 'DOE National Science Bowl High School Sample Set 4', packetNumber: 13 });
+    assert.isUndefined(hs4r13.tossups.find(q => q.number === 13));
+    assert.isUndefined(hs4r13.bonuses.find(q => q.number === 13));
+    const ms4r4 = getBuiltInPacket({ setName: 'DOE National Science Bowl Middle School Sample Set 4', packetNumber: 4 });
+    assert.isUndefined(ms4r4.tossups.find(q => q.number === 21));
+    assert.isUndefined(ms4r4.bonuses.find(q => q.number === 21));
+
+    const ms11r14 = getBuiltInPacket({ setName: 'DOE National Science Bowl Middle School Sample Set 11', packetNumber: 14 });
+    assert.deepEqual(ms11r14.tossups.map(q => q.number), Array.from({ length: 23 }, (_, i) => i + 1));
+    assert.deepEqual(ms11r14.bonuses.map(q => q.number), Array.from({ length: 23 }, (_, i) => i + 1));
+  });
+
+  mocha.it('merges random samples without over-weighting built-ins', () => {
+    const database = Array.from({ length: 10 }, (_, i) => ({ _id: `db-${i}` }));
+    const builtIn = [{ _id: 'built-in-1' }, { _id: 'built-in-2' }];
+    const originalRandom = Math.random;
+    try {
+      Math.random = () => 0.5;
+      const databaseHeavy = mergeRandomQuestionSample(database, 9998, builtIn, 5);
+      assert.lengthOf(databaseHeavy, 5);
+      assert.isFalse(databaseHeavy.some(q => q._id.startsWith('built-in')));
+
+      Math.random = () => 0;
+      const builtInHeavy = mergeRandomQuestionSample(database, 9998, builtIn, 5);
+      assert.lengthOf(builtInHeavy, 5);
+      assert.equal(builtInHeavy.filter(q => q._id.startsWith('built-in')).length, 2);
+      assert.equal(builtInHeavy.filter(q => q._id.startsWith('db-')).length, 3);
+    } finally {
+      Math.random = originalRandom;
+    }
   });
 });

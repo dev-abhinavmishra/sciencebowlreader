@@ -1,6 +1,6 @@
 import { sets } from './collections.js';
+import { getBuiltInSetId } from '../../server/nsb-packets.js';
 
-// eslint-disable-next-line no-unused-vars
 import { ObjectId } from 'mongodb';
 
 /**
@@ -9,6 +9,8 @@ import { ObjectId } from 'mongodb';
  */
 async function getSetId (name) {
   if (typeof name !== 'string') return null;
+  const builtInId = getBuiltInSetId(name);
+  if (builtInId) return new ObjectId(builtInId);
   const set = await sets.findOne({ name });
   return set ? set._id : null;
 }

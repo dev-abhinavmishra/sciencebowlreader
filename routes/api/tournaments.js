@@ -1,4 +1,4 @@
-// /api/tournaments — organizers schedule rounds on private sets; players
+// /api/tournaments — organizers schedule rounds on private or built-in sets; players
 // register and see their schedule and standings. No endpoint here ever returns
 // question text or answerlines: rounds are played over /tournament-ws.
 //
@@ -272,14 +272,17 @@ const setsInUse = tournament => [...new Set((tournament.rounds ?? []).map(r => r
 
 /**
  * Checks that a round's packet comes from a private set this tournament may
- * use, and counts its tossups. A tournament may use its organizer's own sets,
- * any set its rounds already use (they stay usable after the tournament is
- * handed to another organizer), and any private set when an admin is editing.
+ * use, or from a built-in DOE sample set, and counts its tossups. A tournament
+ * may use its organizer's own sets, any set its rounds already use (they stay
+ * usable after the tournament is handed to another organizer), and any
+ * private set when an admin is editing.
  */
 async function roundQuestionCount (tournament, admin, setName, packetNumber) {
   const set = await getSetByName(setName);
-  if (!set || set.private !== true) throw new InputError('Tournaments can only use private uploaded sets.');
-  if (set.owner !== tournament.organizer && !admin && !setsInUse(tournament).includes(setName)) {
+  if (!set || (set.private !== true && !set.builtIn)) {
+    throw new InputError('Tournaments can only use private uploaded sets or the built-in sample sets.');
+  }
+  if (!set.builtIn && set.owner !== tournament.organizer && !admin && !setsInUse(tournament).includes(setName)) {
     throw new InputError('You can only use sets you uploaded.');
   }
   const questions = await loadRoundQuestions({ setName, packetNumber });
@@ -401,7 +404,7 @@ router.patch('/:id', handle(async (req, res) => {
   res.json({ tournament: staffTournamentView(updated) });
 }));
 
-// The private sets this tournament's rounds may use (see roundQuestionCount).
+// The private and built-in sets this tournament's rounds may use (see roundQuestionCount).
 router.get('/:id/sets', handle(async (req, res) => {
   const { tournament, admin } = await loadAsStaff(req);
   res.json({ sets: await listPrivateSets(admin ? null : tournament.organizer, { alsoNames: setsInUse(tournament) }) });

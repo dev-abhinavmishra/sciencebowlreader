@@ -202,7 +202,7 @@ document.getElementById('create-form').addEventListener('submit', async (e) => {
 // The next-step hint depends on the format: team rosters come from a sign-up form.
 const HINTS = {
   team: 'Starts as a draft, hidden from players until you open it.',
-  individual: 'Starts as a draft, hidden from players until you open it. Uses only your private uploaded sets.'
+  individual: 'Starts as a draft, hidden from players until you open it. Uses your private uploaded sets or the built-in sample sets.'
 };
 function updateCreateHint () {
   const format = document.querySelector('input[name="create-format"]:checked')?.value === 'team' ? 'team' : 'individual';

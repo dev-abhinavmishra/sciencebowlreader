@@ -244,6 +244,25 @@ mocha.describe('Science Bowl rules', () => {
       assert.equal(html[3].text, 'Delta');
     });
 
+    mocha.it('keeps less-than and greater-than signs inside choices', () => {
+      const parsed = parseMultipleChoice('A process is impossible without energy input under which conditions? W) ∆G < 0; ∆H < 0 X) ∆G > 0; ∆H > 0 Y) ∆G < 0; ∆H > 0 Z) ∆G > 0; ∆H < 0');
+      assert.lengthOf(parsed, 4);
+      assert.equal(parsed[0].text, '∆G < 0; ∆H < 0');
+      assert.equal(parsed[1].text, '∆G > 0; ∆H > 0');
+      assert.equal(parsed[2].text, '∆G < 0; ∆H > 0');
+      assert.equal(parsed[3].text, '∆G > 0; ∆H < 0');
+    });
+
+    mocha.it('puts choices whose source letters are out of order back in W/X/Y/Z order', () => {
+      const parsed = parseMultipleChoice('Which is correct? W) Alpha Y) Gamma X) Beta Z) Delta');
+      assert.deepEqual(parsed, [
+        { letter: 'W', text: 'Alpha' },
+        { letter: 'X', text: 'Beta' },
+        { letter: 'Y', text: 'Gamma' },
+        { letter: 'Z', text: 'Delta' }
+      ]);
+    });
+
     mocha.it('does not treat random parenthetical letters as choices', () => {
       assert.deepEqual(parseMultipleChoice('What is the answer? (X) maybe'), []);
       assert.deepEqual(parseMultipleChoice('Which element? X) Oxygen Y) Nitrogen'), []);

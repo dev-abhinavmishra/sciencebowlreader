@@ -359,7 +359,7 @@ function decodeBasicEntities (text) {
  * @returns {{letter: string, text: string}[]}
  */
 export function parseMultipleChoice (questionText) {
-  const text = decodeBasicEntities(String(questionText ?? '').replace(/<[^>]*>/g, ' '))
+  const text = decodeBasicEntities(String(questionText ?? '').replace(/<\/?[A-Za-z][^>]*>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
   if (!text) return [];
@@ -381,7 +381,9 @@ export function parseMultipleChoice (questionText) {
     if (choice) choices.push({ letter: positions[i].letter, text: choice });
   }
   // A set that does not start at W is not the NSB multiple-choice format.
-  return choices.length >= 2 && choices[0].letter === 'W' ? choices : [];
+  if (choices.length < 2 || choices[0].letter !== 'W') return [];
+  // Some source PDFs print the choice letters out of order; always show W/X/Y/Z.
+  return choices.sort((a, b) => CHOICE_LETTERS.indexOf(a.letter) - CHOICE_LETTERS.indexOf(b.letter));
 }
 
 /**
@@ -396,7 +398,7 @@ export function detectQuestionType (questionText, category) {
   }
   const normalizedCategory = normalizeCategory(category);
   if (normalizedCategory === 'Mathematics') return QUESTION_TYPES.COMPUTATION;
-  const text = decodeBasicEntities(String(questionText ?? '').replace(/<[^>]*>/g, ' '));
+  const text = decodeBasicEntities(String(questionText ?? '').replace(/<\/?[A-Za-z][^>]*>/g, ' '));
   if (/\b(?:compute|calculate|evaluate|simplify|solve for|what is the value of|approximate value)\b/i.test(text) ||
       /\bto the nearest (?:tenth|hundredth|thousandth|integer|whole number)\b/i.test(text) ||
       /(?:^|[\s(])(?:\d+\s*[+\-*/^×÷=]\s*\d+|[-−]\s*\d+(?:\.\d+)?)\s*(?:[=.]|$)/.test(text)) {
@@ -412,7 +414,7 @@ export function detectQuestionType (questionText, category) {
  * question in the set.
  */
 export function continuesFromEarlier (questionText) {
-  const text = decodeBasicEntities(String(questionText ?? '').replace(/<[^>]*>/g, ' '));
+  const text = decodeBasicEntities(String(questionText ?? '').replace(/<\/?[A-Za-z][^>]*>/g, ' '));
   return /\b(?:previous|preceding|prior|last)\s+(?:question|problem|part|item|value|result|answer)\b|\b(?:your )?answer (?:to|from) (?:the )?(?:previous|last|earlier)\b|\busing (?:the|your) (?:value|answer|result) (?:from|you (?:just )?(?:found|got|calculated|computed))\b|\bfrom (?:part|question)\s+[A-Za-z0-9]+\b|\bthe (?:value|answer) (?:above|you just found|found (?:above|earlier))\b/i.test(text);
 }
 

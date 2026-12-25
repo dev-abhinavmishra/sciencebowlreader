@@ -1,6 +1,6 @@
 import { bonuses } from './collections.js';
 import { questionPrivacyFilter } from './set-privacy.js';
-import { getBuiltInRandomBonuses, shuffle } from '../../server/nsb-packets.js';
+import { getBuiltInRandomPool, mergeRandomQuestionSample } from '../../server/nsb-packets.js';
 
 import { DIFFICULTIES, DEFAULT_MIN_YEAR, DEFAULT_MAX_YEAR } from '../../constants.js';
 import { roundsFilter } from '../../client/utilities/rounds.js';
@@ -79,9 +79,11 @@ async function getRandomBonuses ({
     aggregation[0].$match['set.standard'] = true;
   }
 
-  const [databaseBonuses, builtInBonuses] = await Promise.all([
+  const match = aggregation[0].$match;
+  const [databaseBonuses, databaseCount, builtInMatches] = await Promise.all([
     bonuses.aggregate(aggregation).toArray(),
-    Promise.resolve(getBuiltInRandomBonuses({
+    bonuses.countDocuments(match),
+    Promise.resolve(getBuiltInRandomPool('bonus', {
       difficulties,
       categories,
       subcategories,
@@ -95,9 +97,7 @@ async function getRandomBonuses ({
     }))
   ]);
 
-  if (!builtInBonuses.length) return databaseBonuses;
-  const count = Math.max(0, parseInt(number, 10) || 0);
-  return shuffle([...databaseBonuses, ...builtInBonuses]).slice(0, count);
+  return mergeRandomQuestionSample(databaseBonuses, databaseCount, builtInMatches, number);
 }
 
 export default getRandomBonuses;
