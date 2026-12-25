@@ -236,8 +236,12 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
     assert.deepEqual(hs4r13.tossups.map(q => q.number), Array.from({ length: 25 }, (_, i) => i + 1));
     assert.deepEqual(hs4r13.bonuses.map(q => q.number), Array.from({ length: 25 }, (_, i) => i + 1));
     const radicals = hs4r13.tossups.find(q => q.number === 13);
-    assert.deepEqual(radicals.choices.map(choice => choice.letter), ['W', 'X', 'Y', 'Z']);
-    assert.equal(radicals.choices[0].text, '√31/3 (read as: the square root of 31 over 3)');
+    assert.deepEqual(radicals.choices, [
+      { letter: 'W', text: '√31/3 (read as: the square root of 31 over 3)' },
+      { letter: 'X', text: '-5√175 (read as: negative 5 times the square root of 175)' },
+      { letter: 'Y', text: '6√(x^2/4) (read as: 6 times the square root of the quantity x squared over 4)' },
+      { letter: 'Z', text: '-√(153x) (read as: the negative square root of 153 x)' }
+    ]);
     assert.equal(radicals.answer, 'W) √31/3');
     assert.equal(hs4r13.tossups.find(q => q.number === 22).answer, 'π/6');
     assert.equal(hs4r13.bonuses.find(q => q.number === 22).answers[0], '90°');
@@ -255,6 +259,49 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
     const ms11r14 = getBuiltInPacket({ setName: 'DOE National Science Bowl Middle School Sample Set 11', packetNumber: 14 });
     assert.deepEqual(ms11r14.tossups.map(q => q.number), Array.from({ length: 23 }, (_, i) => i + 1));
     assert.deepEqual(ms11r14.bonuses.map(q => q.number), Array.from({ length: 23 }, (_, i) => i + 1));
+  });
+
+  mocha.it('loads all 30 recovered blocks with their transcribed answers', () => {
+    const recovered = [
+      ['HS', 4, 2, 'T', 2, '1/4'],
+      ['HS', 4, 2, 'B', 2, '400'],
+      ['HS', 4, 4, 'T', 17, '2π/3'],
+      ['HS', 4, 4, 'B', 17, 'COSECANT'],
+      ['HS', 4, 5, 'T', 23, '-1/12'],
+      ['HS', 4, 5, 'B', 23, 'Y) 352'],
+      ['HS', 4, 7, 'B', 13, '27x^3 + 54x^2 + 36x + 8'],
+      ['HS', 4, 8, 'B', 12, 'Y) (x^2 + 3x + 5)/(x^2 + 3x - 4)'],
+      ['HS', 4, 9, 'T', 1, '5π/6'],
+      ['HS', 4, 9, 'B', 1, '2π + π^2/3 (ACCEPT: (6π + π^2)/3)'],
+      ['HS', 4, 9, 'B', 6, '[[-10, 3], [4, 14]]'],
+      ['HS', 4, 10, 'B', 3, '[[2, -1], [-5, 3]]'],
+      ['HS', 4, 12, 'B', 2, '(4a^2 + 9b^2)(2a + 3b)(2a - 3b)'],
+      ['HS', 4, 13, 'T', 13, 'W) √31/3'],
+      ['HS', 4, 13, 'B', 13, '-210x^3'],
+      ['HS', 4, 13, 'T', 22, 'π/6'],
+      ['HS', 4, 13, 'B', 22, '90°'],
+      ['HS', 4, 14, 'T', 3, 'W) CONGO, IN SUB-SAHARAN AFRICA'],
+      ['HS', 4, 14, 'B', 3, 'NORTHERN HEMISPHERE'],
+      ['HS', 4, 15, 'T', 14, '3/2'],
+      ['HS', 4, 15, 'B', 14, 'NOT q IMPLIES NOT p (ACCEPT: IF NOT q, THEN NOT p)'],
+      ['HS', 4, 16, 'T', 18, '-√2/2'],
+      ['HS', 4, 16, 'B', 18, 'W) REJECTING A TRUE NULL HYPOTHESIS'],
+      ['HS', 6, 12, 'B', 24, "W) THE SUN'S DAILY CHANGE IN DECLINATION STOPS AND REVERSES DIRECTION"],
+      ['HS', 6, 13, 'B', 22, 'Y) 3^(3/2)'],
+      ['HS', 6, 15, 'B', 6, '64√2'],
+      ['MS', 4, 11, 'T', 4, '8^10'],
+      ['MS', 4, 11, 'B', 4, '(6^7)(5^3) (ALSO ACCEPT: (2^7)(3^7)(5^3))'],
+      ['MS', 4, 17, 'B', 16, '5√3'],
+      ['MS', 4, 17, 'B', 20, '3π/8']
+    ];
+    for (const [div, setNumber, round, kind, number, answer] of recovered) {
+      const division = div === 'HS' ? 'High School' : 'Middle School';
+      const setName = `DOE National Science Bowl ${division} Sample Set ${setNumber}`;
+      const packet = getBuiltInPacket({ setName, packetNumber: round });
+      const block = (kind === 'T' ? packet.tossups : packet.bonuses).find(q => q.number === number);
+      assert.isDefined(block, `${div} S${setNumber} R${round} ${kind}${number} is missing`);
+      assert.equal(kind === 'T' ? block.answer : block.answers[0], answer, `${div} S${setNumber} R${round} ${kind}${number} answer`);
+    }
   });
 
   mocha.it('merges random samples without over-weighting built-ins', () => {

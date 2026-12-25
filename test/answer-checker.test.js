@@ -198,5 +198,15 @@ mocha.describe('answer-checker', () => {
       assert.equal(checkAnswer('Mitochondria', 'chloroplast', options).directive, 'reject');
       assert.equal(checkAnswer('Mitochondria', 'mitochondria', options).directive, 'accept');
     });
+    mocha.it('accepts typed pi and square-root forms for symbolic answers', () => {
+      accepts('2π/3', '2pi/3');
+      accepts('5π/6', '5pi/6');
+      accepts('π/6', 'pi/6');
+      accepts('-√2/2', '-sqrt(2)/2');
+      accepts('5√3', '5sqrt(3)');
+      accepts('64√2', '64sqrt(2)');
+      rejects('2π/3', '5pi/6');
+      rejects('5√3', '3sqrt(5)');
+    });
   });
 });

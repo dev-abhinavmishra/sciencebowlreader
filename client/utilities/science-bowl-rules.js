@@ -377,7 +377,7 @@ export function parseMultipleChoice (questionText) {
   for (let i = 0; i < positions.length; i++) {
     const start = positions[i].end;
     const stop = i + 1 < positions.length ? positions[i + 1].index : text.length;
-    const choice = text.slice(start, stop).replace(/^[\s.:-]+/, '').replace(/[\s,;]+$/, '').trim();
+    const choice = text.slice(start, stop).replace(/^[\s:]+/, '').replace(/[\s,;]+$/, '').trim();
     if (choice) choices.push({ letter: positions[i].letter, text: choice });
   }
   // A set that does not start at W is not the NSB multiple-choice format.

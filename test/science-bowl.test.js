@@ -253,6 +253,11 @@ mocha.describe('Science Bowl rules', () => {
       assert.equal(parsed[3].text, '∆G > 0; ∆H < 0');
     });
 
+    mocha.it('keeps leading minus signs and decimal points in choices', () => {
+      const parsed = parseMultipleChoice('Pick one: W) .09 X) .7 Y) -5√175 Z) -√(153x)');
+      assert.deepEqual(parsed.map(choice => choice.text), ['.09', '.7', '-5√175', '-√(153x)']);
+    });
+
     mocha.it('puts choices whose source letters are out of order back in W/X/Y/Z order', () => {
       const parsed = parseMultipleChoice('Which is correct? W) Alpha Y) Gamma X) Beta Z) Delta');
       assert.deepEqual(parsed, [
