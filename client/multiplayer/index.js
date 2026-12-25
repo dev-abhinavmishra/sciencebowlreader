@@ -10,9 +10,9 @@ const ROOM_NAME_MAX_LENGTH = 32;
 const REFRESH_INTERVAL_MS = 15000;
 
 const ROOM_META = {
-  Novice: { theme: 'biology', badge: 'Novice', kind: 'Level room' },
-  Intermediate: { theme: 'physics', badge: 'Intermediate', kind: 'Level room' },
-  Advanced: { theme: 'math', badge: 'Advanced', kind: 'Level room' },
+  'High-School': { theme: 'physics', badge: 'High School', kind: 'Level room' },
+  'Middle-School': { theme: 'biology', badge: 'Middle School', kind: 'Level room' },
+  College: { theme: 'math', badge: 'College', kind: 'Level room' },
   Biology: { theme: 'biology', badge: 'Biology', kind: 'Category room' },
   Chemistry: { theme: 'chemistry', badge: 'Chemistry', kind: 'Category room' },
   Physics: { theme: 'physics', badge: 'Physics', kind: 'Category room' },

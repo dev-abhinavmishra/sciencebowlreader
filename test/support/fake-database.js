@@ -46,6 +46,9 @@ class Collection {
 
   find (filter = {}) { return { toArray: async () => this.docs.filter(doc => matches(doc, filter)).map(doc => ({ ...doc })) }; }
   async findOne (filter) { return (await this.find(filter).toArray())[0] ?? null; }
+  async distinct (field) {
+    return [...new Set(this.docs.map(doc => at(doc, field)).filter(value => value !== undefined))];
+  }
 
   async findOneAndUpdate (filter, update) {
     const value = await this.findOne(filter);

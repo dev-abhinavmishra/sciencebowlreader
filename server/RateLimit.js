@@ -12,7 +12,9 @@ class RateLimit {
   constructor (limit, interval) {
     let now = 0;
     const last = Symbol('last'); const count = Symbol('count');
-    setInterval(() => ++now, interval);
+    const clock = setInterval(() => ++now, interval);
+    // The logical clock must not keep a short-lived process (tests, CLI) alive.
+    clock.unref?.();
     return o => {
       if (o[last] === now) return ++o[count] > limit;
       o[last] = now;

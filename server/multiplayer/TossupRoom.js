@@ -1,5 +1,5 @@
 import Player from './Player.js';
-import { PERMANENT_ROOMS, ROOM_NAME_MAX_LENGTH } from './constants.js';
+import { LEGACY_PERMANENT_ROOM_RENAMES, PERMANENT_ROOMS, ROOM_NAME_MAX_LENGTH } from './constants.js';
 
 import RateLimit from '../RateLimit.js';
 
@@ -9,10 +9,12 @@ import getRandomTossups from '../../database/sciencebowlreader/get-random-tossup
 import getSet from '../../database/sciencebowlreader/get-set.js';
 import getSetList from '../../database/sciencebowlreader/get-set-list.js';
 import getNumPackets from '../../database/sciencebowlreader/get-num-packets.js';
+import getAvailableLevels from '../../database/sciencebowlreader/get-available-levels.js';
 import { isPrivateSetOwner, privateSetOwner } from '../../database/sciencebowlreader/set-privacy.js';
 
 import { insertTokensIntoHTML } from '../../client/utilities/insert-tokens-into-html.js';
 import { sanitizeRounds } from '../../client/utilities/rounds.js';
+import { expandDifficultyFilter } from '../../client/utilities/levels.js';
 
 import checkAnswer from '../../lib/answer-checker.js';
 
@@ -1224,6 +1226,24 @@ for (const room of PERMANENT_ROOMS) {
   );
 }
 
+migrateLegacyPermanentRooms();
+for (const room of PERMANENT_ROOMS) {
+  if (room.requiresCollege) continue;
+  addPermanentRoom(room);
+}
+
+// College is a permanent room only when college packets exist in the data.
+getAvailableLevels()
+  .then((levels) => {
+    const collegeRoom = PERMANENT_ROOMS.find(room => room.requiresCollege);
+    if (levels.includes(10) && collegeRoom && !tossupRooms[collegeRoom.name]) {
+      addPermanentRoom(collegeRoom);
+    } else if (!levels.includes(10) && tossupRooms.College?.isPermanent) {
+      delete tossupRooms.College;
+    }
+  })
+  .catch((err) => console.error('Could not check college packets for the College room:', err.message));
+
 /**
  * Returns the room with the given room name.
  * If the room does not exist, it is created.
@@ -1243,4 +1263,4 @@ function createAndReturnRoom (roomName, isPrivate = false) {
   return tossupRooms[roomName];
 }
 
-export { createAndReturnRoom, tossupRooms };
+export { createAndReturnRoom, migrateLegacyPermanentRooms, tossupRooms };
