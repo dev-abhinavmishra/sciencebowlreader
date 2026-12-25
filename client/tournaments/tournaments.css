@@ -93,7 +93,7 @@
 
 .tn-grid-2 {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     gap: 1.25rem;
     align-items: start;
 }
@@ -508,7 +508,7 @@
 .tn-register .tn-hdr-meta { justify-content: center; }
 
 /* ── Responsive ── */
-@media (max-width: 900px) {
+@media (max-width: 1050px) {
     .tn-grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {

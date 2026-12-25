@@ -27,7 +27,7 @@ function showBestBuzz (buzz) {
 initBreakdown({
   endpoint: 'tossup',
   tiles: sum => [
-    { label: 'Tossups heard', value: sum.count.toLocaleString() },
+    { label: 'Toss-ups heard', value: sum.count.toLocaleString() },
     { label: 'Correct', value: `${percent(sum.numCorrect, sum.count).toFixed(0)}%`, sub: `${sum.numCorrect.toLocaleString()} tossups` },
     { label: 'Points per tossup', value: perTossup(sum).toFixed(2), sub: `${sum.totalPoints.toLocaleString()} points` },
     { label: 'Read position', value: correctCelerity(sum).toFixed(3), sub: 'Share left when you buzz' }

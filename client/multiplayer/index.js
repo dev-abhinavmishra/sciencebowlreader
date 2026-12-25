@@ -10,15 +10,15 @@ const ROOM_NAME_MAX_LENGTH = 32;
 const REFRESH_INTERVAL_MS = 15000;
 
 const ROOM_META = {
-  Novice: { theme: 'language', badge: 'Novice', kind: 'Level room' },
-  Intermediate: { theme: 'history', badge: 'Intermediate', kind: 'Level room' },
-  Advanced: { theme: 'literature', badge: 'Advanced', kind: 'Level room' },
-  'Life-Science': { theme: 'mythology', badge: 'Life Science', kind: 'Category room' },
-  'Physical-Science': { theme: 'history', badge: 'Physical Science', kind: 'Category room' },
-  'Earth-and-Space': { theme: 'literature', badge: 'Earth & Space', kind: 'Category room' },
-  Energy: { theme: 'language', badge: 'Energy', kind: 'Category room' },
-  Mathematics: { theme: 'culture', badge: 'Mathematics', kind: 'Category room' },
-  Mixed: { theme: 'culture', badge: 'Mixed', kind: 'Category room' }
+  Novice: { theme: 'biology', badge: 'Novice', kind: 'Level room' },
+  Intermediate: { theme: 'physics', badge: 'Intermediate', kind: 'Level room' },
+  Advanced: { theme: 'math', badge: 'Advanced', kind: 'Level room' },
+  Biology: { theme: 'biology', badge: 'Biology', kind: 'Category room' },
+  Chemistry: { theme: 'chemistry', badge: 'Chemistry', kind: 'Category room' },
+  Physics: { theme: 'physics', badge: 'Physics', kind: 'Category room' },
+  'Earth-and-Space': { theme: 'earth', badge: 'Earth & Space', kind: 'Category room' },
+  Energy: { theme: 'energy', badge: 'Energy', kind: 'Category room' },
+  Mathematics: { theme: 'math', badge: 'Mathematics', kind: 'Category room' }
 };
 
 const roomListEl = document.getElementById('room-list');

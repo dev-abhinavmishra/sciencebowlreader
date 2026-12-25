@@ -272,7 +272,7 @@ function overview ({ tossupStats, bonusStats, signals }) {
 // ── Buzzes, typed answers and bonuses ───────────────────────────────────────
 
 const categoryChip = r => `<span class="question-cat-badge cat-chip" data-cat="${esc(r.category)}">${esc(r.category || 'Unknown')}</span>`;
-const where = r => [r.setName, r.multiplayer === undefined ? '' : r.multiplayer ? 'Multiplayer' : 'Singleplayer', shortDate(r.recordedAt)]
+const where = r => [r.setName, r.multiplayer === undefined ? '' : r.multiplayer ? 'Live room' : 'Solo reader', shortDate(r.recordedAt)]
   .filter(Boolean).map(esc).join(' · ');
 const answer = html => `<div class="admin-play__answer"><b>Answer</b> ${html ? sanitizeHTML(html) : 'Not recorded'}</div>`;
 

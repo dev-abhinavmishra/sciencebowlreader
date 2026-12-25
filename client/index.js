@@ -17,12 +17,12 @@ if (welcomeEl && username) {
 }
 
 const CATEGORY_VAR = {
-  'Life Science': '--c-life-science',
-  'Physical Science': '--c-physical-science',
-  'Earth and Space Science': '--c-earth-space',
-  Energy: '--c-energy',
+  Biology: '--c-biology',
+  Chemistry: '--c-chemistry',
+  Physics: '--c-physics',
   Mathematics: '--c-math',
-  Mixed: '--c-mixed'
+  'Earth and Space Science': '--c-earth-space',
+  Energy: '--c-energy'
 };
 
 const pct = n => `${Math.round(n * 100)}%`;
@@ -98,7 +98,7 @@ async function loadTossupSummary () {
                   <span class="dash-cat-dot" style="background:${colour}"></span>${c._id}
                 </div>
                 <div class="dash-cat-nums">
-                  <span>${c.count}q</span><span>${cel}% cel</span>
+                  <span>${c.count}q</span><span>${cel}% pace</span>
                   <span class="dash-cat-acc">${acc}%</span>
                 </div>
               </div>
@@ -177,10 +177,10 @@ async function loadRecentAndSparklines () {
             <a class="dash-session" href="/user/stats/tossups">
               <span class="dash-session-main">
                 <span class="dash-session-name">${dayLabel(d._id)}</span>
-                <span class="dash-session-meta">${q} · ${d.tens ?? 0} correct</span>
+                <span class="dash-session-meta">${q} · ${d.correct ?? 0} correct</span>
               </span>
               <span class="dash-session-metric"><span class="v">${acc}%</span><span class="l">Acc</span></span>
-              <span class="dash-session-metric"><span class="v">${cel}%</span><span class="l">Cel</span></span>
+              <span class="dash-session-metric"><span class="v">${cel}%</span><span class="l">Pace</span></span>
             </a>`;
         }).join('');
       } else {

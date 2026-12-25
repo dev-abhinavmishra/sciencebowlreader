@@ -10,7 +10,7 @@ import { ROUNDS, roundLabel, roundPageUrl, sanitizeRounds } from '../utilities/r
 import { setsInSeries } from '../utilities/set-series.js';
 import { formatAnswerline } from '../utilities/strings.js';
 const paginationShiftLength = window.screen.width > 992 ? 10 : 5;
-const CATEGORIES = ['Life Science', 'Physical Science', 'Earth and Space Science', 'Energy', 'Mathematics', 'Mixed'];
+const CATEGORIES = ['Biology', 'Chemistry', 'Physics', 'Mathematics', 'Earth and Space Science', 'Energy'];
 const LEVEL_NAMES = {
   1: 'Novice',
   5: 'Intermediate',
@@ -746,7 +746,7 @@ function TossupCard({
           <ul class="list-group">
             <li class="list-group-item d-flex justify-content-between align-items-center">TUH<span>${stats.count}</span></li>
             <li class="list-group-item d-flex justify-content-between align-items-center">10s<span>${stats['10s']}</span></li>
-            <li class="list-group-item d-flex justify-content-between align-items-center">Average celerity<span>${averageCelerity.toFixed(3)}</span></li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">Average buzz point<span>${averageCelerity.toFixed(3)}</span></li>
             <li class="list-group-item d-flex justify-content-between align-items-center">Total points<span>${stats.totalPoints}</span></li>
             <li class="list-group-item d-flex justify-content-between align-items-center">PPTU<span>${stats.pptu.toFixed(2)}</span></li>
           </ul>`;
