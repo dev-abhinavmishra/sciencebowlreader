@@ -1,5 +1,6 @@
 import { tossupData } from '../collections.js';
 import { tossups } from '../../sciencebowlreader/collections.js';
+import { getBuiltInTossupById } from '../../../server/nsb-packets.js';
 import getUserId from '../get-user-id.js';
 import { computePP } from '../../../lib/performance-points.js';
 import { celerityAt, gradeTossupAnswer, plainText, ppBlockReason } from '../../../lib/pp-rules.js';
@@ -44,7 +45,7 @@ async function recordTossupData (username, data) {
   }
 
   const userId = await getUserId(username);
-  const tossup = await tossups.findOne({ _id: tossupId }, { projection: { reports: 0 } });
+  const tossup = await tossups.findOne({ _id: tossupId }, { projection: { reports: 0 } }) ?? getBuiltInTossupById(tossupId);
   if (!userId || !tossup) {
     return false;
   }

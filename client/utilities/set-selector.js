@@ -17,6 +17,8 @@ import {
   parseTournament,
   parseYear,
   parseDifficultyValue,
+  parseOfficialSampleSet,
+  isOfficialSampleSetName,
   isStandardSetName,
   levelWord,
   toLevels
@@ -745,6 +747,10 @@ export function initSetSelector (opts = {}) {
     } else if (standard) {
       primaryText = parseTournament(name);
       subText = `${yr} · ${levelWord(name)}`;
+    } else if (isOfficialSampleSetName(name)) {
+      const official = parseOfficialSampleSet(name);
+      primaryText = `${official.division} · Set ${official.setNumber}`;
+      subText = `${yr} · Intermediate`;
     } else if (priv) {
       subText = soloBlocked ? 'Private · Solo rooms only' : 'Private upload';
     }
@@ -867,9 +873,11 @@ export function initSetSelector (opts = {}) {
     // Partition sets
     const privateSets = [];
     const standardSets = [];
+    const officialSets = [];
     const nonStandardPublic = [];
     for (const name of filtered) {
       if (isPrivate?.(name)) privateSets.push(name);
+      else if (isOfficialSampleSetName(name)) officialSets.push(name);
       else if (!isStandardSetName(name)) nonStandardPublic.push(name);
       else standardSets.push(name);
     }
@@ -913,7 +921,7 @@ export function initSetSelector (opts = {}) {
         }
       }
 
-      const found = [...standardSets, ...nonStandardPublic];
+      const found = [...standardSets, ...officialSets, ...nonStandardPublic];
       const sortedSets = activeScope === 'new'
         ? sortNewSets(found)
         : found.sort((a, b) => {
@@ -965,6 +973,27 @@ export function initSetSelector (opts = {}) {
       }
       tSec.appendChild(tGrid);
       nameBodyEl.appendChild(tSec);
+    }
+
+    if (officialSets.length > 0) {
+      const officialSec = document.createElement('div');
+      officialSec.className = 'sb-section';
+      officialSec.innerHTML = `<div class="sb-section__hdr"><span class="sb-section__title">DOE National Science Bowl sample packets</span><span class="sb-panel-meta">${officialSets.length}</span></div>`;
+      const grid = document.createElement('div');
+      grid.className = 'sb-sets-grid';
+      for (const name of officialSets.slice().sort((a, b) => {
+        const sa = parseOfficialSampleSet(a);
+        const sb = parseOfficialSampleSet(b);
+        return (sa?.division || '').localeCompare(sb?.division || '') || (sa?.setNumber || 0) - (sb?.setNumber || 0);
+      })) {
+        grid.appendChild(makeSetPill(name));
+      }
+      const note = document.createElement('p');
+      note.className = 'sb-section__note';
+      note.textContent = 'Source: U.S. Department of Energy Office of Science National Science Bowl.';
+      officialSec.appendChild(grid);
+      officialSec.appendChild(note);
+      nameBodyEl.appendChild(officialSec);
     }
 
     if (nonStandardPublic.length > 0) {

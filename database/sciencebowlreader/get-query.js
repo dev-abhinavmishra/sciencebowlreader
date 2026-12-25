@@ -1,5 +1,6 @@
 import { bonuses, tossups } from './collections.js';
 import { questionPrivacyFilter } from './set-privacy.js';
+import { getBuiltInQueryMatches, shuffle } from '../../server/nsb-packets.js';
 
 import { OKCYAN, ENDC, OKGREEN } from '../../bcolors.js';
 import { DEFAULT_QUERY_RETURN_LENGTH, MAX_QUERY_RETURN_LENGTH } from '../../constants.js';
@@ -212,6 +213,12 @@ async function getQuery (options = {}) {
   return returnValue;
 }
 
+function compareQuestionDocs (a, b) {
+  if (a.set.name !== b.set.name) return a.set.name < b.set.name ? 1 : -1;
+  if (a.packet.number !== b.packet.number) return a.packet.number - b.packet.number;
+  return a.number - b.number;
+}
+
 async function getTossupQuery (options) {
   const { maxReturnLength, searchType, tossupPagination, words } = options;
 
@@ -240,16 +247,33 @@ async function getTossupQuery (options) {
 
   const { aggregation, query } = buildQueryAggregation(options);
 
+  const pagination = Math.max(1, parseInt(tossupPagination, 10) || 1);
+  const offset = (pagination - 1) * maxReturnLength;
+  const needed = options.randomize ? maxReturnLength : offset + maxReturnLength;
+
+  let databaseQuestions = [];
+  let databaseCount = 0;
   try {
-    const [questionArray, count] = await Promise.all([
-      tossups.aggregate(aggregation, SEARCH_OPTIONS).skip((tossupPagination - 1) * maxReturnLength).limit(maxReturnLength).toArray(),
+    [databaseQuestions, databaseCount] = await Promise.all([
+      options.randomize
+        ? tossups.aggregate(aggregation, SEARCH_OPTIONS).limit(maxReturnLength).toArray()
+        : tossups.aggregate(aggregation, SEARCH_OPTIONS).limit(needed).toArray(),
       tossups.countDocuments(query, SEARCH_OPTIONS)
     ]);
-    return { count, questionArray };
   } catch (MongoServerError) {
     console.log(MongoServerError);
-    return { count: 0, questionArray: [] };
   }
+
+  const builtInMatches = getBuiltInQueryMatches('tossup', options);
+  const count = databaseCount + builtInMatches.length;
+
+  if (options.randomize) {
+    const builtInSample = shuffle(builtInMatches).slice(0, maxReturnLength);
+    return { count, questionArray: shuffle([...databaseQuestions, ...builtInSample]).slice(0, maxReturnLength) };
+  }
+
+  const merged = [...databaseQuestions, ...builtInMatches].sort(compareQuestionDocs);
+  return { count, questionArray: merged.slice(offset, offset + maxReturnLength) };
 }
 
 async function getBonusQuery (options) {
@@ -281,16 +305,33 @@ async function getBonusQuery (options) {
 
   const { aggregation, query } = buildQueryAggregation(options);
 
+  const pagination = Math.max(1, parseInt(bonusPagination, 10) || 1);
+  const offset = (pagination - 1) * maxReturnLength;
+  const needed = options.randomize ? maxReturnLength : offset + maxReturnLength;
+
+  let databaseQuestions = [];
+  let databaseCount = 0;
   try {
-    const [questionArray, count] = await Promise.all([
-      bonuses.aggregate(aggregation, SEARCH_OPTIONS).skip((bonusPagination - 1) * maxReturnLength).limit(maxReturnLength).toArray(),
+    [databaseQuestions, databaseCount] = await Promise.all([
+      options.randomize
+        ? bonuses.aggregate(aggregation, SEARCH_OPTIONS).limit(maxReturnLength).toArray()
+        : bonuses.aggregate(aggregation, SEARCH_OPTIONS).limit(needed).toArray(),
       bonuses.countDocuments(query, SEARCH_OPTIONS)
     ]);
-    return { count, questionArray };
   } catch (MongoServerError) {
     console.log(MongoServerError);
-    return { count: 0, questionArray: [] };
   }
+
+  const builtInMatches = getBuiltInQueryMatches('bonus', options);
+  const count = databaseCount + builtInMatches.length;
+
+  if (options.randomize) {
+    const builtInSample = shuffle(builtInMatches).slice(0, maxReturnLength);
+    return { count, questionArray: shuffle([...databaseQuestions, ...builtInSample]).slice(0, maxReturnLength) };
+  }
+
+  const merged = [...databaseQuestions, ...builtInMatches].sort(compareQuestionDocs);
+  return { count, questionArray: merged.slice(offset, offset + maxReturnLength) };
 }
 
 function buildQueryAggregation ({ query, difficulties, categories, subcategories, alternateSubcategories, rounds, setName, setNames, maxReturnLength, randomize, minYear, maxYear, isEmpty, username }) {

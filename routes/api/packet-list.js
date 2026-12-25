@@ -1,5 +1,6 @@
 import { packets } from '../../database/sciencebowlreader/collections.js';
 import { canAccessSet } from '../../database/sciencebowlreader/set-privacy.js';
+import { getBuiltInPackets, isBuiltInSet } from '../../server/nsb-packets.js';
 import { getVerifiedUsername } from '../../server/authentication.js';
 
 import { Router } from 'express';
@@ -20,10 +21,12 @@ router.get('/', async (req, res) => {
     return;
   }
 
-  const packetList = await packets.find(
-    { 'set.name': setName },
-    { projection: { _id: 0, name: 1, number: 1 }, sort: { number: 1 } }
-  ).toArray();
+  const packetList = isBuiltInSet(setName)
+    ? getBuiltInPackets(setName)
+    : await packets.find(
+      { 'set.name': setName },
+      { projection: { _id: 0, name: 1, number: 1 }, sort: { number: 1 } }
+    ).toArray();
 
   res.json({ packets: packetList });
 });

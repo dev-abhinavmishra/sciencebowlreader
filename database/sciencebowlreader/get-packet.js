@@ -1,4 +1,5 @@
 import { bonuses, packets, tossups } from './collections.js';
+import { getBuiltInPacket, isBuiltInSet } from '../../server/nsb-packets.js';
 
 // eslint-disable-next-line no-unused-vars
 import * as types from '../../types.js';
@@ -48,6 +49,10 @@ function modaqifyBonus (bonus) {
 async function getPacket ({ setName, packetNumber, questionTypes = ['tossups', 'bonuses'], modaq = false }) {
   if (!setName || typeof setName !== 'string' || isNaN(packetNumber) || packetNumber < 1) {
     return { tossups: [], bonuses: [] };
+  }
+
+  if (isBuiltInSet(setName)) {
+    return getBuiltInPacket({ setName, packetNumber, questionTypes, modaq });
   }
 
   const packet = await packets.findOne({ 'set.name': setName, number: packetNumber });

@@ -1,6 +1,7 @@
 import { tossupStars } from '../collections.js';
 
 import { tossups } from '../../sciencebowlreader/collections.js';
+import { getBuiltInTossupById } from '../../../server/nsb-packets.js';
 
 /**
  *
@@ -15,7 +16,7 @@ async function getTossupStars (userId) {
   ];
 
   const tossupIds = await tossupStars.aggregate(aggregation).toArray();
-  return await tossups.find(
+  const found = await tossups.find(
     { _id: { $in: tossupIds.map(tossup => tossup.tossup_id) } },
     {
       sort: {
@@ -25,6 +26,18 @@ async function getTossupStars (userId) {
       }
     }
   ).toArray();
+  const foundIds = new Set(found.map(tossup => String(tossup._id)));
+  for (const star of tossupIds) {
+    const id = String(star.tossup_id);
+    if (foundIds.has(id)) continue;
+    const builtIn = getBuiltInTossupById(id);
+    if (builtIn) found.push(builtIn);
+  }
+  return found.sort((a, b) => {
+    if (a.set.name !== b.set.name) return a.set.name < b.set.name ? 1 : -1;
+    if (a.packet.number !== b.packet.number) return a.packet.number - b.packet.number;
+    return a.number - b.number;
+  });
 }
 
 export default getTossupStars;

@@ -1,5 +1,6 @@
 import { bonusData } from '../collections.js';
 import { bonuses } from '../../sciencebowlreader/collections.js';
+import { getBuiltInBonusById } from '../../../server/nsb-packets.js';
 import getUserId from '../get-user-id.js';
 import { clampNumber, parseObjectId } from '../../../server/validate.js';
 
@@ -34,7 +35,7 @@ async function recordBonusData (username, data) {
   }
 
   const userId = await getUserId(username);
-  const bonus = await bonuses.findOne({ _id: bonusId }, { projection: { reports: 0 } });
+  const bonus = await bonuses.findOne({ _id: bonusId }, { projection: { reports: 0 } }) ?? getBuiltInBonusById(bonusId);
   if (!userId || !bonus) {
     return false;
   }

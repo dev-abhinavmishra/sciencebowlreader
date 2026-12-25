@@ -6,13 +6,30 @@
 
 const DIFF_LABEL = { 1: 'Novice', 5: 'Intermediate', 10: 'Advanced' };
 
+// Built-in packets from the DOE National Science Bowl sample PDFs. They are
+// labelled with their division, set number, and round in packet names.
+const OFFICIAL_SAMPLE_SET = /^DOE National Science Bowl (High School|Middle School) Sample Set (\d+)$/;
+const OFFICIAL_SAMPLE_YEAR = 2022;
+
+function parseOfficialSampleSet (setName) {
+  const match = OFFICIAL_SAMPLE_SET.exec(String(setName ?? '').trim());
+  return match ? { division: match[1], setNumber: parseInt(match[2], 10) } : null;
+}
+
+function isOfficialSampleSetName (setName) {
+  return parseOfficialSampleSet(setName) !== null;
+}
+
 function parseTournament (setName) {
+  const official = parseOfficialSampleSet(setName);
+  if (official) return `DOE National Science Bowl ${official.division} Sample Packets`;
   const parts = String(setName ?? '').trim().split(/\s+/);
   if (parts.length < 3) return String(setName ?? '').trim();
   return parts.slice(0, -2).join(' ');
 }
 
 function parseYear (setName) {
+  if (isOfficialSampleSetName(setName)) return OFFICIAL_SAMPLE_YEAR;
   const parts = String(setName ?? '').trim().split(/\s+/);
   if (parts.length < 2) return null;
   const raw = parts[parts.length - 1];
@@ -22,6 +39,7 @@ function parseYear (setName) {
 }
 
 function parseDifficultyValue (setName) {
+  if (isOfficialSampleSetName(setName)) return 5;
   const parts = String(setName ?? '').trim().split(/\s+/);
   if (parts.length < 2) return null;
   const d = parts[parts.length - 2].toLowerCase();
@@ -43,7 +61,7 @@ function toLevels (difficulties) {
 
 /** Whether a set name follows "<Tournament> <Difficulty> <YYYY>". */
 function isStandardSetName (setName) {
-  return parseYear(setName) !== null && parseDifficultyValue(setName) !== null;
+  return !isOfficialSampleSetName(setName) && parseYear(setName) !== null && parseDifficultyValue(setName) !== null;
 }
 
 /** Extract the difficulty display word for standard set names, else full name. */
@@ -67,6 +85,8 @@ function setsInSeries (setList, series) {
 
 export {
   isRecentlyAdded,
+  isOfficialSampleSetName,
+  parseOfficialSampleSet,
   DIFF_LABEL,
   parseTournament,
   parseYear,

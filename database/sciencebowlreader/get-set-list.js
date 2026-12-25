@@ -1,4 +1,5 @@
 import { sets } from './collections.js';
+import { getBuiltInSetList } from '../../server/nsb-packets.js';
 
 /**
  * @param {string | null} [username] - the verified username of the requester.
@@ -26,6 +27,13 @@ async function getSetList (username = null) {
     setMeta[r.name] = {};
     if (r.createdAt) setMeta[r.name].createdAt = new Date(r.createdAt).toISOString();
     if (r.private) setMeta[r.name].private = true;
+  }
+  const seen = new Set(setList);
+  for (const name of getBuiltInSetList()) {
+    if (!seen.has(name)) {
+      setList.push(name);
+      seen.add(name);
+    }
   }
   return { setList, setMeta };
 }

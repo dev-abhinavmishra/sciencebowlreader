@@ -1,4 +1,5 @@
 import { bonuses } from './collections.js';
+import { getBuiltInBonusForTossup, isBuiltInSet } from '../../server/nsb-packets.js';
 
 // eslint-disable-next-line no-unused-vars
 import * as types from '../../types.js';
@@ -14,6 +15,10 @@ import * as types from '../../types.js';
 async function getBonusForTossup ({ setName, packetNumber, tossupNumber }) {
   if (!setName || typeof setName !== 'string' || isNaN(packetNumber) || isNaN(tossupNumber)) {
     return null;
+  }
+
+  if (isBuiltInSet(setName)) {
+    return getBuiltInBonusForTossup({ setName, packetNumber, tossupNumber });
   }
 
   return await bonuses.findOne({

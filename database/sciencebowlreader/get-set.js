@@ -1,4 +1,5 @@
 import { tossups, bonuses } from './collections.js';
+import { getBuiltInSet, isBuiltInSet } from '../../server/nsb-packets.js';
 
 import { roundsFilter } from '../../client/utilities/rounds.js';
 // eslint-disable-next-line no-unused-vars
@@ -20,6 +21,10 @@ async function getSet ({ setName, packetNumbers, categories, subcategories, roun
   if (!setName || typeof setName !== 'string') return [];
 
   if (!questionType) questionType = 'tossup';
+
+  if (isBuiltInSet(setName)) {
+    return getBuiltInSet({ setName, packetNumbers, categories, subcategories, rounds, questionType, reverse });
+  }
 
   const filter = {
     'set.name': setName,

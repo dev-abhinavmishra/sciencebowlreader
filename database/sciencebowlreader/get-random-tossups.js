@@ -1,5 +1,6 @@
 import { tossups } from './collections.js';
 import { questionPrivacyFilter } from './set-privacy.js';
+import { getBuiltInRandomTossups, shuffle } from '../../server/nsb-packets.js';
 
 import { DIFFICULTIES, DEFAULT_MIN_YEAR, DEFAULT_MAX_YEAR } from '../../constants.js';
 import { roundsFilter } from '../../client/utilities/rounds.js';
@@ -79,7 +80,26 @@ async function getRandomTossups ({
     aggregation[0].$match['set.standard'] = true;
   }
 
-  return await tossups.aggregate(aggregation).toArray();
+  const [databaseQuestions, builtInQuestions] = await Promise.all([
+    tossups.aggregate(aggregation).toArray(),
+    Promise.resolve(getBuiltInRandomTossups({
+      difficulties,
+      categories,
+      subcategories,
+      alternateSubcategories,
+      rounds,
+      setName,
+      setNames: Array.isArray(setNames) ? setNames.filter(name => typeof name === 'string') : [],
+      number,
+      minYear,
+      maxYear,
+      standardOnly
+    }))
+  ]);
+
+  if (!builtInQuestions.length) return databaseQuestions;
+  const count = Math.max(0, parseInt(number, 10) || 0);
+  return shuffle([...databaseQuestions, ...builtInQuestions]).slice(0, count);
 }
 
 export default getRandomTossups;

@@ -1,4 +1,5 @@
 import { sets } from './collections.js';
+import { isBuiltInSet } from '../../server/nsb-packets.js';
 
 /**
  * Mongo filter clause that hides questions belonging to private (user-uploaded)
@@ -32,6 +33,9 @@ async function canAccessSet (setName, username = null) {
   // operator) is not a set name.
   if (typeof setName !== 'string') {
     return false;
+  }
+  if (isBuiltInSet(setName)) {
+    return true;
   }
 
   const set = await sets.findOne({ name: setName }, { projection: { private: 1, owner: 1 } });

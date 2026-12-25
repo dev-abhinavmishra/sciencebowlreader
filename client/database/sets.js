@@ -2,7 +2,7 @@
 // clipping hover popovers), quick Level & Year filter pills, skeleton loading
 // with Retry fallback, and direct "Read set" + "Play in Singleplayer" actions.
 
-import { isRecentlyAdded, parseTournament, parseYear, parseDifficultyValue } from '../utilities/set-series.js';
+import { isRecentlyAdded, isOfficialSampleSetName, parseTournament, parseYear, parseDifficultyValue } from '../utilities/set-series.js';
 import { escapeHTML } from '../utilities/strings.js';
 import { setReveal, renderLoading, clearLoadingTimer, renderLoadError } from '../utilities/motion.js';
 
@@ -23,6 +23,10 @@ let selectedYear = ''; // '' | '2026' | ... | 'older'
 const openTournaments = new Set();
 
 const levelWord = name => {
+  if (isOfficialSampleSetName(name)) {
+    const setNumber = String(name).trim().split(/\s+/).pop();
+    return `Set ${setNumber}`;
+  }
   const parts = String(name).trim().split(/\s+/);
   return parts.length >= 3 ? parts[parts.length - 2] : name;
 };

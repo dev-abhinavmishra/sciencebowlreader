@@ -3,6 +3,7 @@
 // them to a player or log their text.
 
 import { bonuses, packets, sets, tossups } from '../sciencebowlreader/collections.js';
+import { getBuiltInPacket, isBuiltInSet } from '../../server/nsb-packets.js';
 
 /**
  * Private (uploaded) sets: the owner's, or every one when owner is null (admins).
@@ -44,6 +45,10 @@ export async function getSetByName (setName) {
  * @returns {Promise<{ tossups: object[], bonuses: object[] } | null>} null when the packet doesn't exist
  */
 export async function getPacketQuestions (setName, packetNumber) {
+  if (isBuiltInSet(setName)) {
+    const builtIn = getBuiltInPacket({ setName, packetNumber });
+    return builtIn.tossups.length || builtIn.bonuses.length ? builtIn : null;
+  }
   const packet = await packets.findOne({ 'set.name': setName, number: packetNumber }, { projection: { _id: 1 } });
   if (!packet) return null;
   const [packetTossups, packetBonuses] = await Promise.all([

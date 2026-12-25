@@ -1,4 +1,5 @@
 import { bonuses } from './collections.js';
+import { getBuiltInBonusById } from '../../server/nsb-packets.js';
 
 // eslint-disable-next-line no-unused-vars
 import * as types from '../../types.js';
@@ -11,7 +12,7 @@ import { ObjectId } from 'mongodb';
  * @returns {Promise<types.Bonus>}
  */
 async function getBonus (_id) {
-  return await bonuses.findOne({ _id });
+  return await bonuses.findOne({ _id }) ?? getBuiltInBonusById(_id);
 }
 
 export default getBonus;

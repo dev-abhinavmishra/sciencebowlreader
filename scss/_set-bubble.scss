@@ -792,6 +792,12 @@ body.sb-modal-open .modal-backdrop.show {
   color: var(--power, #d97706);
 }
 
+.sb-section__note {
+  margin: 0.45rem 0 0;
+  font-size: 0.68rem;
+  color: var(--ed-ink-muted, #9a9bab);
+}
+
 .sb-solo-badge {
   font-family: var(--font-mono, monospace);
   font-size: 0.65rem;

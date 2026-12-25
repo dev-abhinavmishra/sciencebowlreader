@@ -74,6 +74,9 @@ function roundOf (packetName) {
 
 const toTitleCase = (string) => string.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
 
+// Built-in DOE sample packet names: "High School Sample Set 1 · Round 4".
+const SAMPLE_PACKET = /^(?:High School|Middle School) Sample Set \d+ · Round (\d+)$/;
+
 /**
  * A packet is a round of a tournament; this is the name the UI shows for it.
  * Stored names are raw document headers ("ROUND ONE", "SEMIFINAL ROUND"),
@@ -84,6 +87,8 @@ const toTitleCase = (string) => string.toLowerCase().replace(/\b[a-z]/g, c => c.
  */
 function roundLabel (packet) {
   const name = packet?.name ?? '';
+  const samplePacket = SAMPLE_PACKET.exec(name);
+  if (samplePacket) return `Round ${samplePacket[1]}`;
   const round = roundOf(name);
   if (round) {
     return /\bextra/i.test(name.split('\n')[0]) ? `${round} Extras` : round;
