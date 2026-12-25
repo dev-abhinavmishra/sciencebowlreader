@@ -56,6 +56,7 @@ let USER_ID = window.localStorage.getItem('USER_ID') || 'unknown';
 const stripEl = document.getElementById('team-strip');
 const statusEl = document.getElementById('status');
 const teamCountBadgeEl = document.getElementById('team-count-badge');
+const privacyBadgeEl = document.getElementById('privacy-badge');
 const hdrSetNameEl = document.getElementById('hdr-set-name');
 const hdrDotPacketEl = document.getElementById('hdr-dot-packet');
 const packetInfoEl = document.getElementById('packet-number-info');
@@ -732,6 +733,7 @@ socket.addEventListener('message', (event) => {
       window.localStorage.setItem('USER_ID', USER_ID);
       ensureQuestionElement();
       state.players = data.players || {};
+      privacyBadgeEl.hidden = Boolean(data.public);
       state.allowSkip = Boolean(data.skip);
       state.timerEnabled = Boolean(data.timer);
       document.getElementById('toggle-skip').checked = state.allowSkip;

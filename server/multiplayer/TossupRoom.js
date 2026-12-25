@@ -139,7 +139,7 @@ export default class TossupRoom {
     this.setCache = [];
 
     this.query = {
-      difficulties: difficulties ?? [4, 5],
+      difficulties: difficulties ?? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
       minYear: DEFAULT_MIN_YEAR,
       maxYear: DEFAULT_MAX_YEAR,
       packetNumbers: [
@@ -753,7 +753,11 @@ export default class TossupRoom {
       this.loadQuestions(getSet(this.query), 'setCache');
     } else {
       console.log('Query: ', this.query);
-      this.loadQuestions(getRandomTossups({ ...this.query, number: 20 }), 'randomQuestionCache');
+      this.loadQuestions(getRandomTossups({
+        ...this.query,
+        difficulties: expandDifficultyFilter(this.query.difficulties),
+        number: 20
+      }), 'randomQuestionCache');
     }
   }
 
@@ -790,7 +794,11 @@ export default class TossupRoom {
     } else {
       if (this.randomQuestionCache.length === 0) {
         console.log('Query: ', this.query);
-        this.randomQuestionCache = await getRandomTossups({ ...this.query, number: 20 });
+        this.randomQuestionCache = await getRandomTossups({
+          ...this.query,
+          difficulties: expandDifficultyFilter(this.query.difficulties),
+          number: 20
+        });
         if (this.randomQuestionCache.length === 0) {
           this.tossup = {};
           this.sendSocketMessage({
@@ -1213,7 +1221,24 @@ export default class TossupRoom {
 
 const tossupRooms = {};
 
-for (const room of PERMANENT_ROOMS) {
+/**
+ * Rename permanent rooms left under their legacy certamen names. Permanent
+ * rooms live in memory, so a fresh server build already creates the new
+ * names; this also handles any rooms that already exist in the process.
+ */
+function migrateLegacyPermanentRooms () {
+  for (const [legacyName, newName] of Object.entries(LEGACY_PERMANENT_ROOM_RENAMES)) {
+    if (!tossupRooms[legacyName]) continue;
+    if (!tossupRooms[newName]) {
+      const room = tossupRooms[legacyName];
+      room.name = newName;
+      tossupRooms[newName] = room;
+    }
+    delete tossupRooms[legacyName];
+  }
+}
+
+function addPermanentRoom (room) {
   const { name, categories, subcategories, alternateSubcategories, difficulties, setName } = room;
   tossupRooms[name] = new TossupRoom(
     name,
