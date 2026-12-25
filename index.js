@@ -39,11 +39,10 @@ app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
 // Canonicalise the apex domain to `www`. Both sciencebowlreader.org and
-// www.sciencebowlreader.org are mapped to this Cloud Run service, but the OAuth
-// callback only runs on `www`, so the session cookie is scoped to `www`. A
-// user who lands on the apex would appear logged-out because the browser
-// won't send the www cookie there. Redirecting up-front keeps every request
-// on the same host as the cookie.
+// www.sciencebowlreader.org are mapped to this Cloud Run service, and the
+// session cookie is scoped to `www`. A user who lands on the apex would appear
+// logged-out because the browser won't send the www cookie there. Redirecting
+// up-front keeps every request on the same host as the cookie.
 app.use((req, res, next) => {
   if (req.hostname === 'sciencebowlreader.org') {
     return res.redirect(301, `https://www.sciencebowlreader.org${req.originalUrl}`);

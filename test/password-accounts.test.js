@@ -31,6 +31,7 @@ describe('username and password accounts', () => {
     const created = await createEmailAccount({ username: 'alice', password: 'correct horse battery' });
     assert.equal(created.username, 'alice');
     assert.isUndefined(created.email);
+    assert.isUndefined(created.verifiedEmail);
     const user = await logInWithPassword('alice', 'correct horse battery');
     assert.equal(user.username, 'alice');
     const wrong = await failure(logInWithPassword('alice', 'wrong password'));

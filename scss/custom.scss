@@ -6926,31 +6926,6 @@ a.ed-level-chip { text-decoration: none; }
 }
 .auth-tab:hover { color: var(--ink); }
 .auth-tab.active { background: var(--bg-card); color: var(--ink); box-shadow: var(--shadow-1); }
-.auth-google {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    width: 100%;
-    padding: 0.65rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--bg-raised);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    font-weight: 600;
-    text-decoration: none;
-}
-.auth-google:hover { border-color: var(--ink-muted); color: var(--ink); }
-.auth-divider {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: var(--s-4) 0;
-    color: var(--ink-faint);
-    font-size: var(--t-sm);
-}
-.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 .auth-form { display: flex; flex-direction: column; gap: var(--s-4); }
 .auth-form[hidden] { display: none; }
 .auth-field { display: flex; flex-direction: column; gap: 0.35rem; margin: 0; font-family: var(--font-sans); }
