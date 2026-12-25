@@ -395,6 +395,43 @@ function decodeBasicEntities (text) {
     .replace(/&#39;|&apos;/gi, "'");
 }
 
+// Choice markers seen in packets and uploads: W) ... X) ..., (W) ... (X) ...,
+// and (W.) ... (X.) .... Markers may sit in HTML or on separate lines.
+function choiceMarkers (text) {
+  const positions = [];
+  for (const letter of CHOICE_LETTERS) {
+    const re = new RegExp(`\\(\\s*${letter}\\.?\\s*\\)|(?<![A-Za-z0-9])${letter}\\)`);
+    const m = re.exec(text);
+    if (m) positions.push({ letter, index: m.index, end: m.index + m[0].length });
+  }
+  positions.sort((a, b) => a.index - b.index);
+  // A set that does not start at W is not the NSB multiple-choice format.
+  if (positions.length < 2 || positions[0].letter !== 'W') return [];
+  return positions;
+}
+
+function cleanChoiceText (raw) {
+  return decodeBasicEntities(String(raw ?? '').replace(/<\/?[A-Za-z][^>]*>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[\s:]+/, '')
+    .replace(/[\s,;]+$/, '')
+    .trim();
+}
+
+function choicesFromMarkers (text, positions) {
+  const choices = [];
+  for (let i = 0; i < positions.length; i++) {
+    const start = positions[i].end;
+    const stop = i + 1 < positions.length ? positions[i + 1].index : text.length;
+    const choice = cleanChoiceText(text.slice(start, stop));
+    if (choice) choices.push({ letter: positions[i].letter, text: choice });
+  }
+  if (choices.length < 2 || choices[0].letter !== 'W') return [];
+  // Some source PDFs print the choice letters out of order; always show W/X/Y/Z.
+  return choices.sort((a, b) => CHOICE_LETTERS.indexOf(a.letter) - CHOICE_LETTERS.indexOf(b.letter));
+}
+
 /**
  * Pull the W/X/Y/Z choices out of a multiple-choice question. Works on HTML
  * and plain text. Returns [] when the question has no such choices.
@@ -402,31 +439,29 @@ function decodeBasicEntities (text) {
  * @returns {{letter: string, text: string}[]}
  */
 export function parseMultipleChoice (questionText) {
-  const text = decodeBasicEntities(String(questionText ?? '').replace(/<\/?[A-Za-z][^>]*>/g, ' '))
-    .replace(/\s+/g, ' ')
+  const text = String(questionText ?? '');
+  const positions = choiceMarkers(text);
+  if (positions.length === 0) return [];
+  return choicesFromMarkers(text, positions);
+}
+
+/**
+ * Split a multiple-choice question into its stem and its choices, so a reader
+ * can show the stem on its own and the choices as a separate list. Accepts
+ * plain text or HTML and leaves the stem's markup in place. Returns the whole
+ * text as the stem and [] for questions that are not multiple choice.
+ * @param {string} questionText
+ * @returns {{stem: string, choices: {letter: string, text: string}[]}}
+ */
+export function splitMultipleChoice (questionText) {
+  const text = String(questionText ?? '');
+  const positions = choiceMarkers(text);
+  const choices = positions.length === 0 ? [] : choicesFromMarkers(text, positions);
+  if (choices.length === 0) return { stem: text.trim(), choices: [] };
+  const stem = text.slice(0, positions[0].index)
+    .replace(/(?:\s|<br\s*\/?>|<(?:p|div|span|b|i|em|strong|u|sup|sub)\b[^>]*>)+$/i, '')
     .trim();
-  if (!text) return [];
-
-  const positions = [];
-  for (const letter of CHOICE_LETTERS) {
-    const re = new RegExp(`\\(\\s*${letter}\\s*\\)|\\(\\s*${letter}\\.\\s*\\)|(?<![A-Za-z0-9])${letter}\\)\\s`);
-    const m = re.exec(text);
-    if (m) positions.push({ letter, index: m.index, end: m.index + m[0].length });
-  }
-  if (positions.length < 2) return [];
-  positions.sort((a, b) => a.index - b.index);
-
-  const choices = [];
-  for (let i = 0; i < positions.length; i++) {
-    const start = positions[i].end;
-    const stop = i + 1 < positions.length ? positions[i + 1].index : text.length;
-    const choice = text.slice(start, stop).replace(/^[\s:]+/, '').replace(/[\s,;]+$/, '').trim();
-    if (choice) choices.push({ letter: positions[i].letter, text: choice });
-  }
-  // A set that does not start at W is not the NSB multiple-choice format.
-  if (choices.length < 2 || choices[0].letter !== 'W') return [];
-  // Some source PDFs print the choice letters out of order; always show W/X/Y/Z.
-  return choices.sort((a, b) => CHOICE_LETTERS.indexOf(a.letter) - CHOICE_LETTERS.indexOf(b.letter));
+  return { stem, choices };
 }
 
 /**

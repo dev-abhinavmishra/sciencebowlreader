@@ -1806,6 +1806,9 @@ td { color: var(--ink-dim); }
   box-shadow: none !important;
 }
 .buzz-choice:hover, .buzz-choice:focus-visible { border-color: var(--ink) !important; background: var(--bg-sunken) !important; }
+.mc-choices .buzz-choice { padding: 9px 11px !important; font-size: 0.88rem !important; }
+.mc-choice:disabled { cursor: default; opacity: 0.68; }
+.mc-choice:disabled:hover, .mc-choice:disabled:focus-visible { border-color: var(--border-strong) !important; background: var(--bg-raised) !important; }
 .buzz-choice > b {
   background: transparent !important;
   border: var(--bw) solid var(--border-strong) !important;

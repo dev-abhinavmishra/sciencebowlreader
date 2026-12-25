@@ -266,15 +266,18 @@ main.dash {
   border-top: 1px solid var(--ed-border-soft);
 }
 
-// ── Multiple-choice answer buttons ─────────────────────────────────────────
-.buzz-morph__choices {
+// ── Multiple-choice answer list (shown under the question stem) ─────────────
+.mc-choices {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
-  gap: 0.45rem;
-  width: 100%;
-  margin-bottom: 0.55rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.5rem;
+  max-width: 34em;
+  margin-top: 0.95rem;
 }
-.buzz-morph__choices[hidden] { display: none !important; }
+.mc-choices[hidden] { display: none !important; }
+.mc-choices--bonus { max-width: none; margin-top: 0.65rem; }
+.mc-choice { width: 100%; align-items: flex-start; }
+.mc-choice:disabled { cursor: default; opacity: 0.68; }
 .buzz-choice {
   display: flex;
   align-items: flex-start;

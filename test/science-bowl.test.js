@@ -23,6 +23,7 @@ import {
   QUESTION_TYPES,
   QUESTION_TYPE_LABELS,
   parseMultipleChoice,
+  splitMultipleChoice,
   detectQuestionType,
   continuesFromEarlier,
   choiceLetter
@@ -321,6 +322,37 @@ mocha.describe('Science Bowl rules', () => {
       assert.deepEqual(parseMultipleChoice('What is the answer? (X) maybe'), []);
       assert.deepEqual(parseMultipleChoice('Which element? X) Oxygen Y) Nitrogen'), []);
       assert.deepEqual(parseMultipleChoice(''), []);
+    });
+
+    mocha.it('splits a multiple-choice question into a stem and choices', () => {
+      const inline = splitMultipleChoice('Which process moves plates? W) Photosynthesis X) Plate tectonics Y) Osmosis Z) Fermentation');
+      assert.equal(inline.stem, 'Which process moves plates?');
+      assert.deepEqual(inline.choices.map(choice => `${choice.letter}:${choice.text}`), [
+        'W:Photosynthesis', 'X:Plate tectonics', 'Y:Osmosis', 'Z:Fermentation'
+      ]);
+
+      const lines = splitMultipleChoice('Which process moves plates?\nW) Photosynthesis\nX) Plate tectonics\nY) Osmosis\nZ) Fermentation');
+      assert.equal(lines.stem, 'Which process moves plates?');
+      assert.lengthOf(lines.choices, 4);
+
+      const wrapped = splitMultipleChoice('Which is a noble gas? (W) Oxygen (X) Nitrogen (Y) Argon (Z) Hydrogen');
+      assert.equal(wrapped.stem, 'Which is a noble gas?');
+      assert.equal(wrapped.choices[2].text, 'Argon');
+
+      const dotted = splitMultipleChoice('Which is a noble gas? (W.) Oxygen (X.) Nitrogen (Y.) Argon (Z.) Hydrogen');
+      assert.equal(dotted.stem, 'Which is a noble gas?');
+      assert.equal(dotted.choices[3].text, 'Hydrogen');
+
+      const html = splitMultipleChoice('<p>Pick one:</p><p>(W) Alpha<br>(X) Beta<br>(Y) Gamma<br>(Z) Delta</p>');
+      assert.equal(html.stem, '<p>Pick one:</p>');
+      assert.deepEqual(html.choices.map(choice => choice.text), ['Alpha', 'Beta', 'Gamma', 'Delta']);
+
+      const outOfOrder = splitMultipleChoice('Which is correct? W) Alpha Y) Gamma X) Beta Z) Delta');
+      assert.equal(outOfOrder.stem, 'Which is correct?');
+      assert.deepEqual(outOfOrder.choices.map(choice => choice.letter), ['W', 'X', 'Y', 'Z']);
+
+      assert.deepEqual(splitMultipleChoice('What is the SI unit of power?'), { stem: 'What is the SI unit of power?', choices: [] });
+      assert.deepEqual(splitMultipleChoice('Which element? X) Oxygen Y) Nitrogen'), { stem: 'Which element? X) Oxygen Y) Nitrogen', choices: [] });
     });
 
     mocha.it('normalizes a typed choice letter', () => {

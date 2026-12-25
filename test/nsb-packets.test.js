@@ -16,6 +16,7 @@ import {
   mergeRandomQuestionSample
 } from '../server/nsb-packets.js';
 import { roundLabel } from '../client/utilities/rounds.js';
+import { splitMultipleChoice } from '../client/utilities/science-bowl-rules.js';
 import {
   isOfficialSampleSetName,
   isStandardSetName,
@@ -106,6 +107,36 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
     assert.equal(bonus.answers[0], '144');
     assert.include(bonus.parts[0], 'cuprous oxide');
     assert.isTrue(bonuses.some(b => b._id === bonus._id));
+  });
+
+  mocha.it('separates every multiple-choice stem from its choices and keeps the stored text whole', () => {
+    let count = 0;
+    for (const name of setNames) {
+      for (const packet of getBuiltInPackets(name)) {
+        const { tossups, bonuses } = getBuiltInPacket({ setName: name, packetNumber: packet.number });
+        for (const tossup of tossups) {
+          if (tossup.questionType !== 'multiple-choice') continue;
+          count++;
+          const parts = splitMultipleChoice(tossup.question);
+          assert.deepEqual(parts.choices, tossup.choices);
+          assert.lengthOf(parts.choices, 4);
+          assert.isAbove(parts.stem.length, 0);
+          assert.notMatch(parts.stem, /\sW\)\s/);
+          assert.include(tossup.question, ' W) ');
+        }
+        for (const bonus of bonuses) {
+          if (bonus.questionType !== 'multiple-choice') continue;
+          count++;
+          const parts = splitMultipleChoice(bonus.parts[0]);
+          assert.deepEqual(parts.choices, bonus.choices);
+          assert.lengthOf(parts.choices, 4);
+          assert.isAbove(parts.stem.length, 0);
+          assert.notMatch(parts.stem, /\sW\)\s/);
+          assert.include(bonus.parts[0], ' W) ');
+        }
+      }
+    }
+    assert.equal(count, 9642);
   });
 
   mocha.it('keeps every parsed question usable and pairs bonuses to toss-ups', () => {

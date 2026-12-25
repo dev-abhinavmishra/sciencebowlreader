@@ -329,6 +329,7 @@
 
             <div class="sp-question-stage" id="question-stage">
                 <div class="tossup" id="question"><p class="reader-empty">Choose a set and press <b>Start</b> to read your first toss-up.</p></div>
+                <div class="mc-choices" id="question-choices" role="group" aria-label="Answer choices" hidden></div>
             </div>
 
             <!-- Smooth Answer Reveal Card (.m-reveal) -->
@@ -372,6 +373,7 @@
                         </div>
                         <div class="bonus-body" id="bonus-body">
                             <div id="bonus-question" class="mb-2"></div>
+                            <div class="mc-choices mc-choices--bonus" id="bonus-choices" role="group" aria-label="Answer choices" hidden></div>
                             <div class="m-reveal sp-bonus-ans-reveal" id="bonus-answer-reveal" data-open="false" aria-hidden="true">
                                 <div class="m-reveal__inner">
                                     <div id="bonus-answer" class="sp-bonus-answer"></div>
@@ -407,7 +409,6 @@
                         <span class="buzz-morph__prompt-badge">Prompt</span>
                         <span id="answer-prompt-text"></span>
                     </div>
-                    <div class="buzz-morph__choices" id="buzz-choices" hidden></div>
                     <div class="buzz-morph__form-row">
                         <input class="buzz-morph__input" id="answer-input" type="text" placeholder="Type your answer…" maxlength="256" autocomplete="off" spellcheck="false">
                         <button class="buzz-morph__submit m-pressable" id="answer-submit" type="submit">

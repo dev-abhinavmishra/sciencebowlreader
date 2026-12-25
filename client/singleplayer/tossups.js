@@ -7,6 +7,7 @@ import { createTossupCard } from '../utilities/index.js';
 import CategoryManager from '../utilities/category-manager.js';
 import { insertTokensIntoHTML } from '../utilities/insert-tokens-into-html.js';
 import { roundLabel, roundPageUrl } from '../utilities/rounds.js';
+import { presentQuestion, renderChoiceButtons, setChoiceButtonsEnabled } from './question-display.js';
 import { initSetSelector } from '../utilities/set-selector.js';
 import { formatAnswerline, formatAnswerList } from '../utilities/strings.js';
 import {
@@ -23,7 +24,6 @@ import {
   detectQuestionType,
   QUESTION_TYPE_LABELS,
   SCIENCE_BOWL_CATEGORIES,
-  parseMultipleChoice,
   continuesFromEarlier
 } from '../utilities/science-bowl-rules.js';
 import {
@@ -138,7 +138,8 @@ const bonusAnswerEl = document.getElementById('bonus-answer');
 const bonusScoreEl = document.getElementById('bonus-score');
 const bonusProgressEl = document.getElementById('bonus-progress');
 const bonusTimerEl = document.getElementById('bonus-timer');
-const buzzChoicesEl = document.getElementById('buzz-choices');
+const bonusChoicesEl = document.getElementById('bonus-choices');
+let questionChoicesEl = document.getElementById('question-choices');
 const setContextEl = document.getElementById('set-context');
 const timerLabelEl = document.getElementById('timer-label');
 
@@ -175,6 +176,9 @@ let activePacketQueue = [];
 let tossupText = '';
 let tossupTextSplit = [];
 let tossupTotalWords = 0;
+let currentTossupDisplay = { stem: '', stemText: '', choices: [] };
+let currentTossupChoices = [];
+let currentBonusChoices = [];
 
 // Science Bowl timers: lockout (5 s to buzz after the question is read),
 // answer window (2 s natural pause after buzzing) and bonus clock (20 s).
@@ -551,7 +555,7 @@ function setTimerHairline (fraction, { active = false } = {}) {
 function setBarPhase (nextPhase, opts = {}) {
   barPhase = nextPhase;
   const targets = [buzzMorphEl, pauseBtn, secondaryBtn];
-  if (nextPhase !== 'answering' && nextPhase !== 'bonus-input') renderChoices(null);
+  syncChoiceButtons();
 
   flipLayout(targets, () => {
     let dataBarState = 'idle';
@@ -594,7 +598,6 @@ function setBarPhase (nextPhase, opts = {}) {
         answerSubmitLabel.textContent = 'Submit';
         if (opts.clearInput !== false) answerInput.value = '';
         if (opts.promptText !== undefined) setPromptBanner(opts.promptText);
-        if (opts.choices !== undefined) renderChoices(opts.choices);
         focusInput = true;
         break;
 
@@ -626,7 +629,6 @@ function setBarPhase (nextPhase, opts = {}) {
         answerSubmitLabel.textContent = 'Submit';
         if (opts.clearInput !== false) answerInput.value = '';
         if (opts.promptText !== undefined) setPromptBanner(opts.promptText);
-        if (opts.choices !== undefined) renderChoices(opts.choices);
         showSecondary = true;
         secondaryLabel = 'Reveal';
         secondaryKbd = 'R';
@@ -1022,6 +1024,17 @@ function ensureQuestionElement () {
     questionStageEl.replaceChildren(q);
   }
   questionEl = q;
+  let choices = document.getElementById('question-choices');
+  if (!choices || !questionStageEl.contains(choices)) {
+    choices = document.createElement('div');
+    choices.className = 'mc-choices';
+    choices.id = 'question-choices';
+    choices.setAttribute('role', 'group');
+    choices.setAttribute('aria-label', 'Answer choices');
+    choices.hidden = true;
+    questionStageEl.appendChild(choices);
+  }
+  questionChoicesEl = choices;
   return q;
 }
 
@@ -1126,10 +1139,6 @@ async function advanceQuestion () {
         questionNumber = 1;
       }
     } while (!categoryManager.isValidCategory(tossups[questionNumber - 1]));
-
-    if (tossups[questionNumber - 1]) {
-      setTossupText(tossups[questionNumber - 1].question_sanitized);
-    }
   } else {
     showStageLoading('Fetching next tossup…');
     let nextQ;
@@ -1151,11 +1160,11 @@ async function advanceQuestion () {
     }
 
     tossups = [nextQ];
-    setTossupText(tossups[0].question_sanitized);
     questionNumber = 1;
   }
 
   ensureQuestionElement().innerHTML = '';
+  loadTossupDisplay(tossups[questionNumber - 1]);
   return true;
 }
 
@@ -1173,39 +1182,75 @@ function answerPlaceholderFor (questionText, category, { bonus = false, partNum 
   return bonus ? `Bonus B${partNum} answer…` : 'Type your answer…';
 }
 
-// Multiple-choice answer buttons (W / X / Y / Z). Typing a letter or the
-// choice text into the input still works.
-function renderChoices (choices) {
-  if (!buzzChoicesEl) return;
-  if (!choices || choices.length === 0) {
-    buzzChoicesEl.hidden = true;
-    buzzChoicesEl.innerHTML = '';
-    return;
-  }
-  buzzChoicesEl.hidden = false;
-  buzzChoicesEl.innerHTML = '';
-  for (const choice of choices) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'buzz-choice';
-    btn.dataset.letter = choice.letter;
-    const letter = document.createElement('b');
-    letter.textContent = choice.letter;
-    const text = document.createElement('span');
-    text.textContent = choice.text;
-    btn.append(letter, text);
-    btn.addEventListener('click', () => {
-      if (barPhase === 'answering') giveAnswer(choice.letter);
-      else if (barPhase === 'bonus-input') giveBonusAnswer(choice.letter);
-    });
-    buzzChoicesEl.appendChild(btn);
+// Multiple-choice choices sit in their own list below the stem (and below a
+// bonus part), never inside the question text. Picking a choice answers it.
+function isTossupChoicePickable () {
+  return (barPhase === 'reading' && !paused && !tossupRevealed) ||
+    barPhase === 'answering' || barPhase === 'self-grade-await';
+}
+
+function isBonusChoicePickable () {
+  return Boolean(currentBonus) && (barPhase === 'bonus-input' || barPhase === 'bonus-reveal-wait');
+}
+
+function syncChoiceButtons () {
+  setChoiceButtonsEnabled(questionChoicesEl, currentTossupChoices.length > 0 && isTossupChoicePickable());
+  setChoiceButtonsEnabled(bonusChoicesEl, currentBonusChoices.length > 0 && isBonusChoicePickable());
+}
+
+function clearTossupChoices () {
+  currentTossupChoices = [];
+  if (questionChoicesEl) {
+    questionChoicesEl.replaceChildren();
+    questionChoicesEl.hidden = true;
   }
 }
 
-function tossupChoices (tossup) {
-  if (!tossup) return null;
-  if (Array.isArray(tossup.choices) && tossup.choices.length > 0) return tossup.choices;
-  return parseMultipleChoice(tossup.question);
+function showTossupChoices (choices) {
+  currentTossupChoices = Array.isArray(choices) ? choices : [];
+  renderChoiceButtons(questionChoicesEl, currentTossupChoices, {
+    enabled: isTossupChoicePickable(),
+    onPick: pickTossupChoice
+  });
+}
+
+function showBonusChoices (choices) {
+  currentBonusChoices = Array.isArray(choices) ? choices : [];
+  renderChoiceButtons(bonusChoicesEl, currentBonusChoices, {
+    enabled: isBonusChoicePickable(),
+    onPick: pickBonusChoice
+  });
+}
+
+function pickTossupChoice (letter) {
+  if (currentlyBuzzing) {
+    if (barPhase === 'answering' || barPhase === 'self-grade-await') giveAnswer(letter);
+    return;
+  }
+  if (paused || tossupRevealed) return;
+  if (barPhase === 'reading') {
+    // Picking a choice before buzzing counts as buzzing and answering at once.
+    buzz();
+    if (currentlyBuzzing) giveAnswer(letter);
+  } else if (barPhase === 'answering' || barPhase === 'self-grade-await') {
+    giveAnswer(letter);
+  }
+}
+
+function pickBonusChoice (letter) {
+  if (!currentBonus) return;
+  if (barPhase === 'bonus-input' || barPhase === 'bonus-reveal-wait') giveBonusAnswer(letter);
+}
+
+function tossupPresentation (tossup) {
+  if (!tossup) return { stem: '', stemText: '', choices: [] };
+  return presentQuestion(tossup.question, tossup.question_sanitized);
+}
+
+function loadTossupDisplay (tossup) {
+  currentTossupDisplay = tossupPresentation(tossup);
+  setTossupText(currentTossupDisplay.stemText);
+  showTossupChoices(currentTossupDisplay.choices);
 }
 
 // True when the next item is a follow-on problem in the same set (math sets
@@ -1266,8 +1311,7 @@ function buzz () {
     setBarPhase('answering', {
       clearInput: true,
       promptText: '',
-      placeholder: answerPlaceholderFor(tossup?.question_sanitized || tossup?.question, tossup?.category),
-      choices: tossupChoices(tossup)
+      placeholder: answerPlaceholderFor(tossup?.question_sanitized || tossup?.question, tossup?.category)
     });
     startAnswerTimer();
     scrollQuestionAboveBar();
@@ -1364,8 +1408,7 @@ async function giveAnswer (givenAnswer) {
     currentlyBuzzing = true;
     setBarPhase('answering', {
       clearInput: false,
-      placeholder: answerPlaceholderFor(tossup?.question_sanitized || tossup?.question, tossup?.category),
-      choices: tossupChoices(tossup)
+      placeholder: answerPlaceholderFor(tossup?.question_sanitized || tossup?.question, tossup?.category)
     });
     startAnswerTimer();
     return;
@@ -1413,8 +1456,7 @@ async function giveAnswer (givenAnswer) {
       setBarPhase('answering', {
         clearInput: true,
         promptText: directedPrompt || 'Be more specific',
-        placeholder: 'Refine your answer…',
-        choices: tossupChoices(tossup)
+        placeholder: 'Refine your answer…'
       });
       nudgeElement(buzzMorphEl);
       startAnswerTimer();
@@ -1516,7 +1558,8 @@ async function loadNextQuestion () {
   questionFullyRead = false;
   lockoutStarted = false;
   wasInterrupted = false;
-  renderChoices(null);
+  currentTossupDisplay = { stem: '', stemText: '', choices: [] };
+  clearTossupChoices();
   if (setContextEl) setContextEl.hidden = true;
 
   if (!previous.recorded && await account.getUsername() && answerEl.innerHTML) {
@@ -1720,9 +1763,10 @@ async function revealQuestion ({ verdict = '', recordNow = true, awaitSelfGrade 
     set: t.set?.name || null
   };
   const buzzChip = '<span class="sp-buzzpoint" title="Buzzpoint">#</span>';
+  const display = currentTossupDisplay.choices.length > 0 ? currentTossupDisplay : tossupPresentation(t);
   const renderedHtml = buzzpointIndex >= 0
-    ? insertTokensIntoHTML(t.question, t.question_sanitized, [[buzzpointIndex]], [` ${buzzChip} `])
-    : t.question;
+    ? insertTokensIntoHTML(display.stem, display.stemText, [[buzzpointIndex]], [` ${buzzChip} `])
+    : display.stem;
   questionEl.innerHTML = renderedHtml;
 
   answerEl.innerHTML = 'ANSWER: ' + formatAnswerList(t.answer, t.acceptedAnswers, t.matchedAnswerIndex);
@@ -1787,6 +1831,7 @@ function hideBonusSection () {
   bonusScoreEl.textContent = '';
   bonusProgressEl.textContent = '';
   bonusPartsEl.innerHTML = '';
+  showBonusChoices([]);
   currentBonus = null;
   currentBonusPart = 0;
   bonusPointsPerPart = [];
@@ -1893,21 +1938,22 @@ function showBonusPart () {
 
   const partNum = currentBonusPart + 1;
   bonusProgressEl.textContent = `(B${partNum} of ${currentBonus.parts.length})`;
-  bonusQuestionEl.textContent = `B${partNum}: ${currentBonus.parts[currentBonusPart]}`;
-    bonusAnswerEl.textContent = '';
-  setReveal(bonusAnswerRevealEl, false);
   const partText = currentBonus.parts[currentBonusPart];
-  const partChoices = Array.isArray(currentBonus.choices) && currentBonus.choices.length > 0
-    ? currentBonus.choices
-    : parseMultipleChoice(partText);
+  const partDisplay = presentQuestion(partText, partText);
+  bonusQuestionEl.textContent = `B${partNum}: ${partDisplay.stem}`;
+  bonusAnswerEl.textContent = '';
+  setReveal(bonusAnswerRevealEl, false);
+  const partChoices = partDisplay.choices.length > 0
+    ? partDisplay.choices
+    : (currentBonus.parts.length === 1 && Array.isArray(currentBonus.choices) ? currentBonus.choices : []);
+  showBonusChoices(partChoices);
   const placeholder = answerPlaceholderFor(partText, currentBonus.category, { bonus: true, partNum });
 
   if (settings.typeToAnswer) {
     setBarPhase('bonus-input', {
       clearInput: true,
       promptText: '',
-      placeholder,
-      choices: partChoices
+      placeholder
     });
   } else {
     setBarPhase('bonus-reveal-wait');
@@ -1953,12 +1999,10 @@ async function giveBonusAnswer (givenAnswer) {
   }
 
   if (directive === 'prompt') {
-    const partText = currentBonus.parts[currentBonusPart];
     setBarPhase('bonus-input', {
       clearInput: true,
       promptText: directedPrompt || 'Be more specific',
-      placeholder: 'Refine bonus answer…',
-      choices: parseMultipleChoice(partText)
+      placeholder: 'Refine bonus answer…'
     });
     nudgeElement(buzzMorphEl);
     startBonusTimer();
@@ -2241,10 +2285,12 @@ function enterEditMode (tossup) {
         tossup.answer = newAnswer;
         tossup.answer_sanitized = newAnswerSanitized;
 
+        currentTossupDisplay = tossupPresentation(tossup);
+        showTossupChoices(currentTossupDisplay.choices);
         const buzzChip = '<span class="sp-buzzpoint" title="Buzzpoint">#</span>';
         questionEl.innerHTML = buzzpointIndex >= 0
-          ? insertTokensIntoHTML(tossup.question, tossup.question_sanitized, [[buzzpointIndex]], [` ${buzzChip} `])
-          : tossup.question;
+          ? insertTokensIntoHTML(currentTossupDisplay.stem, currentTossupDisplay.stemText, [[buzzpointIndex]], [` ${buzzChip} `])
+          : currentTossupDisplay.stem;
         answerEl.innerHTML = 'ANSWER: ' + formatAnswerline(tossup.answer);
 
         exitEdit();
