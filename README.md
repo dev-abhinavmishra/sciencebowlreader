@@ -1,69 +1,81 @@
 # Science Bowl Reader
 
-A web app for practising the **U.S. DOE National Science Bowl**. It shows toss-ups
-and bonuses on screen, checks answers, and keeps score by the official
-rules: **+4** for a toss-up, **+10** for a bonus, a **5-second** lockout, a
-**2-second** answer window and a **20-second** bonus clock.
+Science Bowl Reader is its own study and reading room for the **U.S. DOE National Science Bowl**.
+It presents official toss-ups and bonuses in the order a moderator reads them, checks typed answers, and
+keeps a two-team scoreboard by the 2027 official rules. There is no voice, no buzzer hardware and no
+separate quiz mode — only the reader and the scoreboard a match needs.
 
-Use Singleplayer, Multiplayer (solo and 4v4 team rooms), tournaments and ranked
-play, plus the question database, Source Check, leaderboards and reader tools.
+The app has a warm-paper and pine visual language with marigold and persimmon accents, built for long
+reading sessions in light and dark mode. Headings and labels use Bricolage Grotesque, reading and
+interface text use Atkinson Hyperlegible, and timers and scores use JetBrains Mono.
 
-## Features
+## What is in the app
 
-- **Science Bowl scoring and clocks.** Toss-ups are worth 4 points and bonuses
-  10. A wrong bonus scores 0 and never passes. A wrong interrupt, blurt or audible
-  communication on an interrupted toss-up gives 4 points to the other team. A
-  correct interrupted toss-up still earns the bonus. A wrong answer after the
-  question is fully read scores nothing.
-- **Visible timers.** Lockout, answer-window and bonus timers are shown in the
-  reader. In Singleplayer, change their lengths in the sidebar or on the Settings
-  page, or reset to the official 5 / 2 / 20 seconds. The bonus clock shows a
-  pulsing **5 SECONDS** warning after 15 seconds.
-- **Subject areas.** Filter, show and practise by Life Science, Physical Science
-  (chemistry and physics), Earth and Space Science, Energy, Mathematics, and the
-  general Mixed set.
-- **Question types.** Short answer, multiple choice (W/X/Y/Z buttons, typed
-  letters or typed choice text) and computation with numeric checking. Math
-  questions that build on an earlier answer keep the previous answer in view and
-  offer **Next in set**.
-- **Built-in sample packets.** Official U.S. DOE National Science Bowl sample
-  sets for High School (sets 1–17) and Middle School (sets 1–16) are included and
-  ready to play in Singleplayer, multiplayer, tournaments and database search.
-- **The rest of the site.** Question database, packet browser, starred
-  questions, stats and performance points, Source Check, multiplayer rooms,
-  tournaments, ranked play, profiles and an admin area.
+- **Solo Reader.** Stream a whole packet or draw random questions. Multiple-choice questions show
+  W/X/Y/Z buttons, computation and short-answer questions check numeric and formula answers, and math
+  questions that build on an earlier answer keep the previous answer in view.
+- **Two-team scoreboard.** Name both teams and track **toss-up points**, **bonus points** and **total**
+  for each team. A correct toss-up is +4, a correct bonus is +10, and a wrong interrupt gives the other
+  team +4. Names are remembered between sessions.
+- **Science Bowl clocks.** A 5-second lockout after the toss-up is fully read, a natural pause of up to
+  2 seconds to begin an answer, and a 20-second bonus clock with a “5 SECONDS” warning after 15 seconds.
+  Practice settings can change the timed values; “Reset to official times” restores 5 / 2 / 20 seconds.
+- **Six official subject areas.** Biology, Chemistry, Physics, Mathematics, Earth and Space Science,
+  and Energy. They appear as reader chips, color tags, Question Bank filters, Ranking tabs and live room
+  themes.
+- **High School and Middle School kept apart.** Official sample sets carry a division label (High School
+  sets 1–17, Middle School sets 1–16) and stay separate in the set picker, filters and stats.
+- **The rest of the study room.** Question Bank search, packet browser, starred questions, personal
+  stats, Source Finder, Rankings, optional solo and team Live Rooms, and an admin area.
 
-## Subject areas
+## Rules and timings
 
-| Area | Includes |
+Values below come from the **2027 Official National Science Bowl Rules** (U.S. Department of Energy,
+dated 10-04-2026). Page numbers refer to that PDF.
+
+| Rule | Value | Source |
+| --- | --- | --- |
+| Toss-up value | 4 points | Rule 3-1, page 3; rule 6-1, page 7 |
+| Bonus value | 10 points; wrong bonus scores 0 and never passes | Rule 3-1, page 3; rule 6-1, page 7 |
+| Time to buzz after the toss-up is fully read | 5 seconds | Rule 5-2, page 6 |
+| Fresh buzz after a wrong fully read toss-up | 5 seconds for the other team | Rule 3-8, page 4 |
+| Time to begin an answer after being recognised | natural pause of up to 2 seconds | Rule 5-3, page 6; page 7 |
+| Bonus clock | 20 seconds; “5 SECONDS” after 15 seconds, “TIME” at 20 | Rules 5-4 and 5-5, page 6 |
+| Wrong interrupt, blurt or audible communication on an interrupted toss-up | 4 points to the other team | Rule 6-2, page 7; page 8 |
+
+**Reading has no fixed clock in the official rules.** The 2027 rules do not set a 10-second toss-up
+reading window or separate 4- and 5-second answer clocks. Reading is moderator-paced; the reader streams
+at a practice speed you control, and the answer window is a natural pause of up to 2 seconds.
+
+| Subject area | Includes |
 | --- | --- |
-| Life Science | Biology, genetics, anatomy, ecology, evolution, diversity of life |
-| Physical Science | Chemistry and physics |
-| Earth and Space Science | Geology, weather, oceans, astronomy |
-| Energy | Sources, conversion, generation, efficiency, storage, grid |
-| Mathematics | Algebra, geometry, trig, calculus, number theory, computation |
-| Mixed | General and cross-area questions, full packets |
+| Biology | Cells, genetics, anatomy, physiology, ecology, evolution, diversity of life |
+| Chemistry | Atoms, bonding, reactions, stoichiometry, acids and bases, organic chemistry |
+| Physics | Forces, motion, waves, electricity, optics, thermodynamics, modern physics |
+| Mathematics | Arithmetic, algebra, geometry, trigonometry, calculus, number theory |
+| Earth and Space Science | Geology, weather, oceans, astronomy, planetary science |
+| Energy | Sources, conversion, electricity generation, efficiency, storage, grid |
 
-Legacy questions stored under old labels are mapped into these areas
-(`lib/category-names.js`). Packet parsing understands the National Science Bowl
-`TOSS-UP` / `BONUS`, `N) Subject – Short Answer / Multiple Choice / Computation`
-format as well as the older numbered format, and stores a `questionType` and
-parsed `choices` on each question.
+Old split labels in stored data are mapped into the six areas (`lib/category-names.js` and
+`client/utilities/science-bowl-rules.js`). The packet parser understands the National Science Bowl
+`TOSS-UP` / `BONUS`, `N) Subject – Short Answer / Multiple Choice / Computation` format and stores a
+`questionType` and parsed `choices` on each question.
 
-## Rules modules
+## Core modules
 
-- `client/utilities/science-bowl-rules.js` — single source for timings, scoring
-  (`scoreTossup`, `scoreBonus`), timers (`resolveTimings`, `isBonusWarningDue`),
-  subject areas, question-type detection and multiple-choice parsing. The server
-  imports it through `lib/science-bowl.js`.
-- `lib/answer-checker.js` — Science Bowl answer checking: multiple-choice
-  letters and text, numeric values (fractions, decimals, percentages, scientific
-  notation, number words), chemical formula normalisation, and prompt/reject
-  answer lists.
-- `server/science-categories.js` — keyword classifier for packets that do not
-  label each question's subject area.
-- `test/science-bowl.test.js` — tests for scoring, timers, categories, question
-  types, multiple-choice parsing and answer checking.
+- `client/utilities/science-bowl-rules.js` — single source for timings, scoring (`scoreTossup`,
+  `scoreBonus`, `scoreboardTotals`), timers (`resolveTimings`, `isBonusWarningDue`), the six subject
+  areas, category mapping, question-type detection and multiple-choice parsing. The server imports it
+  through `lib/science-bowl.js`.
+- `lib/answer-checker.js` — multiple-choice letters and text, numeric values (fractions, decimals,
+  percentages, scientific notation, number words), chemical formula normalisation and prompt/reject
+  lists.
+- `server/science-categories.js` — keyword classifier for packets that do not label each question.
+- `client/utilities/reader-settings.js` — saved reader settings shared by the reader and Settings page.
+- `scss/_brand.scss` — final brand layer (tokens, scoreboard, category tags, landing page and focus
+  styles); light tokens live in `scss/light.scss`.
+- `client/science-bowl-mark.svg` and `client/icons.svg` — the book-and-spark mark and the interface
+  icon sprite. Raster favicons and app icons are generated from the mark.
 
 ## Running locally
 
@@ -78,26 +90,26 @@ npm start
 Useful commands:
 
 - `npm test` runs the mocha test suite.
-- `npm run build` compiles the React JSX and the Sass stylesheets.
+- `npm run build` compiles the React JSX and the Sass stylesheets (`client/bootstrap/light.css` and
+  `dark.css`).
 - `npm run lint` runs semistandard.
-- `npm run seed:demo` seeds Science Bowl demo data (all six areas, multiple
-  choice, computation and bonuses).
+- `npm run seed:demo` seeds Science Bowl demo data across all six areas, including multiple choice,
+  computation and bonuses.
 - `npm run start:in` starts with local auth bypass.
 
-The app expects a MongoDB database named `sciencebowlreader` by default (see
-`database/databases.js` and environment variables).
+The app expects a MongoDB database named `sciencebowlreader` by default (see `database/databases.js`
+and environment variables).
 
-## Credits and licence
+## Built-in packets
 
-Science Bowl Reader is a Science Bowl rehaul of the original reader by
-[Ribhu Sonthi](https://github.com/ribhusonthi), itself adapted from
-[QB Reader](https://github.com/geoffrey-wu) by Geoffrey Wu. Packets come from
-[sciencebowllibrary.org](https://www.sciencebowllibrary.org/). The built-in High
-School and Middle School sample packets come from the U.S. Department of Energy
-Office of Science National Science Bowl. This rehaul adds the Science Bowl rules,
-timers, scoring, subject areas, question types and visual identity.
+The built-in library ships 33 official sample sets: High School sets 1–17 and Middle School sets 1–16,
+with 503 packets and 11,759 toss-ups and 11,759 bonuses parsed from U.S. Department of Energy Office of
+Science National Science Bowl sample packets. Recovered question blocks and parser fixes are kept in
+`data/nsb-sample-packets.json.gz` and covered by `test/nsb-packets.test.js`. More packets come from
+[sciencebowllibrary.org](https://www.sciencebowllibrary.org/).
 
-MIT License. Copyright © 2025 Geoffrey Wu, © 2026 Ribhu Sonthi, © 2026 Abhinav
-Mishra. See [LICENSE](LICENSE). Science Bowl and the National Science Bowl are
-programs of the U.S. Department of Energy; this project is not affiliated with
-or endorsed by DOE.
+## Licence
+
+MIT License. See [LICENSE](LICENSE) for the full text and attribution notices. Science Bowl and the
+National Science Bowl are programs of the U.S. Department of Energy; this project is not affiliated
+with or endorsed by DOE.
