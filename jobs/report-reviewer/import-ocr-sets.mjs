@@ -45,7 +45,7 @@ const SOURCE_DIR = resolve(__dirname, '../../../sciencebowlquestionparser/data/t
 const LOCAL_MONGO = process.env.LOCAL_MONGO_URI ?? 'mongodb://127.0.0.1:27017';
 
 const MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.8-flash';
-const DIFFICULTY = { novice: 1, intermediate: 5, advanced: 10 };
+const DIFFICULTY = { high_school: 5, middle_school: 1, college: 10, novice: 1, intermediate: 5, advanced: 10 };
 const CONCURRENCY = 6;
 // gemini-3.8-flash standard tier, $/1M tokens (thinking billed as output), through 2026-12-31.
 const PRICE_IN = 0.75;
@@ -280,15 +280,15 @@ function show (name, flaggedOnly) {
 // ---- Import -----------------------------------------------------------------
 
 function setInfo (name) {
-  const m = name.match(/^(.+)_(novice|intermediate|advanced)_(\d{4})$/);
+  const m = name.match(/^(.+)_(high_school|middle_school|college|novice|intermediate|advanced)_(\d{4})$/);
   if (!m) throw new Error(`can't read school/level/year from ${name}`);
   const [, school, level, year] = m;
   const title = s => s.split(/[-_]/).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
   return { setName: `${title(school)} ${title(level)} ${year}`, year: Number(year), difficulty: DIFFICULTY[level] };
 }
 
-// "Novice — Preliminary Round One" → "Preliminary Round One"
-const packetName = title => title.replace(/^\s*(novice|intermediate|advanced)\s*[—–-]\s*/i, '').trim();
+// "High School — Round One" or legacy "Novice — Preliminary Round One" → the plain round name
+const packetName = title => title.replace(/^\s*(?:high|middle)\s+school\s*[—–-]\s*|^\s*(?:college|novice|intermediate|advanced)\s*[—–-]\s*/i, '').trim();
 
 const stripHtml = s => s.replace(/<[^>]*>/g, '');
 

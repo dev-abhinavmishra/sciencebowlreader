@@ -3,10 +3,11 @@
 //
 //   npm run questions:add -- <pdf or folder of pdfs> [...]
 //
-// Each PDF's name gives the set: harvard_novice_2026.pdf (or "Harvard Novice
-// 2026.pdf") becomes "Harvard Novice 2026", difficulty novice. The level must
-// be novice, intermediate or advanced. A name that doesn't fit is guessed and
-// you're asked to confirm it.
+// Each PDF's name gives the set: harvard_high_school_2026.pdf (or "Harvard High
+// School 2026.pdf") becomes "Harvard High School 2026". The level token must be
+// high_school, middle_school or college. Legacy novice, intermediate and
+// advanced file names are still accepted for older PDFs. A name that doesn't
+// fit is guessed and you're asked to confirm it.
 //
 //   --dry-run          OCR and parse, but don't write to the database
 //   --reparse          parse again even if a saved parse exists
@@ -40,9 +41,14 @@ const IMPORTER = join(ROOT, 'jobs/report-reviewer/import-ocr-sets.mjs');
 const RECASE = join(ROOT, 'jobs/report-reviewer/recase-answers.mjs');
 const parseFile = name => join(ROOT, 'jobs/report-reviewer/out', `ocrparse_${name}.json`);
 
-const NAME = /^[a-z0-9]+(?:_[a-z0-9]+)*_(novice|intermediate|advanced)_\d{4}$/;
-const LEVELS = { novice: 'novice', nov: 'novice', intermediate: 'intermediate', inter: 'intermediate', int: 'intermediate', advanced: 'advanced', adv: 'advanced' };
-const NOISE = new Set(['science bowl', 'questions', 'question', 'packet', 'packets', 'set', 'tournament', 'level', 'division', 'div']);
+const NAME = /^[a-z0-9]+(?:_[a-z0-9]+)*_(high_school|middle_school|college|novice|intermediate|advanced)_\d{4}$/;
+const LEVELS = {
+  high_school: 'high_school', highschool: 'high_school',
+  middle_school: 'middle_school', middleschool: 'middle_school',
+  college: 'college',
+  novice: 'novice', intermediate: 'intermediate', advanced: 'advanced'
+};
+const NOISE = new Set(['science', 'bowl', 'questions', 'question', 'packet', 'packets', 'set', 'tournament', 'level', 'division', 'div']);
 
 // ---- Arguments ----------------------------------------------------------------
 
@@ -68,9 +74,9 @@ function fail (message) {
   process.exit(1);
 }
 
-// "harvard_novice_2026" → "Harvard Novice 2026" (same rule as import-ocr-sets.mjs)
+// "harvard_high_school_2026" → "Harvard High School 2026" (same rule as import-ocr-sets.mjs)
 function setName (name) {
-  const [, school, level, year] = name.match(/^(.+)_(novice|intermediate|advanced)_(\d{4})$/);
+  const [, school, level, year] = name.match(/^(.+)_(high_school|middle_school|college|novice|intermediate|advanced)_(\d{4})$/);
   const title = s => s.split(/[-_]/).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
   return `${title(school)} ${title(level)} ${year}`;
 }
@@ -79,14 +85,28 @@ function setName (name) {
 function guessName (file) {
   const tokens = basename(file, extname(file)).normalize('NFKD').replace(/[̀-ͯ]/g, '')
     .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-  // "Yale Science Bowl Novice 2026" reads as yale_novice_2026, like the existing sets.
+  // "Yale Science Bowl High School 2026" reads as yale_high_school_2026.
   const plain = tokens.filter(t => !NOISE.has(t)).join('_');
   if (NAME.test(plain)) return { name: plain, sure: true };
-  const levels = [...new Set(tokens.filter(t => LEVELS[t]).map(t => LEVELS[t]))];
-  const years = tokens.filter(t => /^(19|20)\d\d$/.test(t));
-  const school = tokens.filter(t => !LEVELS[t] && !years.includes(t) && !NOISE.has(t));
-  if (levels.length === 1 && years.length === 1 && school.length) {
-    return { name: [...school, levels[0], years[0]].join('_'), sure: false };
+  const levels = [];
+  const usedLevelIndices = new Set();
+  for (let i = 0; i < tokens.length; i++) {
+    if (usedLevelIndices.has(i)) continue;
+    const pair = `${tokens[i]}_${tokens[i + 1]}`;
+    const token = ['high_school', 'middle_school'].includes(pair)
+      ? pair
+      : (LEVELS[tokens[i]] ?? null);
+    if (!token) continue;
+    levels.push(LEVELS[token]);
+    usedLevelIndices.add(i);
+    if (token === pair) usedLevelIndices.add(i + 1);
+  }
+  const uniqueLevels = [...new Set(levels)];
+  const isYear = token => /^(19|20)\d\d$/.test(token);
+  const years = tokens.filter(isYear);
+  const school = tokens.filter((token, i) => !usedLevelIndices.has(i) && !isYear(token) && !NOISE.has(token));
+  if (uniqueLevels.length === 1 && years.length === 1 && school.length) {
+    return { name: [...school, uniqueLevels[0], years[0]].join('_'), sure: false };
   }
   return { name: null, sure: false };
 }
@@ -96,7 +116,7 @@ async function askName (rl, file, guess) {
     const answer = (await rl.question(`Name for "${basename(file)}" (school_level_year)${guess ? ` [${guess}]` : ''}: `))
       .trim().toLowerCase() || guess;
     if (answer && NAME.test(answer)) return answer;
-    console.log('  Use school_level_year with level novice, intermediate or advanced, e.g. harvard_novice_2026.');
+    console.log('  Use school_level_year with level high_school, middle_school or college (legacy novice, intermediate and advanced are still accepted), e.g. harvard_high_school_2026.');
   }
 }
 
@@ -143,7 +163,7 @@ try {
     let name = guess.sure ? guess.name : null;
     if (!name) {
       if (!process.stdin.isTTY) {
-        fail(`Can't tell the set from "${basename(file)}". Rename it ${guess.name ? `to ${guess.name}.pdf` : 'school_level_year.pdf, e.g. harvard_novice_2026.pdf'}.`);
+        fail(`Can't tell the set from "${basename(file)}". Rename it ${guess.name ? `to ${guess.name}.pdf` : 'school_level_year.pdf, e.g. harvard_high_school_2026.pdf'}.`);
       }
       rl ??= createInterface({ input: process.stdin, output: process.stdout });
       name = await askName(rl, file, guess.name);
