@@ -83,8 +83,8 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
         bonuses += result.bonuses.length;
       }
     }
-    assert.equal(tossups, 11749);
-    assert.equal(bonuses, 11739);
+    assert.equal(tossups, 11759);
+    assert.equal(bonuses, 11759);
   });
 
   mocha.it('parses a multiple-choice toss-up and keeps its bonus', () => {
@@ -180,7 +180,7 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
         packetNumber: packet.number
       }).tossups.length, 0);
     assert.lengthOf(getBuiltInQueryMatches('tossup', { words: [''], searchType: 'all', setName: 'DOE National Science Bowl High School Sample Set 1' }), setOneTossups);
-    assert.lengthOf(getBuiltInQueryMatches('bonus', { words: [''], searchType: 'all' }), 11739);
+    assert.lengthOf(getBuiltInQueryMatches('bonus', { words: [''], searchType: 'all' }), 11759);
 
     const roundOne = getBuiltInRandomTossups({ rounds: ['Round 1'], number: 5 });
     assert.lengthOf(roundOne, 5);
@@ -231,9 +231,23 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
     assert.deepEqual(projectile.choices.map(choice => choice.letter), ['W', 'X', 'Y', 'Z']);
     assert.equal(projectile.choices[3].text, 'Hyperbolic');
 
+    // Recovered from rendered page images: HS Set 4 Round 13 and Round 2.
     const hs4r13 = getBuiltInPacket({ setName: 'DOE National Science Bowl High School Sample Set 4', packetNumber: 13 });
-    assert.isUndefined(hs4r13.tossups.find(q => q.number === 13));
-    assert.isUndefined(hs4r13.bonuses.find(q => q.number === 13));
+    assert.deepEqual(hs4r13.tossups.map(q => q.number), Array.from({ length: 25 }, (_, i) => i + 1));
+    assert.deepEqual(hs4r13.bonuses.map(q => q.number), Array.from({ length: 25 }, (_, i) => i + 1));
+    const radicals = hs4r13.tossups.find(q => q.number === 13);
+    assert.deepEqual(radicals.choices.map(choice => choice.letter), ['W', 'X', 'Y', 'Z']);
+    assert.equal(radicals.choices[0].text, '√31/3 (read as: the square root of 31 over 3)');
+    assert.equal(radicals.answer, 'W) √31/3');
+    assert.equal(hs4r13.tossups.find(q => q.number === 22).answer, 'π/6');
+    assert.equal(hs4r13.bonuses.find(q => q.number === 22).answers[0], '90°');
+    const hs4r2 = getBuiltInPacket({ setName: 'DOE National Science Bowl High School Sample Set 4', packetNumber: 2 });
+    assert.deepEqual(hs4r2.tossups.map(q => q.number), Array.from({ length: 25 }, (_, i) => i + 1));
+    assert.equal(hs4r2.tossups[1].answer, '1/4');
+    assert.equal(hs4r2.bonuses.find(q => q.number === 2).answers[0], '400');
+
+    // Still unreadable in the source: MS Set 4 Round 4 T21 has blank X/Y images
+    // and a broken answer line, so its toss-up and paired bonus stay out.
     const ms4r4 = getBuiltInPacket({ setName: 'DOE National Science Bowl Middle School Sample Set 4', packetNumber: 4 });
     assert.isUndefined(ms4r4.tossups.find(q => q.number === 21));
     assert.isUndefined(ms4r4.bonuses.find(q => q.number === 21));

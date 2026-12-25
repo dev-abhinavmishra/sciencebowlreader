@@ -210,6 +210,23 @@
 @media (max-width: 991.98px) {
   .reader-wrap {
     position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reader-wrap > .reader-main,
+  .reader-wrap > .sidebar-col {
+    min-width: 0;
+  }
+
+  .reader-hdr-right {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .question-category {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .reader-wrap > .sidebar-col > .sp-options-toggle {

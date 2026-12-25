@@ -641,7 +641,7 @@ function renderRounds () {
           deleteBtn.addEventListener('click', () => deleteRound(round));
           return h('tr', null,
             h('td', null,
-              h('div', { style: 'font-weight: 600;', text: round.name || 'Round' }),
+              h('div', { style: 'font-weight: 600; white-space: nowrap;', text: round.name || 'Round' }),
               w === 'open' && h('span', { class: 'tn-pill', dataset: { status: 'live' }, text: 'Window open' }),
               w === 'closed' && h('span', { class: 'tn-muted', style: 'font-size: 0.75rem;', text: 'Ended' })),
             h('td', null,
