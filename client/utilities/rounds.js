@@ -161,7 +161,9 @@ function roundOf (packetName) {
     const prefix = /^\s*(\w+)/.exec(match[0])?.[1] ?? '';
     const kind = prefix.toLowerCase() === 'packet' ? 'Packet' : 'Round';
     const n = parsePositiveInteger(match[1]);
-    return n ? `${kind} ${n}` : null;
+    if (n) return `${kind} ${n}`;
+    if (kind === 'Packet' && /^[a-z]$/i.test(match[1])) return `Packet ${match[1].toUpperCase()}`;
+    return null;
   }
   const word = match[2].toLowerCase().replace(/-/g, '');
   if (word.startsWith('semi')) return 'Semifinals';
@@ -194,9 +196,7 @@ function roundLabel (packet) {
   }
 
   const firstLine = name.split('\n').map(line => line.trim()).find(Boolean);
-  if (firstLine && !/^packet\s+\w+$/i.test(firstLine)) {
-    return toTitleCase(firstLine);
-  }
+  if (firstLine) return toTitleCase(firstLine);
 
   return packet?.number ? `Packet ${packet.number}` : 'Packet';
 }

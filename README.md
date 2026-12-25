@@ -112,15 +112,16 @@ reference-library service. Set these environment variables on the site server:
 - `SOURCES_API_URL` — base URL of the reference library service. Required in production.
   In local development it defaults to `http://127.0.0.1:8771` when the variable is unset.
 - `SOURCES_SECRET` — shared secret the service expects in the `X-Sources-Secret` header.
-  Set it to the same value as the service.
+  Also required in production; set it to the same value as the service.
 
-When `SOURCES_API_URL` is unset in production, `GET /api/sources/status` returns
-`{ "configured": false }`, the Source Finder page says it is not set up on this
+When `SOURCES_API_URL` or `SOURCES_SECRET` is unset in production, `GET /api/sources/status`
+returns `{ "configured": false }`, the Source Finder page says it is not set up on this
 deployment and hides the Ask box, and `POST /api/sources/ask` returns HTTP 503.
 The other pages continue to work. To use Source Finder locally, start the service
 on `http://127.0.0.1:8771` (or set `SOURCES_API_URL`) and set `SOURCES_SECRET` if
-that service requires it. On Cloud Run, an HTTPS service URL is called with a
-Google identity token from the metadata server.
+that service requires it. On Cloud Run (`K_SERVICE` is set), an HTTPS service URL
+is called with a Google identity token from the metadata server. Other hosts call
+the service with `SOURCES_SECRET` and no identity token.
 
 ## Built-in packets
 

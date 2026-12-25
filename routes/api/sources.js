@@ -19,7 +19,12 @@ function sourcesApiUrl () {
     (process.env.NODE_ENV === 'production' ? '' : LOCAL_SOURCE_URL)).replace(/\/+$/, '');
 }
 function isSourceFinderConfigured () {
-  return Boolean(sourcesApiUrl());
+  const url = sourcesApiUrl();
+  if (!url) return false;
+  // Production must also have the shared secret the service expects. Local
+  // development keeps the URL-only default so a local service without auth works.
+  if (process.env.NODE_ENV === 'production' && !process.env.SOURCES_SECRET) return false;
+  return true;
 }
 const NOT_CONFIGURED_ERROR = 'Source Finder is not set up on this deployment.';
 const TIMEOUT_MS = 90_000;
@@ -30,6 +35,9 @@ let cachedToken = { value: null, at: 0 };
 
 async function identityToken (apiUrl) {
   if (!apiUrl.startsWith('https://')) return null; // local dev
+  // Only Cloud Run has the metadata server. Other hosts (for example Vercel)
+  // call the service with SOURCES_SECRET and no Google identity token.
+  if (!process.env.K_SERVICE) return null;
   if (cachedToken.value && Date.now() - cachedToken.at < TOKEN_TTL_MS) return cachedToken.value;
   const url = 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=' +
     encodeURIComponent(apiUrl);
@@ -77,10 +85,10 @@ router.use(rateLimit({
 }));
 
 router.post('/ask', async (req, res) => {
-  const apiUrl = sourcesApiUrl();
-  if (!apiUrl) {
+  if (!isSourceFinderConfigured()) {
     return res.status(503).json({ error: NOT_CONFIGURED_ERROR, code: 'not-configured' });
   }
+  const apiUrl = sourcesApiUrl();
   const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, MAX_MESSAGE) : '';
   if (!message) {
     return res.status(400).json({ error: 'Ask a question first.' });

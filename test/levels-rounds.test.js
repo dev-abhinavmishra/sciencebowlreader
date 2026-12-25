@@ -5,6 +5,7 @@ import {
   levelLabel,
   levelValue,
   levelValueForDifficulty,
+  levelValueFromName,
   levelValueForSet,
   expandLevelDifficulties,
   sortLevelValues
@@ -61,6 +62,15 @@ mocha.describe('Science Bowl levels', () => {
     assert.equal(parseDifficultyValue('Old Intermediate 2015'), 5);
   });
 
+  mocha.it('does not read College from a high-school name or an unknown school name', () => {
+    assert.equal(levelValueFromName('College Station High School 2025'), 5);
+    assert.equal(levelValueForSet('College Station High School 2025', { difficulty: 5 }), 5);
+    assert.isNull(levelValueFromName('College Park Academy 2026'));
+    assert.equal(levelValueForSet('College Park Academy 2026', { difficulty: 5 }), 5);
+    assert.equal(levelValueForSet('College Park Academy 2026', { difficulty: 9 }), 10);
+    assert.equal(levelValueFromName('Princeton College 2025'), 10);
+  });
+
   mocha.it('uses explicit set metadata and expands canonical levels into difficulty ranges', () => {
     assert.equal(levelValueForSet('My Quiz 2026', { level: 10 }), 10);
     assert.equal(levelValueForSet('My Quiz 2026', { difficulty: 1 }), 1);
@@ -82,7 +92,16 @@ mocha.describe('Science Bowl rounds', () => {
     assert.equal(roundLabel({ name: 'SEMIFINAL ROUND' }), 'Semifinals');
     assert.equal(roundLabel({ name: 'FINALS' }), 'Finals');
     assert.equal(roundLabel({ name: 'Tiebreakers' }), 'Tiebreakers');
+    assert.equal(roundLabel({ name: 'Packet A' }), 'Packet A');
+    assert.equal(roundLabel({ name: 'Playoff Round' }), 'Playoff Round');
     assert.equal(roundLabel({ number: 5 }), 'Packet 5');
+  });
+
+  mocha.it('does not offer non-filterable packet names as round options', () => {
+    for (const name of ['Playoff Round', 'Packet A']) {
+      assert.isNull(canonicalRound(roundLabel({ name })));
+      assert.deepEqual(sanitizeRounds([roundLabel({ name })]), []);
+    }
   });
 
   mocha.it('accepts any data round label instead of a fixed list', () => {

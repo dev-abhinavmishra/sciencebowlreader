@@ -116,9 +116,9 @@
                 <p>Source Finder is optional. The site server needs these environment variables to connect to the reference library service:</p>
                 <ul>
                     <li><code>SOURCES_API_URL</code> — base URL of the reference library service. It is required in production. In local development it defaults to <code>http://127.0.0.1:8771</code>.</li>
-                    <li><code>SOURCES_SECRET</code> — shared secret the service expects in the <code>X-Sources-Secret</code> header. Set it to the same value as the service.</li>
+                    <li><code>SOURCES_SECRET</code> — shared secret the service expects in the <code>X-Sources-Secret</code> header. It is also required in production; set it to the same value as the service.</li>
                 </ul>
-                <p>When <code>SOURCES_API_URL</code> is not set in production, Source Finder says that it is not set up on this deployment and hides the Ask box instead of showing an error. The other study tools continue to work.</p>
+                <p>When either variable is missing in production, Source Finder says that it is not set up on this deployment and hides the Ask box instead of showing an error. The other study tools continue to work.</p>
 
                 <h2 id="limits">Limits and privacy</h2>
                 <p>Source Finder is available to signed-in users and has a rate limit of 60 questions per hour per account. Questions you submit are sent to the source service and its language model provider to produce an answer; do not paste private or personal information.</p>

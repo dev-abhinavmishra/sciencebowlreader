@@ -30,9 +30,16 @@ function compareRoundLabels (a, b) {
 async function getAvailableRounds () {
   const labels = new Set();
 
+  // Only offer labels the round filter accepts, so every chip in the picker
+  // filters the data instead of silently falling back to "any round".
+  function addRound (packet) {
+    const canonical = canonicalRound(roundLabel(packet));
+    if (canonical) labels.add(canonical);
+  }
+
   for (const setName of getBuiltInSetList()) {
     for (const packet of getBuiltInPackets(setName)) {
-      labels.add(roundLabel(packet));
+      addRound(packet);
     }
   }
 
@@ -40,9 +47,7 @@ async function getAvailableRounds () {
     const names = await packets.distinct('name');
     for (const name of names) {
       if (typeof name !== 'string' || !name.trim()) continue;
-      const label = roundLabel({ name });
-      const canonical = canonicalRound(label) ?? label;
-      if (canonical) labels.add(canonical);
+      addRound({ name });
     }
   } catch (err) {
     console.error('Could not read packets for available rounds:', err.message);

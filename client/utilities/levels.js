@@ -67,12 +67,10 @@ function levelValueForDifficulty (difficulty) {
 function levelValueFromName (setName) {
   const name = String(setName ?? '').trim();
   if (!name) return null;
-  if (/\bcollege\b/i.test(name)) return 10;
-  if (/\bhigh\s+school\b/i.test(name)) return 5;
-  if (/\bmiddle\s+school\b/i.test(name)) return 1;
-
   const official = /^DOE National Science Bowl (High School|Middle School|College) Sample Set \d+/.exec(name);
   if (official) return levelValue(official[1]);
+  if (/\bhigh\s+school\b/i.test(name)) return 5;
+  if (/\bmiddle\s+school\b/i.test(name)) return 1;
 
   const words = name.split(/\s+/);
   const withoutYear = /^\d{4}$/.test(words[words.length - 1] ?? '') ? words.slice(0, -1) : words;
@@ -80,6 +78,9 @@ function levelValueFromName (setName) {
   if (Object.prototype.hasOwnProperty.call(LEGACY_LEVELS, last)) {
     return levelValue(last);
   }
+  // Read "College" only in the level slot, so "College Park Academy" or
+  // "College Station High School" cannot create a College level by itself.
+  if (last === 'college') return 10;
   return null;
 }
 

@@ -1254,7 +1254,8 @@ function addPermanentRoom (room) {
 migrateLegacyPermanentRooms();
 for (const room of PERMANENT_ROOMS) {
   if (room.requiresCollege) continue;
-  addPermanentRoom(room);
+  // A renamed legacy room already holds the players and settings for this name.
+  if (!tossupRooms[room.name]) addPermanentRoom(room);
 }
 
 // College is a permanent room only when college packets exist in the data.

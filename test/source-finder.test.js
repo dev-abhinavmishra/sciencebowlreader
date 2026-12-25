@@ -101,6 +101,23 @@ describe('Source Finder configuration', () => {
     assert.isUndefined(received);
   });
 
+  it('reports not set up in production when SOURCES_SECRET is missing', async () => {
+    process.env.NODE_ENV = 'production';
+    process.env.SOURCES_API_URL = upstreamBase;
+    delete process.env.SOURCES_SECRET;
+
+    assert.isFalse(isSourceFinderConfigured());
+    const statusRes = await fetch(`${base}/api/sources/status`);
+    assert.deepEqual(await statusRes.json(), { configured: false });
+    const askRes = await fetch(`${base}/api/sources/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'What is two plus two?' })
+    });
+    assert.equal(askRes.status, 503);
+    assert.isUndefined(received);
+  });
+
   it('keeps the local dev default configured', async () => {
     process.env.NODE_ENV = 'development';
     delete process.env.SOURCES_API_URL;
