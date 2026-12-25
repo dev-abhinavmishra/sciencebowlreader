@@ -17,6 +17,7 @@ import {
 } from '../server/nsb-packets.js';
 import { roundLabel } from '../client/utilities/rounds.js';
 import { splitMultipleChoice } from '../client/utilities/science-bowl-rules.js';
+import { stemWordCount } from '../client/singleplayer/question-display.js';
 import {
   isOfficialSampleSetName,
   isStandardSetName,
@@ -123,6 +124,9 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
           assert.isAbove(parts.stem.length, 0);
           assert.notMatch(parts.stem, /\sW\)\s/);
           assert.include(tossup.question, ' W) ');
+          const stemWords = parts.stem.split(' ').filter(Boolean).length;
+          assert.equal(stemWordCount(tossup.question, parts.stem), stemWords);
+          assert.isBelow(stemWords, tossup.question.split(' ').filter(Boolean).length);
         }
         for (const bonus of bonuses) {
           if (bonus.questionType !== 'multiple-choice') continue;
@@ -133,6 +137,9 @@ mocha.describe('DOE National Science Bowl sample packets', () => {
           assert.isAbove(parts.stem.length, 0);
           assert.notMatch(parts.stem, /\sW\)\s/);
           assert.include(bonus.parts[0], ' W) ');
+          const stemWords = parts.stem.split(' ').filter(Boolean).length;
+          assert.equal(stemWordCount(bonus.parts[0], parts.stem), stemWords);
+          assert.isBelow(stemWords, bonus.parts[0].split(' ').filter(Boolean).length);
         }
       }
     }

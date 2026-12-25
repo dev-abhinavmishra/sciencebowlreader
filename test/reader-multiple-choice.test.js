@@ -2,9 +2,9 @@
 // question, and the choices live in a separate pickable list below it.
 
 import {
+  createChoiceList,
   presentQuestion,
-  renderChoiceButtons,
-  setChoiceButtonsEnabled
+  stemWordCount
 } from '../client/singleplayer/question-display.js';
 import { insertTokensIntoHTML } from '../client/utilities/insert-tokens-into-html.js';
 
@@ -23,7 +23,6 @@ function makeReaderDom () {
   `);
   global.document = dom.window.document;
   return {
-    document: dom.window.document,
     question: dom.window.document.getElementById('question'),
     list: dom.window.document.getElementById('question-choices')
   };
@@ -31,6 +30,10 @@ function makeReaderDom () {
 
 function choiceTexts (list) {
   return [...list.querySelectorAll('.mc-choice span')].map(el => el.textContent);
+}
+
+function choiceButton (list, letter) {
+  return list.querySelector(`.mc-choice[data-letter="${letter}"]`);
 }
 
 mocha.describe('reader multiple-choice presentation', () => {
@@ -42,7 +45,7 @@ mocha.describe('reader multiple-choice presentation', () => {
     const { question, list } = makeReaderDom();
     const display = presentQuestion(TOSSED, TOSSED);
     question.textContent = display.stemText;
-    renderChoiceButtons(list, display.choices);
+    createChoiceList(list).set(display.choices, true);
 
     assert.equal(question.textContent, 'Which process moves Earth\'s tectonic plates?');
     assert.notInclude(question.textContent, 'W)');
@@ -52,33 +55,41 @@ mocha.describe('reader multiple-choice presentation', () => {
     assert.deepEqual(choiceTexts(list), ['Photosynthesis', 'Plate tectonics', 'Osmosis', 'Fermentation']);
   });
 
-  mocha.it('passes the picked choice letter to the reader', () => {
+  mocha.it('passes a picked choice letter to the reader only while the list is enabled', () => {
     const { list } = makeReaderDom();
     const picks = [];
-    renderChoiceButtons(list, presentQuestion(TOSSED, TOSSED).choices, {
-      onPick: letter => picks.push(letter)
-    });
+    const choiceList = createChoiceList(list, { onPick: letter => picks.push(letter) });
+    choiceList.set(presentQuestion(TOSSED, TOSSED).choices, true);
 
-    list.querySelector('[data-letter="X"]').click();
+    choiceButton(list, 'X').click();
     assert.deepEqual(picks, ['X']);
+
+    choiceList.setEnabled(false);
+    assert.isTrue(choiceButton(list, 'Y').disabled);
+    choiceButton(list, 'Y').click();
+    assert.deepEqual(picks, ['X']);
+
+    choiceList.setEnabled(true);
+    assert.isFalse(choiceButton(list, 'Y').disabled);
+    choiceButton(list, 'Y').click();
+    assert.deepEqual(picks, ['X', 'Y']);
   });
 
-  mocha.it('ignores clicks while the choice list is disabled', () => {
-    const { list } = makeReaderDom();
-    const picks = [];
-    renderChoiceButtons(list, presentQuestion(TOSSED, TOSSED).choices, {
-      enabled: false,
-      onPick: letter => picks.push(letter)
-    });
-    const button = list.querySelector('[data-letter="Y"]');
-    assert.isTrue(button.disabled);
-    button.click();
-    assert.isEmpty(picks);
+  mocha.it('keeps the full question\'s reading time when the choices are shown separately', () => {
+    const display = presentQuestion(TOSSED, TOSSED);
+    const fullWords = TOSSED.split(' ').filter(Boolean).length;
+    const stemWords = display.stemText.split(' ').filter(Boolean).length;
 
-    setChoiceButtonsEnabled(list, true);
-    assert.isFalse(button.disabled);
-    button.click();
-    assert.deepEqual(picks, ['Y']);
+    assert.equal(stemWordCount(TOSSED, display.stemText), stemWords);
+    assert.isBelow(stemWordCount(TOSSED, display.stemText), fullWords);
+    assert.equal(stemWordCount('What is the SI unit of power?', 'What is the SI unit of power?'), 7);
+    assert.equal(stemWordCount('Pick one: W) Alpha X) Beta Y) Gamma Z) Delta', 'Pick one:'), 2);
+
+    const html = '<p>Pick one:</p><p>(W) Alpha<br>(X) Beta<br>(Y) Gamma<br>(Z) Delta</p>';
+    const plain = 'Pick one: (W) Alpha (X) Beta (Y) Gamma (Z) Delta';
+    assert.equal(stemWordCount(plain, presentQuestion(html, plain).stemText), 2);
+    // If the stem does not line up with the full text, read the whole text.
+    assert.equal(stemWordCount('one two', 'one three'), 2);
   });
 
   mocha.it('leaves short-answer questions whole and hides the choice list', () => {
@@ -86,9 +97,9 @@ mocha.describe('reader multiple-choice presentation', () => {
     const raw = 'What is the SI unit of power, equal to one joule per second?';
     const display = presentQuestion(raw, raw);
     question.textContent = display.stemText;
-    renderChoiceButtons(list, display.choices);
+    createChoiceList(list).set(display.choices, true);
 
-    assert.deepEqual(display.choices, []);
+    assert.isEmpty(display.choices);
     assert.equal(question.textContent, raw);
     assert.isTrue(list.hidden);
     assert.lengthOf(list.querySelectorAll('.mc-choice'), 0);
@@ -100,7 +111,7 @@ mocha.describe('reader multiple-choice presentation', () => {
     const plain = 'Pick one: (W) Alpha (X) Beta (Y) Gamma (Z) Delta';
     const display = presentQuestion(html, plain);
     question.innerHTML = display.stem;
-    renderChoiceButtons(list, display.choices);
+    createChoiceList(list).set(display.choices, true);
 
     assert.equal(display.stem, '<p>Pick one:</p>');
     assert.equal(display.stemText, 'Pick one:');
@@ -110,27 +121,46 @@ mocha.describe('reader multiple-choice presentation', () => {
 
   mocha.it('replaces the list for a bonus part and hides it when the part has no choices', () => {
     const { list } = makeReaderDom();
+    const choiceList = createChoiceList(list);
     const first = presentQuestion('Which base pairs with cytosine? W) Adenine X) Guanine Y) Thymine Z) Uracil', 'Which base pairs with cytosine? W) Adenine X) Guanine Y) Thymine Z) Uracil');
-    renderChoiceButtons(list, first.choices);
+    choiceList.set(first.choices, true);
     assert.deepEqual(choiceTexts(list), ['Adenine', 'Guanine', 'Thymine', 'Uracil']);
+    assert.lengthOf(choiceList.choices, 4);
 
     const second = presentQuestion('Which base pairs with adenine? W) Cytosine X) Guanine Y) Thymine Z) Uracil', 'Which base pairs with adenine? W) Cytosine X) Guanine Y) Thymine Z) Uracil');
-    renderChoiceButtons(list, second.choices);
+    choiceList.set(second.choices, true);
     assert.deepEqual(choiceTexts(list), ['Cytosine', 'Guanine', 'Thymine', 'Uracil']);
 
-    renderChoiceButtons(list, presentQuestion('Name the sugar in DNA.', 'Name the sugar in DNA.').choices);
+    choiceList.set(presentQuestion('Name the sugar in DNA.', 'Name the sugar in DNA.').choices, true);
     assert.isTrue(list.hidden);
     assert.lengthOf(list.querySelectorAll('.mc-choice'), 0);
+    assert.isEmpty(choiceList.choices);
+
+    choiceList.set(first.choices, true);
+    assert.isFalse(list.hidden);
+    choiceList.clear();
+    assert.isTrue(list.hidden);
+    assert.lengthOf(list.querySelectorAll('.mc-choice'), 0);
+    assert.isEmpty(choiceList.choices);
   });
 
   mocha.it('puts a buzz marker in the stem only and keeps the full question for answer checking', () => {
-    const display = presentQuestion(TOSSED, TOSSED);
     const chip = '<span class="sp-buzzpoint">#</span>';
+    const display = presentQuestion(TOSSED, TOSSED);
     const rendered = insertTokensIntoHTML(display.stem, display.stemText, [[10]], [` ${chip} `]);
-
     assert.include(rendered, chip);
     assert.notInclude(rendered, 'W)');
     assert.notInclude(rendered, 'Fermentation');
     assert.include(TOSSED, 'Z) Fermentation');
+
+    const html = '<p>Which is the <b>largest</b> planet? W) Mars X) Venus Y) Jupiter Z) Mercury</p>';
+    const plain = 'Which is the largest planet? W) Mars X) Venus Y) Jupiter Z) Mercury';
+    const htmlDisplay = presentQuestion(html, plain);
+    const atEnd = insertTokensIntoHTML(htmlDisplay.stem, htmlDisplay.stemText, [[htmlDisplay.stemText.length]], [` ${chip} `]);
+    assert.equal(htmlDisplay.stem, '<p>Which is the <b>largest</b> planet?');
+    assert.include(atEnd, '<b>largest</b>');
+    assert.include(atEnd, chip);
+    assert.notInclude(atEnd, 'W)');
+    assert.include(html, 'W) Mars');
   });
 });

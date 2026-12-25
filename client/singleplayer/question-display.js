@@ -26,6 +26,24 @@ export function presentQuestion (question, sanitized) {
 }
 
 /**
+ * Number of words from the full question that belong to its displayed stem.
+ * The reader still paces itself through the whole question (choices included)
+ * so lockout timing is unchanged, but only these leading words are typed out.
+ * Falls back to the whole text if the stem is not a word prefix of the full
+ * question, so no content is ever lost.
+ * @param {string} fullText
+ * @param {string} stemText
+ * @returns {number}
+ */
+export function stemWordCount (fullText, stemText) {
+  const words = String(fullText ?? '').split(' ').filter(Boolean);
+  const stemWords = String(stemText ?? '').split(' ').filter(Boolean);
+  let count = 0;
+  while (count < stemWords.length && words[count] === stemWords[count]) count++;
+  return count === stemWords.length ? count : words.length;
+}
+
+/**
  * Fill a container with pickable choice buttons. Hides the container when
  * there are no choices.
  * @param {HTMLElement|null} container
@@ -60,4 +78,45 @@ export function renderChoiceButtons (container, choices, { enabled = true, onPic
 export function setChoiceButtonsEnabled (container, enabled) {
   if (!container) return;
   for (const btn of container.querySelectorAll('.mc-choice')) btn.disabled = !enabled;
+}
+
+/**
+ * Own the state of one choice list: which choices are showing and whether
+ * they can be picked right now. The reader uses one for toss-ups and one for
+ * bonuses, so the answer buttons and their state have a single owner.
+ * @param {HTMLElement|null} container
+ * @param {{onPick?: (letter: string, choice: object) => void}} [options]
+ */
+export function createChoiceList (container, { onPick } = {}) {
+  let choices = [];
+  let enabled = false;
+
+  function render () {
+    renderChoiceButtons(container, choices, {
+      enabled: enabled && choices.length > 0,
+      onPick: (letter, choice) => {
+        if (enabled) onPick?.(letter, choice);
+      }
+    });
+  }
+
+  return {
+    set (nextChoices, nextEnabled = enabled) {
+      choices = Array.isArray(nextChoices) ? nextChoices : [];
+      enabled = Boolean(nextEnabled);
+      render();
+    },
+    setEnabled (value) {
+      enabled = Boolean(value);
+      setChoiceButtonsEnabled(container, enabled && choices.length > 0);
+    },
+    clear () {
+      choices = [];
+      enabled = false;
+      render();
+    },
+    get choices () {
+      return choices.slice();
+    }
+  };
 }

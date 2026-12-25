@@ -277,7 +277,6 @@ main.dash {
 .mc-choices[hidden] { display: none !important; }
 .mc-choices--bonus { max-width: none; margin-top: 0.65rem; }
 .mc-choice { width: 100%; align-items: flex-start; }
-.mc-choice:disabled { cursor: default; opacity: 0.68; }
 .buzz-choice {
   display: flex;
   align-items: flex-start;

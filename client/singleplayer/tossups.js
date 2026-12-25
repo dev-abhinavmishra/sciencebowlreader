@@ -7,7 +7,7 @@ import { createTossupCard } from '../utilities/index.js';
 import CategoryManager from '../utilities/category-manager.js';
 import { insertTokensIntoHTML } from '../utilities/insert-tokens-into-html.js';
 import { roundLabel, roundPageUrl } from '../utilities/rounds.js';
-import { presentQuestion, renderChoiceButtons, setChoiceButtonsEnabled } from './question-display.js';
+import { presentQuestion, stemWordCount, createChoiceList } from './question-display.js';
 import { initSetSelector } from '../utilities/set-selector.js';
 import { formatAnswerline, formatAnswerList } from '../utilities/strings.js';
 import {
@@ -140,6 +140,16 @@ const bonusProgressEl = document.getElementById('bonus-progress');
 const bonusTimerEl = document.getElementById('bonus-timer');
 const bonusChoicesEl = document.getElementById('bonus-choices');
 let questionChoicesEl = document.getElementById('question-choices');
+if (!questionChoicesEl) {
+  questionChoicesEl = document.createElement('div');
+  questionChoicesEl.className = 'mc-choices';
+  questionChoicesEl.id = 'question-choices';
+  questionChoicesEl.setAttribute('role', 'group');
+  questionChoicesEl.setAttribute('aria-label', 'Answer choices');
+  questionChoicesEl.hidden = true;
+}
+const tossupChoiceList = createChoiceList(questionChoicesEl, { onPick: pickTossupChoice });
+const bonusChoiceList = createChoiceList(bonusChoicesEl, { onPick: pickBonusChoice });
 const setContextEl = document.getElementById('set-context');
 const timerLabelEl = document.getElementById('timer-label');
 
@@ -176,9 +186,9 @@ let activePacketQueue = [];
 let tossupText = '';
 let tossupTextSplit = [];
 let tossupTotalWords = 0;
+let tossupDisplayWords = 0;
+let tossupWordsShifted = 0;
 let currentTossupDisplay = { stem: '', stemText: '', choices: [] };
-let currentTossupChoices = [];
-let currentBonusChoices = [];
 
 // Science Bowl timers: lockout (5 s to buzz after the question is read),
 // answer window (2 s natural pause after buzzing) and bonus clock (20 s).
@@ -703,10 +713,14 @@ function setBarPhase (nextPhase, opts = {}) {
 }
 
 // ── Read position & Header ───────────────────────────────────────────────────────
-function setTossupText (text) {
+function setTossupText (text, { displayWords } = {}) {
   tossupText = text || '';
   tossupTextSplit = tossupText.split(' ').filter(word => word !== '');
   tossupTotalWords = tossupTextSplit.length;
+  tossupWordsShifted = 0;
+  tossupDisplayWords = Number.isInteger(displayWords)
+    ? Math.max(0, Math.min(displayWords, tossupTotalWords))
+    : tossupTotalWords;
   updateCelerity();
 }
 
@@ -1024,17 +1038,9 @@ function ensureQuestionElement () {
     questionStageEl.replaceChildren(q);
   }
   questionEl = q;
-  let choices = document.getElementById('question-choices');
-  if (!choices || !questionStageEl.contains(choices)) {
-    choices = document.createElement('div');
-    choices.className = 'mc-choices';
-    choices.id = 'question-choices';
-    choices.setAttribute('role', 'group');
-    choices.setAttribute('aria-label', 'Answer choices');
-    choices.hidden = true;
-    questionStageEl.appendChild(choices);
+  if (questionChoicesEl && !questionStageEl.contains(questionChoicesEl)) {
+    questionStageEl.appendChild(questionChoicesEl);
   }
-  questionChoicesEl = choices;
   return q;
 }
 
@@ -1194,32 +1200,8 @@ function isBonusChoicePickable () {
 }
 
 function syncChoiceButtons () {
-  setChoiceButtonsEnabled(questionChoicesEl, currentTossupChoices.length > 0 && isTossupChoicePickable());
-  setChoiceButtonsEnabled(bonusChoicesEl, currentBonusChoices.length > 0 && isBonusChoicePickable());
-}
-
-function clearTossupChoices () {
-  currentTossupChoices = [];
-  if (questionChoicesEl) {
-    questionChoicesEl.replaceChildren();
-    questionChoicesEl.hidden = true;
-  }
-}
-
-function showTossupChoices (choices) {
-  currentTossupChoices = Array.isArray(choices) ? choices : [];
-  renderChoiceButtons(questionChoicesEl, currentTossupChoices, {
-    enabled: isTossupChoicePickable(),
-    onPick: pickTossupChoice
-  });
-}
-
-function showBonusChoices (choices) {
-  currentBonusChoices = Array.isArray(choices) ? choices : [];
-  renderChoiceButtons(bonusChoicesEl, currentBonusChoices, {
-    enabled: isBonusChoicePickable(),
-    onPick: pickBonusChoice
-  });
+  tossupChoiceList.setEnabled(isTossupChoicePickable());
+  bonusChoiceList.setEnabled(isBonusChoicePickable());
 }
 
 function pickTossupChoice (letter) {
@@ -1249,8 +1231,9 @@ function tossupPresentation (tossup) {
 
 function loadTossupDisplay (tossup) {
   currentTossupDisplay = tossupPresentation(tossup);
-  setTossupText(currentTossupDisplay.stemText);
-  showTossupChoices(currentTossupDisplay.choices);
+  const fullText = tossup?.question_sanitized || tossup?.question || '';
+  setTossupText(fullText, { displayWords: stemWordCount(fullText, currentTossupDisplay.stemText) });
+  tossupChoiceList.set(currentTossupDisplay.choices, isTossupChoicePickable());
 }
 
 // True when the next item is a follow-on problem in the same set (math sets
@@ -1559,7 +1542,7 @@ async function loadNextQuestion () {
   lockoutStarted = false;
   wasInterrupted = false;
   currentTossupDisplay = { stem: '', stemText: '', choices: [] };
-  clearTossupChoices();
+  tossupChoiceList.clear();
   if (setContextEl) setContextEl.hidden = true;
 
   if (!previous.recorded && await account.getUsername() && answerEl.innerHTML) {
@@ -1636,8 +1619,10 @@ function readQuestion () {
       return;
     }
     const word = tossupTextSplit.shift();
+    const showWord = tossupWordsShifted < tossupDisplayWords;
+    tossupWordsShifted++;
     updateCelerity();
-    typing = { word, chars: (word + ' ').split(''), index: 0 };
+    typing = { word, chars: (word + ' ').split(''), index: 0, showWord };
   }
 
   const current = typing;
@@ -1665,10 +1650,12 @@ function readQuestion () {
       return;
     }
 
-    const span = document.createElement('span');
-    span.className = 'letter-token';
-    span.textContent = current.chars[current.index];
-    questionEl.appendChild(span);
+    if (current.showWord) {
+      const span = document.createElement('span');
+      span.className = 'letter-token';
+      span.textContent = current.chars[current.index];
+      questionEl.appendChild(span);
+    }
     current.index++;
 
     timeoutID = window.setTimeout(renderNextLetter, base);
@@ -1831,7 +1818,7 @@ function hideBonusSection () {
   bonusScoreEl.textContent = '';
   bonusProgressEl.textContent = '';
   bonusPartsEl.innerHTML = '';
-  showBonusChoices([]);
+  bonusChoiceList.clear();
   currentBonus = null;
   currentBonusPart = 0;
   bonusPointsPerPart = [];
@@ -1946,7 +1933,7 @@ function showBonusPart () {
   const partChoices = partDisplay.choices.length > 0
     ? partDisplay.choices
     : (currentBonus.parts.length === 1 && Array.isArray(currentBonus.choices) ? currentBonus.choices : []);
-  showBonusChoices(partChoices);
+  bonusChoiceList.set(partChoices, isBonusChoicePickable());
   const placeholder = answerPlaceholderFor(partText, currentBonus.category, { bonus: true, partNum });
 
   if (settings.typeToAnswer) {
@@ -2286,7 +2273,7 @@ function enterEditMode (tossup) {
         tossup.answer_sanitized = newAnswerSanitized;
 
         currentTossupDisplay = tossupPresentation(tossup);
-        showTossupChoices(currentTossupDisplay.choices);
+        tossupChoiceList.set(currentTossupDisplay.choices, isTossupChoicePickable());
         const buzzChip = '<span class="sp-buzzpoint" title="Buzzpoint">#</span>';
         questionEl.innerHTML = buzzpointIndex >= 0
           ? insertTokensIntoHTML(currentTossupDisplay.stem, currentTossupDisplay.stemText, [[buzzpointIndex]], [` ${buzzChip} `])
