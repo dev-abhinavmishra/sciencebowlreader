@@ -12,6 +12,8 @@ import {
   scoreTossup,
   scoreBonus,
   scoreboardTotals,
+  awardScore,
+  awardDelta,
   SCIENCE_BOWL_CATEGORIES,
   CATEGORY_INFO,
   FALLBACK_CATEGORY,
@@ -177,6 +179,34 @@ mocha.describe('Science Bowl rules', () => {
         team: { tossup: 0, bonus: 0, total: 0 },
         opponent: { tossup: 0, bonus: 0, total: 0 }
       });
+      assert.deepEqual(scoreboardTotals({
+        tossupPoints: 4, bonusPoints: 10, opponentTossupPoints: 8, opponentBonusPoints: 10
+      }), {
+        team: { tossup: 4, bonus: 10, total: 14 },
+        opponent: { tossup: 8, bonus: 10, total: 18 }
+      });
+    });
+
+    mocha.it('adds manual scorekeeper awards to each team bucket', () => {
+      let s = awardScore({}, 'team', 'tossup');
+      assert.equal(s.tossupPoints, 4);
+      s = awardScore(s, 'team', 'bonus');
+      assert.equal(s.bonusPoints, 10);
+      s = awardScore(s, 'opponent', 'tossup');
+      assert.equal(s.opponentTossupPoints, 4);
+      s = awardScore(s, 'opponent', 'bonus');
+      assert.equal(s.opponentBonusPoints, 10);
+      assert.deepEqual(scoreboardTotals(s), {
+        team: { tossup: 4, bonus: 10, total: 14 },
+        opponent: { tossup: 4, bonus: 10, total: 14 }
+      });
+      const before = { tossupPoints: 8 };
+      assert.strictEqual(awardScore(before, 'team', 'steal'), before);
+      assert.strictEqual(awardScore(before, 'referee', 'tossup'), before);
+      assert.deepEqual(awardDelta('opponent', 'bonus'), { field: 'opponentBonusPoints', value: 10 });
+      assert.deepEqual(awardDelta('team', 'tossup'), { field: 'tossupPoints', value: 4 });
+      assert.isNull(awardDelta('team', 'steal'));
+      assert.isNull(awardDelta('referee', 'bonus'));
     });
   });
 

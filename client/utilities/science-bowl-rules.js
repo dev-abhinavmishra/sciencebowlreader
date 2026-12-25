@@ -51,9 +51,8 @@ export const DEFAULT_TIMINGS = Object.freeze({
 });
 
 /**
- * Turn the raw point buckets into two-team scoreboard totals. Opponent bonus
- * points stay at 0 in solo practice because the reader only asks the user's
- * team for bonuses.
+ * Turn the raw point buckets into two-team scoreboard totals. All four
+ * buckets can be filled: owner and opponent toss-ups and bonuses.
  * @param {{tossupPoints?: number, bonusPoints?: number, opponentTossupPoints?: number, opponentBonusPoints?: number}} [stats]
  */
 export function scoreboardTotals (stats = {}) {
@@ -65,6 +64,38 @@ export function scoreboardTotals (stats = {}) {
     team: { tossup: ownTossup, bonus: ownBonus, total: ownTossup + ownBonus },
     opponent: { tossup: oppTossup, bonus: oppBonus, total: oppTossup + oppBonus }
   };
+}
+
+/**
+ * Add one manual scorekeeper award to a point bucket. A toss-up is worth 4
+ * and a bonus is worth 10; side is 'team' or 'opponent', kind is 'tossup' or
+ * 'bonus'. Unknown input leaves the stats unchanged.
+ * @param {object} [stats]
+ * @param {'team'|'opponent'} side
+ * @param {'tossup'|'bonus'} kind
+ */
+export function awardScore (stats = {}, side, kind) {
+  const fields = {
+    'team:tossup': ['tossupPoints', SCORING.TOSS_UP],
+    'team:bonus': ['bonusPoints', SCORING.BONUS],
+    'opponent:tossup': ['opponentTossupPoints', SCORING.TOSS_UP],
+    'opponent:bonus': ['opponentBonusPoints', SCORING.BONUS]
+  };
+  const entry = fields[`${side}:${kind}`];
+  if (!entry) return stats;
+  const [field, value] = entry;
+  return { ...stats, [field]: Math.max(0, Number(stats[field]) || 0) + value };
+}
+
+/** Field and value for undoing one award returned by awardScore. */
+export function awardDelta (side, kind) {
+  if (side === 'team') return kind === 'tossup'
+    ? { field: 'tossupPoints', value: SCORING.TOSS_UP }
+    : kind === 'bonus' ? { field: 'bonusPoints', value: SCORING.BONUS } : null;
+  if (side === 'opponent') return kind === 'tossup'
+    ? { field: 'opponentTossupPoints', value: SCORING.TOSS_UP }
+    : kind === 'bonus' ? { field: 'opponentBonusPoints', value: SCORING.BONUS } : null;
+  return null;
 }
 
 function clampNumber (value, min, max, fallback) {

@@ -321,6 +321,60 @@ code, kbd, samp, .mono { font-family: var(--font-mono); }
   text-transform: uppercase;
   color: var(--ed-ink-muted);
 }
+.sb-awards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.55rem;
+  margin: 0 0 0.45rem;
+  padding: 0 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--ed-ink-muted);
+}
+.sb-awards__label {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sb-awards__team {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.sb-awards__team b {
+  max-width: 8.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ed-ink-dim);
+  font-weight: 600;
+}
+.sb-award {
+  min-height: 28px;
+  padding: 0.18rem 0.45rem;
+  border: 1px solid var(--ed-border);
+  border-radius: 999px;
+  background: var(--ed-bg-card);
+  color: var(--ed-ink);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sb-award:hover { border-color: var(--accent); color: var(--accent); }
+.sb-award:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.sb-award:disabled { opacity: 0.45; cursor: default; }
+.sb-award--undo { margin-left: auto; }
+@media (max-width: 520px) {
+  .sb-awards { gap: 0.25rem 0.4rem; font-size: 0.58rem; }
+  .sb-awards__team b { max-width: 5.2rem; }
+  .sb-award { min-height: 30px; padding: 0.24rem 0.5rem; }
+}
 @media (max-width: 520px) {
   .sb-scoreboard { grid-template-columns: 1fr; gap: 0.4rem; padding: 0.45rem; margin: 0.4rem 0 0.25rem; }
   .sb-scoreboard__vs { display: none; }

@@ -13,6 +13,8 @@ import {
   scoreTossup,
   scoreBonus,
   scoreboardTotals,
+  awardScore,
+  awardDelta,
   resolveTimings,
   isBonusWarningDue,
   DEFAULT_TIMINGS,
@@ -217,6 +219,7 @@ const stats = (() => {
     tossupPoints: 0,
     opponentTossupPoints: 0,
     bonusPoints: 0,
+    opponentBonusPoints: 0,
     bonusCorrect: 0,
     bonusTotal: 0,
     totalCorrectCelerity: 0
@@ -227,14 +230,16 @@ const stats = (() => {
     const bonusPoints = parsed.bonusPoints ?? 0;
     const tossupPoints = parsed.tossupPoints ?? Math.max(0, (parsed.points ?? 0) - bonusPoints);
     const opponentTossupPoints = parsed.opponentTossupPoints ?? parsed.opponentPoints ?? 0;
+    const opponentBonusPoints = parsed.opponentBonusPoints ?? 0;
     return {
       tens: (parsed.tens ?? 0) + (parsed.powers ?? 0),
       dead: parsed.dead ?? 0,
       points: tossupPoints + bonusPoints,
-      opponentPoints: opponentTossupPoints,
+      opponentPoints: opponentTossupPoints + opponentBonusPoints,
       tossupPoints,
       opponentTossupPoints,
       bonusPoints,
+      opponentBonusPoints,
       bonusCorrect: parsed.bonusCorrect ?? 0,
       bonusTotal: parsed.bonusTotal ?? 0,
       totalCorrectCelerity: parsed.totalCorrectCelerity ?? 0
@@ -243,6 +248,9 @@ const stats = (() => {
     return base;
   }
 })();
+
+// Manual scorekeeper awards, newest last, so Undo can take the last one back.
+const awardHistory = [];
 
 // Team names for the two-team scoreboard, kept between sessions.
 const TEAM_NAMES_KEY = 'singleplayer-team-names';
@@ -1299,10 +1307,12 @@ function clearStats () {
   stats.opponentPoints = 0;
   stats.tossupPoints = 0;
   stats.opponentTossupPoints = 0;
+  stats.opponentBonusPoints = 0;
   stats.bonusPoints = 0;
   stats.bonusCorrect = 0;
   stats.bonusTotal = 0;
   stats.totalCorrectCelerity = 0;
+  awardHistory.length = 0;
 
   updateStatDisplay();
   window.sessionStorage.removeItem('tossup-stats');
@@ -2343,8 +2353,48 @@ function updateStatDisplay () {
   if (statlineEl) {
     statlineEl.textContent = `${tens}/${numTossups} toss-up${includePlural} · ${bonusCorrect}/${bonusTotal} bonuses`;
   }
+  for (const side of ['a', 'b']) {
+    const name = teamDisplayName(side);
+    const nameEl = document.getElementById(`award-name-${side}`);
+    if (nameEl) nameEl.textContent = name;
+    const dataSide = side === 'a' ? 'team' : 'opponent';
+    for (const [kind, points] of [['tossup', 4], ['bonus', 10]]) {
+      const btn = document.querySelector(`.sb-award[data-award-side="${dataSide}"][data-award-kind="${kind}"]`);
+      if (!btn) continue;
+      const what = kind === 'tossup' ? 'a toss-up' : 'a bonus';
+      btn.setAttribute('aria-label', `Award ${name} ${what}, plus ${points} points`);
+    }
+  }
+  const undoBtn = document.getElementById('score-undo');
+  if (undoBtn) undoBtn.disabled = awardHistory.length === 0;
   const clearBtn = document.getElementById('clear-stats');
-  if (clearBtn) clearBtn.disabled = (numTossups === 0 && bonusTotal === 0);
+  if (clearBtn) {
+    const anyScore = team.tossup || team.bonus || opponent.tossup || opponent.bonus;
+    clearBtn.disabled = (numTossups === 0 && bonusTotal === 0 && !anyScore && awardHistory.length === 0);
+  }
+}
+
+// Scorekeeper buttons: award a toss-up (+4) or bonus (+10) to either team by
+// hand. They change only the scoreboard, not the reader's accuracy counters.
+function manualAward (side, kind) {
+  const delta = awardDelta(side, kind);
+  if (!delta) return;
+  Object.assign(stats, awardScore(stats, side, kind));
+  stats.points = stats.tossupPoints + stats.bonusPoints;
+  stats.opponentPoints = stats.opponentTossupPoints + stats.opponentBonusPoints;
+  awardHistory.push({ side, kind, ...delta });
+  updateStatDisplay();
+  persistStats();
+}
+
+function undoAward () {
+  const last = awardHistory.pop();
+  if (!last) return;
+  stats[last.field] = Math.max(0, (Number(stats[last.field]) || 0) - last.value);
+  stats.points = stats.tossupPoints + stats.bonusPoints;
+  stats.opponentPoints = stats.opponentTossupPoints + stats.opponentBonusPoints;
+  updateStatDisplay();
+  persistStats();
 }
 
 syncTeamNameInputs();
@@ -2364,6 +2414,17 @@ for (const side of ['a', 'b']) {
   });
 }
 updateStatDisplay();
+
+for (const btn of document.querySelectorAll('.sb-award[data-award-side]')) {
+  btn.addEventListener('click', () => {
+    btn.blur();
+    manualAward(btn.dataset.awardSide, btn.dataset.awardKind);
+  });
+}
+document.getElementById('score-undo')?.addEventListener('click', (event) => {
+  event.currentTarget.blur();
+  undoAward();
+});
 
 // ── Event Listeners ─────────────────────────────────────────────────────────
 buzzBtn.addEventListener('click', () => {
