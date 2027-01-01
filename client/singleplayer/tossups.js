@@ -10,6 +10,7 @@ import { roundLabel, roundPageUrl, sanitizeRounds } from '../utilities/rounds.js
 import { levelLabel, levelValue } from '../utilities/levels.js';
 import { presentQuestion, stemWordCount, choiceRevealWordCounts, createChoiceList } from './question-display.js';
 import { AI_LEVEL_HINTS, normalizeAiLevel, createAiPlan, aiStealDecision, mainAnswer, pickWrongAnswer } from './ai-opponent.js';
+import { lockoutStartAllowed, lockoutExpireAllowed, isCurrentTossupReader } from './lockout-rules.js';
 import { opponentIsOn, scoringIsOn, playerTossupAward, opponentTossupAward, bonusPointsFor, DEFAULT_SCORING, sessionReaderSettings, resetSessionScoring, persistedReaderSettings, applyScoreboardVisibility } from './play-options.js';
 import { initSetSelector } from '../utilities/set-selector.js';
 import { formatAnswerline, formatAnswerReveal } from '../utilities/strings.js';
@@ -953,7 +954,16 @@ function resumeTossupTimer () {
 
 // Lockout ran out: nobody buzzed. No points, no penalty.
 function onLockoutExpired () {
-  if (barPhase !== 'reading' || tossupRevealed) return;
+  // A lockout only ends the toss-up once its whole read (question and
+  // answer options) is done. A leftover timer must not wipe a read that
+  // is still in progress or auto-record a miss with no answer.
+  if (!lockoutExpireAllowed({
+    questionFullyRead,
+    barPhase,
+    tossupRevealed,
+    choices: currentTossupDisplay?.choices || [],
+    choiceList: tossupChoiceList
+  })) return;
   resetTossupReader();
   readGeneration++;
   currentlyBuzzing = false;
@@ -987,9 +997,17 @@ function onAnswerWindowExpired () {
 }
 
 function maybeStartLockout () {
-  if (!settings.tossupTimer) return;
-  if (barPhase !== 'reading' || currentlyBuzzing || paused || tossupRevealed || lockoutStarted) return;
-  if (!questionFullyRead) return;
+  if (!lockoutStartAllowed({
+    enabled: settings.tossupTimer,
+    barPhase,
+    currentlyBuzzing,
+    paused,
+    tossupRevealed,
+    lockoutStarted,
+    questionFullyRead,
+    choices: currentTossupDisplay?.choices || [],
+    choiceList: tossupChoiceList
+  })) return;
   lockoutStarted = true;
   startCountdown('lockout', timings().lockoutSeconds);
 }
@@ -1992,6 +2010,10 @@ function loadReaderWord (reader, startAt) {
 }
 
 function completeTossupReading (reader) {
+  // A stale frame from an earlier question must not complete the read of
+  // the current one (it would set questionFullyRead early and start the
+  // lockout before the answer options are read).
+  if (!isCurrentTossupReader(reader, tossupReader)) return;
   reader.complete = true;
   reader.word = '';
   reader.frame = 0;
